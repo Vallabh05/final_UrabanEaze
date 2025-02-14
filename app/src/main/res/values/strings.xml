@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">UrbanEaze</string>
+        <string-array name="user_roles">
+            <item>Resident</item>
+            <item>Admin</item>
+            <item>Security</item>
+            <item>Manager</item>
+        </string-array>
+
+
+</resources>
