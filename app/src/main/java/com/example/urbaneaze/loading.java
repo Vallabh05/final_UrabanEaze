@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.TextView;
+import android.os.Handler;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -30,18 +31,19 @@ public class loading extends AppCompatActivity {
 
         // Determine the next activity
         Intent intent;
+
         if (auth.getCurrentUser() != null) {
-            // If logged in, go to Homepage
+            // If logged in, go directly to Homepage
             intent = new Intent(loading.this, Homepage.class);
         } else {
-            // If not logged in, go to logresinterface (Login/Register Choice)
-            intent = new Intent(loading.this, logresinterface.class);
+            // Instead of logresinterface, go to MainActivity first
+            intent = new Intent(loading.this, MainActivity.class);
         }
 
         // Delay and navigate to the appropriate screen
-        new android.os.Handler().postDelayed(() -> {
+        new Handler().postDelayed(() -> {
             startActivity(intent);
-            finish();
+            finish(); // Close the loading screen
         }, 3000); // 3 seconds delay
     }
 }
