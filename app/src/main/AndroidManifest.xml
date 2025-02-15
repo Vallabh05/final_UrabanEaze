@@ -26,18 +26,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".LoginActivity" android:exported="true"/>
 
         <!-- Main Menu (New & Existing Society Options) -->
-        <activity android:name=".MainActivity" android:exported="true" />
+        <activity android:name=".DashboardSelectionActivity" android:exported="true" />
 
         <!-- Society Registration Page -->
         <activity android:name=".SocietyRegistrationActivity" android:exported="true" />
 
         <!-- Existing Activities -->
-        <activity android:name=".Homepage" android:exported="false" />
-        <activity android:name=".LoginActivity" android:exported="true" />
-        <activity android:name=".RegisterActivity" android:exported="true" />
-        <activity android:name=".logresinterface" android:exported="false" />
+        <activity android:name=".MainDashboardActivity" android:exported="false" />
+        <activity android:name=".JoinSocietyActivity" android:exported="true" />
+        <activity android:name=".RegisterActivity" android:exported="false" />
+        <activity android:name=".logresinterface" android:exported="true" />
 
     </application>
 

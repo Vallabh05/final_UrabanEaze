@@ -33,12 +33,13 @@ public class loading extends AppCompatActivity {
         Intent intent;
 
         if (auth.getCurrentUser() != null) {
-            // If logged in, go directly to Homepage
-            intent = new Intent(loading.this, Homepage.class);
+            // User exists, go to Homepage
+            intent = new Intent(loading.this, DashboardSelectionActivity.class);
         } else {
-            // Instead of logresinterface, go to MainActivity first
-            intent = new Intent(loading.this, MainActivity.class);
+            // No user, redirect to login/signup screen
+            intent = new Intent(loading.this, logresinterface.class);
         }
+
 
         // Delay and navigate to the appropriate screen
         new Handler().postDelayed(() -> {
