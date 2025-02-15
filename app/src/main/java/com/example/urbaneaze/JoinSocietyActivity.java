@@ -40,21 +40,16 @@ public class JoinSocietyActivity extends AppCompatActivity {
         joinButton = findViewById(R.id.joinButton);
         auth = FirebaseAuth.getInstance();
 
-        if (currentUser == null) {
-            Toast.makeText(this, "Please log in first", Toast.LENGTH_SHORT).show();
-            finish();  // Close activity if the user is not logged in
-            return;
-        }
-
-        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
-            Toast.makeText(this, "You must log in first!", Toast.LENGTH_SHORT).show();
-        } else {
-            startActivity(new Intent(this, DashboardSelectionActivity.class));
-        }
-
         userId = auth.getCurrentUser().getUid();
         currentUser = FirebaseAuth.getInstance().getCurrentUser();
         databaseRef = FirebaseDatabase.getInstance().getReference();
+
+        if (currentUser == null) {
+            Toast.makeText(this, "Please log in first", Toast.LENGTH_SHORT).show();
+        }else {
+            startActivity(new Intent(this, LoginActivity.class));
+        }
+
 
         joinButton.setOnClickListener(v -> sendJoinRequest());
     }

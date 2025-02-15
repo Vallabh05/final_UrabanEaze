@@ -74,7 +74,7 @@ public class LoginActivity extends AppCompatActivity {
 
                             // Redirect to HomePage
                             Intent intent;
-                            intent = new Intent(LoginActivity.this, MainDashboardActivity.class);
+                            intent = new Intent(LoginActivity.this, DashboardSelectionActivity.class);
                             startActivity(intent);
                             finish(); // Close LoginActivity
                         }

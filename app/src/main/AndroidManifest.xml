@@ -19,7 +19,7 @@
 
         <!-- Loading Screen (Splash Screen) -->
         <activity
-            android:name=".loading"
+            android:name=".Loading"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -38,8 +38,8 @@
         <activity android:name=".MainDashboardActivity" android:exported="false" />
         <activity android:name=".JoinSocietyActivity" android:exported="true" />
         <activity android:name=".RegisterActivity" android:exported="false" />
-        <activity android:name=".logresinterface" android:exported="true" />
-
+        <activity android:name=".LogRegInterface" android:exported="true" />
+        <activity android:name=".AdminLoginActivity" android:exported="true" />
     </application>
 
 </manifest>

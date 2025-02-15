@@ -87,7 +87,19 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
     }
 
     private String generateSocietyCode() {
-        return "SOC" + new Random().nextInt(9000) + 1000;  // Example: SOC4567
+        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        Random random = new Random();
+
+        // Generate a 3-letter prefix
+        StringBuilder prefix = new StringBuilder();
+        for (int i = 0; i < 3; i++) {
+            prefix.append(characters.charAt(random.nextInt(characters.length())));
+        }
+
+        // Generate a 3-digit number
+        int number = random.nextInt(900) + 100;  // Ensures a 3-digit number (100-999)
+
+        return prefix.toString() + number;  // Example: "XAB456"
     }
 
     private void registerSociety(String societyCode) {

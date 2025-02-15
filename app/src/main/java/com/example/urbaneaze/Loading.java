@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
 
-public class loading extends AppCompatActivity {
+public class Loading extends AppCompatActivity {
     FirebaseAuth auth;
 
     @Override
@@ -34,10 +34,10 @@ public class loading extends AppCompatActivity {
 
         if (auth.getCurrentUser() != null) {
             // User exists, go to Homepage
-            intent = new Intent(loading.this, DashboardSelectionActivity.class);
+            intent = new Intent(Loading.this, DashboardSelectionActivity.class);
         } else {
             // No user, redirect to login/signup screen
-            intent = new Intent(loading.this, logresinterface.class);
+            intent = new Intent(Loading.this, LogRegInterface.class);
         }
 
 
