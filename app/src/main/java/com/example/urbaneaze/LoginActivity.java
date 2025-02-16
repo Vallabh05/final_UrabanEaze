@@ -14,15 +14,18 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 public class LoginActivity extends AppCompatActivity {
 
     private EditText emailField, passwordField;
-    private Button loginButton,registerButton;
+    private Button loginButton, registerButton;
     private FirebaseAuth mAuth;
-    private FirebaseFirestore db;
+    private DatabaseReference databaseRef;
 
     private static final String TAG = "LoginActivity";
 
@@ -31,24 +34,20 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Initialize Firebase Auth & Firestore
+        // Initialize Firebase Auth and Database
         mAuth = FirebaseAuth.getInstance();
-        db = FirebaseFirestore.getInstance();
+        databaseRef = FirebaseDatabase.getInstance().getReference();
 
         // Initialize UI elements
         emailField = findViewById(R.id.emailField);
         passwordField = findViewById(R.id.passwordField);
         loginButton = findViewById(R.id.loginButton);
-        registerButton=findViewById(R.id.registerButton);
+        registerButton = findViewById(R.id.registerButton);
 
-        registerButton.setOnClickListener(v ->
-                startActivity(new Intent(LoginActivity.this, RegisterActivity.class))
-        );
+        registerButton.setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
 
         // Check if user is already logged in
         checkUserSession();
-
-
 
         // Login button click listener
         loginButton.setOnClickListener(view -> loginUser());
@@ -58,7 +57,7 @@ public class LoginActivity extends AppCompatActivity {
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser != null) {
             Log.d(TAG, "User already logged in: " + currentUser.getEmail());
-            getUserRole(currentUser.getUid(), currentUser.getEmail());
+            checkUserRole(currentUser.getUid());
         }
     }
 
@@ -81,8 +80,14 @@ public class LoginActivity extends AppCompatActivity {
                             Log.d(TAG, "Login successful: " + user.getUid());
                             Toast.makeText(LoginActivity.this, "Login Successful!", Toast.LENGTH_SHORT).show();
 
-                            // Fetch user role from Firestore
-                            getUserRole(user.getUid(), email);
+                            // Save user session in SharedPreferences
+                            SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
+                            SharedPreferences.Editor editor = sharedPreferences.edit();
+                            editor.putString("userEmail", email);
+                            editor.apply();
+
+                            // Check user role and navigate accordingly
+                            checkUserRole(user.getUid());
                         }
                     } else {
                         Log.e(TAG, "Login failed: ", task.getException());
@@ -91,53 +96,43 @@ public class LoginActivity extends AppCompatActivity {
                 });
     }
 
-    private void getUserRole(String userId, String email) {
-        db.collection("users").document(userId).get()
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()) {
-                        DocumentSnapshot document = task.getResult();
-                        if (document.exists()) {
-                            String role = document.getString("role");
+    private void checkUserRole(String userId) {
+        DatabaseReference userRef = databaseRef.child("users").child(userId).child("role");
 
-                            if (role == null || role.trim().isEmpty()) {
-                                Toast.makeText(this, "User role is missing!", Toast.LENGTH_SHORT).show();
-                                Log.e(TAG, "User role is missing in Firestore.");
-                                return;
-                            }
+        userRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    String role = snapshot.getValue(String.class);
 
-                            role = role.toLowerCase().trim();  // Normalize role
-
-                            Log.d(TAG, "User Role Retrieved: " + role);
-
-                            // Save user session & role in SharedPreferences
-                            SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
-                            SharedPreferences.Editor editor = sharedPreferences.edit();
-                            editor.putString("userEmail", email);
-                            editor.putString("userRole", role);
-                            editor.apply();
-
-                            // Redirect based on role
-                            Intent intent;
-                            if (role.equals("admin")) {
-                                intent = new Intent(LoginActivity.this, AdminDashboardActivity.class);
-                            } else if (role.equals("member")) {
-                                intent = new Intent(LoginActivity.this, MemberDashboardActivity.class);
-                            } else {
-                                Toast.makeText(this, "Invalid role assigned: " + role, Toast.LENGTH_SHORT).show();
-                                Log.e(TAG, "Invalid role assigned: " + role);
-                                return;
-                            }
-
-                            startActivity(intent);
-                            finish();
-                        } else {
-                            Toast.makeText(this, "User role not found!", Toast.LENGTH_SHORT).show();
-                            Log.e(TAG, "No Firestore document found for user: " + userId);
-                        }
+                    if ("admin".equals(role)) {
+                        navigateToAdminDashboard();
                     } else {
-                        Toast.makeText(this, "Failed to fetch role!", Toast.LENGTH_SHORT).show();
-                        Log.e(TAG, "Error getting role from Firestore", task.getException());
+                        navigateToMainDashboard();
                     }
-                });
+                } else {
+                    Log.e(TAG, "User role not found");
+                    Toast.makeText(LoginActivity.this, "Error: Role not found", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e(TAG, "Failed to retrieve role", error.toException());
+                Toast.makeText(LoginActivity.this, "Failed to retrieve role", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void navigateToMainDashboard() {
+        Intent intent = new Intent(LoginActivity.this, MainDashboardActivity.class);
+        startActivity(intent);
+        finish();
+    }
+
+    private void navigateToAdminDashboard() {
+        Intent intent = new Intent(LoginActivity.this, AdminDashboardActivity.class);
+        startActivity(intent);
+        finish();
     }
 }

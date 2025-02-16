@@ -16,7 +16,7 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 public class DashboardSelectionActivity extends AppCompatActivity {
-    private Button joinSocietyButton, createSocietyButton, loginButton,adminLoginButton;
+    private Button joinSocietyButton, createSocietyButton, loginButton;
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
     private String userId;
@@ -33,7 +33,6 @@ public class DashboardSelectionActivity extends AppCompatActivity {
         joinSocietyButton = findViewById(R.id.joinSocietyButton);
         loginButton = findViewById(R.id.loginButton);
         createSocietyButton = findViewById(R.id.createSocietyButton);
-        adminLoginButton = findViewById(R.id.adminLoginButton);
 
         // Get the current user
         FirebaseUser currentUser = mAuth.getCurrentUser();

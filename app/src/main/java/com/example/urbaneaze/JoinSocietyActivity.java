@@ -3,7 +3,6 @@ package com.example.urbaneaze;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -30,7 +29,6 @@ public class JoinSocietyActivity extends AppCompatActivity {
     private String userId;
     private FirebaseUser currentUser;
 
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -39,17 +37,20 @@ public class JoinSocietyActivity extends AppCompatActivity {
         societyCodeInput = findViewById(R.id.societyCodeInput);
         joinButton = findViewById(R.id.joinButton);
         auth = FirebaseAuth.getInstance();
-
-        userId = auth.getCurrentUser().getUid();
-        currentUser = FirebaseAuth.getInstance().getCurrentUser();
         databaseRef = FirebaseDatabase.getInstance().getReference();
 
+        currentUser = auth.getCurrentUser();
         if (currentUser == null) {
             Toast.makeText(this, "Please log in first", Toast.LENGTH_SHORT).show();
-        }else {
             startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
         }
 
+        userId = currentUser.getUid();
+
+        // Check user role and redirect accordingly
+        checkUserRole();
 
         joinButton.setOnClickListener(v -> sendJoinRequest());
     }
@@ -62,7 +63,7 @@ public class JoinSocietyActivity extends AppCompatActivity {
             return;
         }
 
-        // Check if society exists
+        // Check if the society exists
         databaseRef.child("societies").child(societyCode).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -91,6 +92,35 @@ public class JoinSocietyActivity extends AppCompatActivity {
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
                 Toast.makeText(JoinSocietyActivity.this, "Error checking society", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void checkUserRole() {
+        DatabaseReference userRef = databaseRef.child("users").child(userId).child("role");
+
+        userRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    String role = snapshot.getValue(String.class);
+
+                    if ("admin".equals(role)) {
+                        startActivity(new Intent(JoinSocietyActivity.this, AdminDashboardActivity.class));
+                    } else if ("member".equals(role)) {
+                        startActivity(new Intent(JoinSocietyActivity.this, MemberDashboardActivity.class));
+                    } else {
+                        Toast.makeText(JoinSocietyActivity.this, "Your request is pending approval", Toast.LENGTH_SHORT).show();
+                    }
+                    finish();
+                } else {
+                    Toast.makeText(JoinSocietyActivity.this, "Role not found. Please join a society.", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(JoinSocietyActivity.this, "Failed to get role", Toast.LENGTH_SHORT).show();
             }
         });
     }
