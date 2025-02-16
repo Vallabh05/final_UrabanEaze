@@ -37,6 +37,7 @@
         <!-- Existing Activities -->
         <activity android:name=".MainDashboardActivity" android:exported="false" />
         <activity android:name=".JoinSocietyActivity" android:exported="true" />
+        <activity android:name="AdminDashboardActivity" android:exported="true"/>
         <activity android:name=".RegisterActivity" android:exported="false" />
         <activity android:name=".LogRegInterface" android:exported="true" />
         <activity android:name=".AdminLoginActivity" android:exported="true" />

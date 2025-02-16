@@ -1,5 +1,6 @@
 package com.example.urbaneaze;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -35,15 +36,15 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         databaseReference = FirebaseDatabase.getInstance().getReference();
 
-        // Get current user
+        // Check if user is logged in
         FirebaseUser currentUser = mAuth.getCurrentUser();
-        if (currentUser != null) {
-            userId = currentUser.getUid();  // Save user ID
-        } else {
-            Toast.makeText(this, "User not authenticated!", Toast.LENGTH_SHORT).show();
+        if (currentUser == null) {
+            Toast.makeText(this, "You must be logged in to register a society.", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(SocietyRegistrationActivity.this, LoginActivity.class));
             finish();
             return;
         }
+        userId = currentUser.getUid();  // Save user ID
 
         // Initialize UI components
         societyNameField = findViewById(R.id.societyName);
@@ -149,7 +150,12 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
         userRef.updateChildren(userData).addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
                 Toast.makeText(SocietyRegistrationActivity.this, "Society registered! You are now the Admin.", Toast.LENGTH_LONG).show();
-                finish();  // Redirect to dashboard
+
+                // Redirect to Admin Portal
+                Intent intent = new Intent(SocietyRegistrationActivity.this, AdminDashboardActivity.class);
+                intent.putExtra("societyCode", societyCode);
+                startActivity(intent);
+                finish();
             } else {
                 Toast.makeText(SocietyRegistrationActivity.this, "Failed to update user role!", Toast.LENGTH_SHORT).show();
             }

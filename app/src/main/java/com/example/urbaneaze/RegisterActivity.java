@@ -25,7 +25,7 @@ public class RegisterActivity extends AppCompatActivity {
 
     private EditText nameField, emailField, phoneField, passwordField, confirmPasswordField;
     private Button registerButton;
-    private RadioGroup roleToggle;
+    private RadioGroup occupancyToggle;
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
 
@@ -44,7 +44,7 @@ public class RegisterActivity extends AppCompatActivity {
         phoneField = findViewById(R.id.phoneField);
         passwordField = findViewById(R.id.passwordField);
         confirmPasswordField = findViewById(R.id.confirmPasswordField);
-        roleToggle = findViewById(R.id.roleToggle);
+        occupancyToggle = findViewById(R.id.occupancyToggle);
         registerButton = findViewById(R.id.registerButton);
 
         // Register Button Click Listener
@@ -70,13 +70,13 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        int selectedRoleId = roleToggle.getCheckedRadioButtonId();
-        if (selectedRoleId == -1) {
-            Toast.makeText(this, "Please select a role!", Toast.LENGTH_SHORT).show();
+        int selectedOccupancyId = occupancyToggle.getCheckedRadioButtonId();
+        if (selectedOccupancyId == -1) {
+            Toast.makeText(this, "Please select occupancy type!", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String role = ((RadioButton) findViewById(selectedRoleId)).getText().toString();
+        String occupancyType = ((RadioButton) findViewById(selectedOccupancyId)).getText().toString();
 
         // Create User in Firebase Authentication
         mAuth.createUserWithEmailAndPassword(email, password)
@@ -84,7 +84,7 @@ public class RegisterActivity extends AppCompatActivity {
                     if (task.isSuccessful()) {
                         FirebaseUser user = mAuth.getCurrentUser();
                         if (user != null) {
-                            saveUserToFirestore(user.getUid(), name, email, phone, role);
+                            saveUserToFirestore(user.getUid(), name, email, phone, occupancyType);
                         }
                     } else {
                         Toast.makeText(this, "Registration Failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
@@ -92,14 +92,14 @@ public class RegisterActivity extends AppCompatActivity {
                 });
     }
 
-    private void saveUserToFirestore(String userId, String name, String email, String phone, String role) {
+    private void saveUserToFirestore(String userId, String name, String email, String phone, String occupancyType) {
         DocumentReference userRef = db.collection("users").document(userId);
 
         Map<String, Object> userData = new HashMap<>();
         userData.put("name", name);
         userData.put("email", email);
         userData.put("phone", phone);
-        userData.put("role", role);
+        userData.put("occupancyType", occupancyType);
         userData.put("societyId", ""); // Empty initially, set after joining/creating society
 
         userRef.set(userData)

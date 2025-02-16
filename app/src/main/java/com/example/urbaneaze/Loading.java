@@ -10,9 +10,11 @@ import android.os.Handler;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class Loading extends AppCompatActivity {
     FirebaseAuth auth;
+    FirebaseAuth.AuthStateListener authStateListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,22 +31,38 @@ public class Loading extends AppCompatActivity {
         // Initialize FirebaseAuth
         auth = FirebaseAuth.getInstance();
 
-        // Determine the next activity
-        Intent intent;
+        // AuthStateListener to check authentication state
+        authStateListener = firebaseAuth -> {
+            FirebaseUser user = firebaseAuth.getCurrentUser();
+            Intent intent;
 
-        if (auth.getCurrentUser() != null) {
-            // User exists, go to Homepage
-            intent = new Intent(Loading.this, DashboardSelectionActivity.class);
-        } else {
-            // No user, redirect to login/signup screen
-            intent = new Intent(Loading.this, LogRegInterface.class);
+            if (user != null) {
+                // User is logged in
+                intent = new Intent(Loading.this, DashboardSelectionActivity.class);
+            } else {
+                // User is not logged in
+                intent = new Intent(Loading.this, LogRegInterface.class);
+            }
+
+            // Delay navigation
+            new Handler().postDelayed(() -> {
+                startActivity(intent);
+                finish();
+            }, 3000);
+        };
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        auth.addAuthStateListener(authStateListener);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (authStateListener != null) {
+            auth.removeAuthStateListener(authStateListener);
         }
-
-
-        // Delay and navigate to the appropriate screen
-        new Handler().postDelayed(() -> {
-            startActivity(intent);
-            finish(); // Close the loading screen
-        }, 3000); // 3 seconds delay
     }
 }
