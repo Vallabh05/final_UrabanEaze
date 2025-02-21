@@ -3,21 +3,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
     android:padding="16dp">
 
-    <Button
-        android:id="@+id/existingSocietyButton"
+    <TextView
+        android:id="@+id/textViewPayments"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Existing Society"
+        android:text="Payment history will appear here"
         android:textSize="18sp"
-        android:layout_marginBottom="16dp"/>
-
-    <Button
-        android:id="@+id/newSocietyButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="New Society"
-        android:textSize="18sp"/>
+        android:textStyle="bold"/>
 </LinearLayout>

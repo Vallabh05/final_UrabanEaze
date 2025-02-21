@@ -5,10 +5,8 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -23,108 +21,118 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
 public class LoginActivity extends AppCompatActivity {
-    private EditText societyCodeInput, emailInput, passwordInput;
+
+    private EditText emailField, passwordField;
     private Button loginButton, registerButton;
-    private FirebaseAuth auth;
-    private DatabaseReference databaseReference;
-    private ProgressBar progressBar;
+    private FirebaseAuth mAuth;
+    private DatabaseReference databaseRef;
+
+    private static final String TAG = "LoginActivity";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        societyCodeInput = findViewById(R.id.societyCodeInput);
-        emailInput = findViewById(R.id.emailInput);
-        passwordInput = findViewById(R.id.passwordInput);
+        // Initialize Firebase Auth and Database
+        mAuth = FirebaseAuth.getInstance();
+        databaseRef = FirebaseDatabase.getInstance().getReference();
+
+        // Initialize UI elements
+        emailField = findViewById(R.id.emailField);
+        passwordField = findViewById(R.id.passwordField);
         loginButton = findViewById(R.id.loginButton);
         registerButton = findViewById(R.id.registerButton);
-        progressBar = findViewById(R.id.progressBar);
 
-        auth = FirebaseAuth.getInstance();
-        databaseReference = FirebaseDatabase.getInstance().getReference("Societies");
+        registerButton.setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
 
         // Check if user is already logged in
-        SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
-        String savedEmail = sharedPreferences.getString("userEmail", null);
-        if (savedEmail != null) {
-            startActivity(new Intent(LoginActivity.this, Homepage.class));
-            finish();
-        }
+        checkUserSession();
 
-        loginButton.setOnClickListener(v -> loginUser());
-        registerButton.setOnClickListener(v -> {
-            Intent intent = new Intent(LoginActivity.this, SocietyRegistrationActivity.class);
-            startActivity(intent);
-        });
+        // Login button click listener
+        loginButton.setOnClickListener(view -> loginUser());
+    }
+
+    private void checkUserSession() {
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        if (currentUser != null) {
+            Log.d(TAG, "User already logged in: " + currentUser.getEmail());
+            checkUserRole(currentUser.getUid());
+        }
     }
 
     private void loginUser() {
-        String societyCode = societyCodeInput.getText().toString().trim();
-        String email = emailInput.getText().toString().trim();
-        String password = passwordInput.getText().toString().trim();
+        String email = emailField.getText().toString().trim();
+        String password = passwordField.getText().toString().trim();
 
-        if (TextUtils.isEmpty(societyCode)) {
-            societyCodeInput.setError("Enter Society Code");
-            return;
-        }
-        if (TextUtils.isEmpty(email)) {
-            emailInput.setError("Enter Email");
-            return;
-        }
-        if (TextUtils.isEmpty(password)) {
-            passwordInput.setError("Enter Password");
+        // Input validation
+        if (TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
+            Toast.makeText(this, "Please enter email and password!", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        progressBar.setVisibility(View.VISIBLE);
+        // Authenticate with Firebase
+        mAuth.signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        FirebaseUser user = mAuth.getCurrentUser();
+                        if (user != null) {
+                            Log.d(TAG, "Login successful: " + user.getUid());
+                            Toast.makeText(LoginActivity.this, "Login Successful!", Toast.LENGTH_SHORT).show();
 
-        // Verify Society Code from Firebase
-        databaseReference.child(societyCode).addListenerForSingleValueEvent(new ValueEventListener() {
+                            // Save user session in SharedPreferences
+                            SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
+                            SharedPreferences.Editor editor = sharedPreferences.edit();
+                            editor.putString("userEmail", email);
+                            editor.apply();
+
+                            // Check user role and navigate accordingly
+                            checkUserRole(user.getUid());
+                        }
+                    } else {
+                        Log.e(TAG, "Login failed: ", task.getException());
+                        Toast.makeText(LoginActivity.this, "Login Failed! " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void checkUserRole(String userId) {
+        DatabaseReference userRef = databaseRef.child("users").child(userId).child("role");
+
+        userRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (!snapshot.exists()) {
-                    progressBar.setVisibility(View.GONE);
-                    Toast.makeText(LoginActivity.this, "Invalid Society Code!", Toast.LENGTH_SHORT).show();
-                    return;
+                if (snapshot.exists()) {
+                    String role = snapshot.getValue(String.class);
+
+                    if ("admin".equals(role)) {
+                        navigateToAdminDashboard();
+                    } else {
+                        navigateToMainDashboard();
+                    }
+                } else {
+                    Log.e(TAG, "User role not found");
+                    Toast.makeText(LoginActivity.this, "Error: Role not found", Toast.LENGTH_SHORT).show();
                 }
-
-                // Authenticate with Firebase Auth
-                auth.signInWithEmailAndPassword(email, password)
-                        .addOnCompleteListener(task -> {
-                            progressBar.setVisibility(View.GONE);
-                            if (task.isSuccessful()) {
-                                FirebaseUser user = auth.getCurrentUser();
-                                if (user != null) {
-                                    Log.d("FirebaseAuth", "Login successful: " + user.getUid());
-                                    Toast.makeText(LoginActivity.this, "Login Successful!", Toast.LENGTH_SHORT).show();
-
-                                    // Save user session in SharedPreferences
-                                    SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
-                                    SharedPreferences.Editor editor = sharedPreferences.edit();
-                                    editor.putString("userEmail", email);
-                                    editor.putString("societyCode", societyCode);
-                                    editor.apply();
-
-                                    // Redirect to HomePage
-                                    Intent intent = new Intent(LoginActivity.this, Homepage.class);
-                                    intent.putExtra("SocietyCode", societyCode);
-                                    startActivity(intent);
-                                    finish();
-                                }
-                            } else {
-                                Log.e("FirebaseAuth", "Login failed: ", task.getException());
-                                Toast.makeText(LoginActivity.this, "Login Failed! " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
-                            }
-                        });
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                progressBar.setVisibility(View.GONE);
-                Log.e("FirebaseDB", "Database error: ", error.toException());
-                Toast.makeText(LoginActivity.this, "Database Error!", Toast.LENGTH_SHORT).show();
+                Log.e(TAG, "Failed to retrieve role", error.toException());
+                Toast.makeText(LoginActivity.this, "Failed to retrieve role", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void navigateToMainDashboard() {
+        Intent intent = new Intent(LoginActivity.this, MainDashboardActivity.class);
+        startActivity(intent);
+        finish();
+    }
+
+    private void navigateToAdminDashboard() {
+        Intent intent = new Intent(LoginActivity.this, AdminDashboardActivity.class);
+        startActivity(intent);
+        finish();
     }
 }

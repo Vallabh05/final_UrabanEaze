@@ -6,7 +6,7 @@ import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-public class logresinterface extends AppCompatActivity {
+public class LogRegInterface extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -15,15 +15,20 @@ public class logresinterface extends AppCompatActivity {
 
         Button btnLogin = findViewById(R.id.btnLogin);
         Button btnRegister = findViewById(R.id.btnRegister);
+        Button adminLoginButton = findViewById(R.id.adminLoginButton);
 
         // Redirect to LoginActivity
         btnLogin.setOnClickListener(view -> {
-            startActivity(new Intent(logresinterface.this, LoginActivity.class));
+            startActivity(new Intent(LogRegInterface.this, LoginActivity.class));
         });
+
+        adminLoginButton.setOnClickListener(v ->
+                startActivity(new Intent(LogRegInterface.this, AdminLoginActivity.class))
+        );
 
         // Redirect to RegisterActivity
         btnRegister.setOnClickListener(view -> {
-            startActivity(new Intent(logresinterface.this, RegisterActivity.class));
+            startActivity(new Intent(LogRegInterface.this, RegisterActivity.class));
         });
     }
 }
