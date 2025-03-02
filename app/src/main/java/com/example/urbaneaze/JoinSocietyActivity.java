@@ -3,6 +3,7 @@ package com.example.urbaneaze;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -68,22 +69,7 @@ public class JoinSocietyActivity extends AppCompatActivity {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (snapshot.exists()) {
-                    // Generate a request ID
-                    String requestId = databaseRef.child("joinRequests").push().getKey();
-                    Map<String, Object> requestData = new HashMap<>();
-                    requestData.put("userId", userId);
-                    requestData.put("societyId", societyCode);
-                    requestData.put("status", "pending");
-
-                    if (requestId != null) {
-                        databaseRef.child("joinRequests").child(requestId).setValue(requestData)
-                                .addOnSuccessListener(aVoid -> {
-                                    databaseRef.child("users").child(userId).child("role").setValue("pending");
-                                    Toast.makeText(JoinSocietyActivity.this, "Request sent for approval", Toast.LENGTH_SHORT).show();
-                                    finish();
-                                })
-                                .addOnFailureListener(e -> Toast.makeText(JoinSocietyActivity.this, "Failed to send request", Toast.LENGTH_SHORT).show());
-                    }
+                    checkPendingRequests(societyCode);
                 } else {
                     Toast.makeText(JoinSocietyActivity.this, "Invalid society code", Toast.LENGTH_SHORT).show();
                 }
@@ -96,6 +82,58 @@ public class JoinSocietyActivity extends AppCompatActivity {
         });
     }
 
+    private void checkPendingRequests(String societyCode) {
+        databaseRef.child("joinRequests").orderByChild("userId").equalTo(userId)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot requestSnapshot) {
+                        boolean alreadyRequested = false;
+
+                        if (requestSnapshot.exists()) {
+                            for (DataSnapshot request : requestSnapshot.getChildren()) {
+                                String requestSocietyId = request.child("societyId").getValue(String.class);
+                                String requestStatus = request.child("status").getValue(String.class);
+
+                                if (requestSocietyId != null && requestSocietyId.equals(societyCode) && "pending".equals(requestStatus)) {
+                                    alreadyRequested = true;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (alreadyRequested) {
+                            Toast.makeText(JoinSocietyActivity.this, "You already have a pending request for this society.", Toast.LENGTH_SHORT).show();
+                        } else {
+                            sendNewJoinRequest(societyCode);
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(JoinSocietyActivity.this, "Error checking pending requests", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void sendNewJoinRequest(String societyCode) {
+        String requestId = databaseRef.child("joinRequests").push().getKey();
+        Map<String, Object> requestData = new HashMap<>();
+        requestData.put("userId", userId);
+        requestData.put("societyId", societyCode);
+        requestData.put("status", "pending");
+
+        if (requestId != null) {
+            databaseRef.child("joinRequests").child(requestId).setValue(requestData)
+                    .addOnSuccessListener(aVoid -> {
+                        // Update user role in "users" to "pending"
+                        databaseRef.child("users").child(userId).child("role").setValue("pending");
+                        Toast.makeText(JoinSocietyActivity.this, "Request sent for approval", Toast.LENGTH_SHORT).show();
+                        finish();
+                    })
+                    .addOnFailureListener(e -> Toast.makeText(JoinSocietyActivity.this, "Failed to send request", Toast.LENGTH_SHORT).show());
+        }
+    }
+
     private void checkUserRole() {
         DatabaseReference userRef = databaseRef.child("users").child(userId).child("role");
 
@@ -105,14 +143,17 @@ public class JoinSocietyActivity extends AppCompatActivity {
                 if (snapshot.exists()) {
                     String role = snapshot.getValue(String.class);
 
-                    if ("admin".equals(role)) {
+                    if ("admin".equalsIgnoreCase(role)) {
                         startActivity(new Intent(JoinSocietyActivity.this, AdminDashboardActivity.class));
-                    } else if ("member".equals(role)) {
+                        finish();
+                    } else if ("member".equalsIgnoreCase(role)) {
                         startActivity(new Intent(JoinSocietyActivity.this, MemberDashboardActivity.class));
-                    } else {
+                        finish();
+                    } else if ("pending".equalsIgnoreCase(role)) {
                         Toast.makeText(JoinSocietyActivity.this, "Your request is pending approval", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(JoinSocietyActivity.this, "Role not recognized. Please contact admin.", Toast.LENGTH_SHORT).show();
                     }
-                    finish();
                 } else {
                     Toast.makeText(JoinSocietyActivity.this, "Role not found. Please join a society.", Toast.LENGTH_SHORT).show();
                 }
