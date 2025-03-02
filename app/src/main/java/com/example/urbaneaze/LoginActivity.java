@@ -34,20 +34,22 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // Initialize Firebase Auth and Database
-        mAuth = FirebaseAuth.getInstance();
-        databaseRef = FirebaseDatabase.getInstance().getReference();
-
         // Initialize UI elements
         emailField = findViewById(R.id.emailField);
         passwordField = findViewById(R.id.passwordField);
         loginButton = findViewById(R.id.loginButton);
         registerButton = findViewById(R.id.registerButton);
 
+        // Initialize Firebase
+        mAuth = FirebaseAuth.getInstance();
+        databaseRef = FirebaseDatabase.getInstance().getReference();
+
         registerButton.setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
 
-        // Check if user is already logged in
-        checkUserSession();
+        // Check session if the user is already logged in
+        if (mAuth.getCurrentUser() != null) {
+            checkUserSession();
+        }
 
         // Login button click listener
         loginButton.setOnClickListener(view -> loginUser());
@@ -55,23 +57,24 @@ public class LoginActivity extends AppCompatActivity {
 
     private void checkUserSession() {
         FirebaseUser currentUser = mAuth.getCurrentUser();
-        if (currentUser != null) {
-            Log.d(TAG, "User already logged in: " + currentUser.getEmail());
-            checkUserRole(currentUser.getUid());
+        if (currentUser == null) {
+            Log.d(TAG, "No user logged in. Skipping session check.");
+            return;
         }
+
+        Log.d(TAG, "Session found for user ID: " + currentUser.getUid());
+        checkUserRole(currentUser.getUid());
     }
 
     private void loginUser() {
         String email = emailField.getText().toString().trim();
         String password = passwordField.getText().toString().trim();
 
-        // Input validation
         if (TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
             Toast.makeText(this, "Please enter email and password!", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Authenticate with Firebase
         mAuth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
@@ -80,13 +83,7 @@ public class LoginActivity extends AppCompatActivity {
                             Log.d(TAG, "Login successful: " + user.getUid());
                             Toast.makeText(LoginActivity.this, "Login Successful!", Toast.LENGTH_SHORT).show();
 
-                            // Save user session in SharedPreferences
-                            SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
-                            SharedPreferences.Editor editor = sharedPreferences.edit();
-                            editor.putString("userEmail", email);
-                            editor.apply();
-
-                            // Check user role and navigate accordingly
+                            saveUserSession(user.getUid());
                             checkUserRole(user.getUid());
                         }
                     } else {
@@ -96,43 +93,81 @@ public class LoginActivity extends AppCompatActivity {
                 });
     }
 
-    private void checkUserRole(String userId) {
-        DatabaseReference userRef = databaseRef.child("users").child(userId).child("role");
+    private void saveUserSession(String userId) {
+        SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putString("userId", userId);
+        editor.apply();
+    }
 
-        userRef.addListenerForSingleValueEvent(new ValueEventListener() {
+    private void checkUserRole(String userId) {
+        databaseRef.child("users").child(userId).child("role")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (snapshot.exists() && "Admin".equalsIgnoreCase(snapshot.getValue(String.class))) {
+                            Log.d(TAG, "User is an Admin.");
+                            navigateToDashboard(AdminDashboardActivity.class);
+                        } else {
+                            checkIfUserIsMemberOrWatchman(userId);
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Log.e(TAG, "Error checking admin role", error.toException());
+                    }
+                });
+    }
+
+    private void checkIfUserIsMemberOrWatchman(String userId) {
+        databaseRef.child("societies").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists()) {
-                    String role = snapshot.getValue(String.class);
+                boolean roleFound = false;
 
-                    if ("admin".equals(role)) {
-                        navigateToAdminDashboard();
-                    } else {
-                        navigateToMainDashboard();
+                for (DataSnapshot societySnapshot : snapshot.getChildren()) {
+                    String societyId = societySnapshot.getKey();
+                    DataSnapshot membersSnapshot = societySnapshot.child("members").child(userId);
+
+                    if (membersSnapshot.exists()) {
+                        String role = membersSnapshot.child("role").getValue(String.class);
+
+                        Log.d(TAG, "User role found: " + role + " in society: " + societyId);
+
+                        if ("member".equalsIgnoreCase(role)) {
+                            navigateToDashboard(MemberDashboardActivity.class);
+                            roleFound = true;
+                            break;
+                        } else if ("watchman".equalsIgnoreCase(role)) {
+                            navigateToDashboard(WatchmanDashboardActivity.class);
+                            roleFound = true;
+                            break;
+                        }
                     }
-                } else {
-                    Log.e(TAG, "User role not found");
-                    Toast.makeText(LoginActivity.this, "Error: Role not found", Toast.LENGTH_SHORT).show();
+                }
+
+                if (!roleFound) {
+                    navigateToDashboardSelection();
                 }
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Log.e(TAG, "Failed to retrieve role", error.toException());
-                Toast.makeText(LoginActivity.this, "Failed to retrieve role", Toast.LENGTH_SHORT).show();
+                Log.e(TAG, "Error checking user role in societies", error.toException());
             }
         });
     }
 
-    private void navigateToMainDashboard() {
-        Intent intent = new Intent(LoginActivity.this, MainDashboardActivity.class);
+    private void navigateToDashboard(Class<?> activityClass) {
+        Intent intent = new Intent(LoginActivity.this, activityClass);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
-        finish();
     }
 
-    private void navigateToAdminDashboard() {
-        Intent intent = new Intent(LoginActivity.this, AdminDashboardActivity.class);
+    private void navigateToDashboardSelection() {
+        Intent intent = new Intent(LoginActivity.this, DashboardSelectionActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
-        finish();
     }
 }

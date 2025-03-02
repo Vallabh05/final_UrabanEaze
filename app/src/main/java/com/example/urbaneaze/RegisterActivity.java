@@ -13,32 +13,31 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.FirebaseFirestore;
-
-import java.util.HashMap;
-import java.util.Map;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 
 public class RegisterActivity extends AppCompatActivity {
 
     private EditText nameField, emailField, phoneField, passwordField, confirmPasswordField;
-    private Button registerButton;
     private RadioGroup occupancyToggle;
+    private Button registerButton;
     private FirebaseAuth mAuth;
-    private FirebaseFirestore db;
+    private DatabaseReference databaseReference;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
-        // Initialize Firebase Auth & Firestore
+        // Initialize Firebase
         mAuth = FirebaseAuth.getInstance();
-        db = FirebaseFirestore.getInstance();
+        databaseReference = FirebaseDatabase.getInstance().getReference("Users");
 
-        // Link UI Elements
+        // Initialize UI elements
         nameField = findViewById(R.id.nameField);
         emailField = findViewById(R.id.emailField);
         phoneField = findViewById(R.id.phoneField);
@@ -48,7 +47,12 @@ public class RegisterActivity extends AppCompatActivity {
         registerButton = findViewById(R.id.registerButton);
 
         // Register Button Click Listener
-        registerButton.setOnClickListener(v -> registerUser());
+        registerButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                registerUser();
+            }
+        });
     }
 
     private void registerUser() {
@@ -58,56 +62,74 @@ public class RegisterActivity extends AppCompatActivity {
         String password = passwordField.getText().toString().trim();
         String confirmPassword = confirmPasswordField.getText().toString().trim();
 
-        // Validate Inputs
+        // Check if fields are empty
         if (TextUtils.isEmpty(name) || TextUtils.isEmpty(email) || TextUtils.isEmpty(phone) ||
                 TextUtils.isEmpty(password) || TextUtils.isEmpty(confirmPassword)) {
-            Toast.makeText(this, "Please fill all fields!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
             return;
         }
 
+        // Validate Email Format
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            Toast.makeText(this, "Enter a valid email", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Validate Phone Number (10 Digits)
+        if (phone.length() != 10) {
+            Toast.makeText(this, "Enter a valid 10-digit phone number", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Validate Password Match
         if (!password.equals(confirmPassword)) {
-            Toast.makeText(this, "Passwords do not match!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        int selectedOccupancyId = occupancyToggle.getCheckedRadioButtonId();
-        if (selectedOccupancyId == -1) {
-            Toast.makeText(this, "Please select occupancy type!", Toast.LENGTH_SHORT).show();
+        // Get selected occupancy
+        int selectedId = occupancyToggle.getCheckedRadioButtonId();
+        if (selectedId == -1) {
+            Toast.makeText(this, "Select Owner or Tenant", Toast.LENGTH_SHORT).show();
             return;
         }
+        String occupancy = ((RadioButton) findViewById(selectedId)).getText().toString();
 
-        String occupancyType = ((RadioButton) findViewById(selectedOccupancyId)).getText().toString();
-
-        // Create User in Firebase Authentication
+        // Register User in Firebase Authentication
         mAuth.createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener(this, task -> {
-                    if (task.isSuccessful()) {
-                        FirebaseUser user = mAuth.getCurrentUser();
-                        if (user != null) {
-                            saveUserToFirestore(user.getUid(), name, email, phone, occupancyType);
+                .addOnCompleteListener(new OnCompleteListener<AuthResult>() {
+                    @Override
+                    public void onComplete(@NonNull Task<AuthResult> task) {
+                        if (task.isSuccessful()) {
+                            // Save user data to Firebase Database
+                            String userId = mAuth.getCurrentUser().getUid();
+                            User user = new User(name, email, phone, occupancy);
+                            databaseReference.child(userId).setValue(user);
+
+                            // Success message & Redirect to MainDashboard
+                            Toast.makeText(RegisterActivity.this, "Registration Successful!", Toast.LENGTH_SHORT).show();
+                            startActivity(new Intent(RegisterActivity.this, DashboardSelectionActivity.class));
+                            finish(); // Close RegisterActivity
+                        } else {
+                            Toast.makeText(RegisterActivity.this, "Registration Failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                         }
-                    } else {
-                        Toast.makeText(this, "Registration Failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 });
     }
 
-    private void saveUserToFirestore(String userId, String name, String email, String phone, String occupancyType) {
-        DocumentReference userRef = db.collection("users").document(userId);
+    // User Class to Store Data
+    public static class User {
+        public String name, email, phone, occupancy;
 
-        Map<String, Object> userData = new HashMap<>();
-        userData.put("name", name);
-        userData.put("email", email);
-        userData.put("phone", phone);
-        userData.put("occupancyType", occupancyType);
-        userData.put("societyId", ""); // Empty initially, set after joining/creating society
+        public User() {
+            // Default constructor required for Firebase
+        }
 
-        userRef.set(userData)
-                .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(this, "Registration Successful!", Toast.LENGTH_SHORT).show();
-                    startActivity(new Intent(RegisterActivity.this, DashboardSelectionActivity.class));
-                    finish();
-                })
-                .addOnFailureListener(e -> Toast.makeText(this, "Failed to save data: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+        public User(String name, String email, String phone, String occupancy) {
+            this.name = name;
+            this.email = email;
+            this.phone = phone;
+            this.occupancy = occupancy;
+        }
     }
 }

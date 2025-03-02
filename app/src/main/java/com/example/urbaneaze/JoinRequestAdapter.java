@@ -30,7 +30,12 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         JoinRequest request = joinRequests.get(position);
-        holder.userIdTextView.setText("User ID: " + request.getUserId());
+
+        if (request.getUserName() != null && !request.getUserName().isEmpty()) {
+            holder.userNameTextView.setText("User: " + request.getUserName()); // ✅ Show username
+        } else {
+            holder.userNameTextView.setText("User ID: " + request.getUserId()); // Fallback if username is missing
+        }
 
         holder.selectCheckBox.setOnCheckedChangeListener(null);
         holder.selectCheckBox.setChecked(selectedRequests.contains(request));
@@ -44,6 +49,8 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
         });
     }
 
+
+
     @Override
     public int getItemCount() {
         return joinRequests.size();
@@ -54,12 +61,12 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView userIdTextView;
+        TextView userNameTextView;
         CheckBox selectCheckBox;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            userIdTextView = itemView.findViewById(R.id.userIdTextView);
+            userNameTextView = itemView.findViewById(R.id.userIdTextView); // Ensure your layout uses userIdTextView for username
             selectCheckBox = itemView.findViewById(R.id.selectCheckBox);
         }
     }

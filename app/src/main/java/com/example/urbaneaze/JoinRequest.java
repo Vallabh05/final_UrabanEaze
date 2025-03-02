@@ -5,15 +5,9 @@ public class JoinRequest {
     private String userId;
     private String societyId;
     private String status;
+    private String userName;  // ✅ New field for storing username
 
     public JoinRequest() {}
-
-    public JoinRequest(String requestId, String userId, String societyId, String status) {
-        this.requestId = requestId;
-        this.userId = userId;
-        this.societyId = societyId;
-        this.status = status;
-    }
 
     public String getRequestId() { return requestId; }
     public void setRequestId(String requestId) { this.requestId = requestId; }
@@ -26,4 +20,7 @@ public class JoinRequest {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getUserName() { return userName != null ? userName : "Unknown"; }  // ✅ Prevents null values
+    public void setUserName(String userName) { this.userName = userName; }
 }

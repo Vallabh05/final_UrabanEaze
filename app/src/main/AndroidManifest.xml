@@ -17,7 +17,7 @@
         android:theme="@style/Theme.UrbanEaze"
         tools:targetApi="31">
 
-        <!-- Loading Screen (Splash Screen) -->
+        <!-- Splash Screen / Loading Screen -->
         <activity
             android:name=".Loading"
             android:exported="true">
@@ -26,22 +26,27 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".LoginActivity" android:exported="true"/>
 
-        <!-- Main Menu (New & Existing Society Options) -->
+        <!-- Login & Registration Screens -->
+        <activity android:name=".LoginActivity" android:exported="true"/>
+        <activity android:name=".RegisterActivity" android:exported="true"/>
+        <activity android:name=".LogRegInterface" android:exported="true"/>
+
+        <!-- Dashboard Selection -->
         <activity android:name=".DashboardSelectionActivity" android:exported="true" />
 
-        <!-- Society Registration Page -->
+        <!-- Society Registration & Joining -->
         <activity android:name=".SocietyRegistrationActivity" android:exported="true" />
-
-        <!-- Existing Activities -->
-        <activity android:name=".MainDashboardActivity" android:exported="false" />
         <activity android:name=".JoinSocietyActivity" android:exported="true" />
-        <activity android:name="AdminDashboardActivity" android:exported="true"/>
-        <activity android:name=".RegisterActivity" android:exported="false" />
-        <activity android:name=".LogRegInterface" android:exported="true" />
-        <activity android:name=".MemberDashboardActivity" />
+
+        <!-- Main Dashboards -->
+        <activity android:name=".MainDashboardActivity" android:exported="true" />
+        <activity android:name=".MemberDashboardActivity" android:exported="true" />
+        <activity android:name=".AdminDashboardActivity" android:exported="true"/>
+
+        <!-- Admin Login -->
         <activity android:name=".AdminLoginActivity" android:exported="true" />
+
     </application>
 
 </manifest>

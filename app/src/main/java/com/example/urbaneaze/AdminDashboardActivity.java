@@ -1,6 +1,8 @@
 package com.example.urbaneaze;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.Toast;
@@ -18,15 +20,18 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class AdminDashboardActivity extends AppCompatActivity {
     private RecyclerView joinRequestsRecyclerView;
-    private Button approveSelectedButton, rejectSelectedButton;
+    private Button approveSelectedButton, rejectSelectedButton, logoutButton;
     private DatabaseReference databaseRef;
-    private String adminSocietyId;
+    private String adminSocietyCode;
     private List<JoinRequest> joinRequests = new ArrayList<>();
     private JoinRequestAdapter adapter;
+    private FirebaseAuth mAuth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,49 +41,78 @@ public class AdminDashboardActivity extends AppCompatActivity {
         joinRequestsRecyclerView = findViewById(R.id.joinRequestsRecyclerView);
         approveSelectedButton = findViewById(R.id.approveSelectedButton);
         rejectSelectedButton = findViewById(R.id.rejectSelectedButton);
+        logoutButton = findViewById(R.id.logoutButton);
 
         joinRequestsRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new JoinRequestAdapter(joinRequests);
         joinRequestsRecyclerView.setAdapter(adapter);
 
+        mAuth = FirebaseAuth.getInstance();
         databaseRef = FirebaseDatabase.getInstance().getReference();
-        String adminId = FirebaseAuth.getInstance().getCurrentUser().getUid();
 
-        // Get the society managed by this admin
-        databaseRef.child("users").child(adminId).addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists() && snapshot.child("societyId").exists()) {
-                    adminSocietyId = snapshot.child("societyId").getValue(String.class);
-                    fetchJoinRequests();
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(AdminDashboardActivity.this, "Error loading admin data", Toast.LENGTH_SHORT).show();
-            }
-        });
+        fetchAdminSocietyCode();
 
         approveSelectedButton.setOnClickListener(v -> updateSelectedRequests("approved"));
         rejectSelectedButton.setOnClickListener(v -> updateSelectedRequests("rejected"));
+
+        logoutButton.setOnClickListener(v -> {
+            mAuth.signOut();
+            Toast.makeText(AdminDashboardActivity.this, "Logged Out Successfully", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(AdminDashboardActivity.this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        });
+    }
+
+    private void fetchAdminSocietyCode() {
+        databaseRef.child("users").child(mAuth.getCurrentUser().getUid())
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (snapshot.exists() && snapshot.child("societyCode").exists()) {
+                            adminSocietyCode = snapshot.child("societyCode").getValue(String.class);
+                            fetchJoinRequests();
+                        } else {
+                            Toast.makeText(AdminDashboardActivity.this, "Society code not found for admin", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(AdminDashboardActivity.this, "Error loading admin data", Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void fetchJoinRequests() {
+        if (adminSocietyCode == null) {
+            Log.e("AdminDashboard", "fetchJoinRequests: adminSocietyCode is null");
+            return;
+        }
+
         databaseRef.child("joinRequests").orderByChild("status").equalTo("pending")
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         joinRequests.clear();
+                        List<JoinRequest> tempRequests = new ArrayList<>();
+
                         for (DataSnapshot requestSnapshot : snapshot.getChildren()) {
                             JoinRequest request = requestSnapshot.getValue(JoinRequest.class);
-                            request.setRequestId(requestSnapshot.getKey());
-
-                            if (request.getSocietyId().equals(adminSocietyId)) {
-                                joinRequests.add(request);
+                            if (request != null) {
+                                request.setRequestId(requestSnapshot.getKey());
+                                if (request.getSocietyId() != null && request.getSocietyId().equals(adminSocietyCode)) {
+                                    tempRequests.add(request);
+                                }
                             }
                         }
-                        adapter.notifyDataSetChanged();
+
+                        if (tempRequests.isEmpty()) {
+                            Toast.makeText(AdminDashboardActivity.this, "No pending requests found", Toast.LENGTH_SHORT).show();
+                        } else {
+                            fetchUsernames(tempRequests);
+                        }
                     }
 
                     @Override
@@ -88,6 +122,36 @@ public class AdminDashboardActivity extends AppCompatActivity {
                 });
     }
 
+    private void fetchUsernames(List<JoinRequest> requests) {
+        final int[] completedRequests = {0};
+
+        for (JoinRequest request : requests) {
+            databaseRef.child("Users").child(request.getUserId()).child("name") // FIXED: Correct case
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            if (snapshot.exists() && snapshot.getValue() != null) {
+                                request.setUserName(snapshot.getValue(String.class));
+                            } else {
+                                request.setUserName("Unknown");
+                            }
+
+                            completedRequests[0]++;
+                            if (completedRequests[0] == requests.size()) {
+                                joinRequests.clear();
+                                joinRequests.addAll(requests);
+                                adapter.notifyDataSetChanged();
+                            }
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            Log.e("AdminDashboard", "Error fetching username: " + error.getMessage());
+                        }
+                    });
+        }
+    }
+
     private void updateSelectedRequests(String newStatus) {
         List<JoinRequest> selectedRequests = adapter.getSelectedRequests();
         if (selectedRequests.isEmpty()) {
@@ -95,16 +159,53 @@ public class AdminDashboardActivity extends AppCompatActivity {
             return;
         }
 
-        DatabaseReference databaseRef = FirebaseDatabase.getInstance().getReference();
         for (JoinRequest request : selectedRequests) {
-            databaseRef.child("joinRequests").child(request.getRequestId()).child("status").setValue(newStatus);
+            String userId = request.getUserId();
+            String societyId = request.getSocietyId();
+
+            DatabaseReference societyMembersRef = databaseRef.child("societies").child(societyId).child("members").child(userId);
+            DatabaseReference joinRequestRef = databaseRef.child("joinRequests").child(request.getRequestId());
+            DatabaseReference userRef = databaseRef.child("users").child(userId);
+            DatabaseReference usersRef = databaseRef.child("Users").child(userId).child("name"); // FIXED: Fetch username from correct node
 
             if (newStatus.equals("approved")) {
-                databaseRef.child("users").child(request.getUserId()).child("societyId").setValue(request.getSocietyId());
-                databaseRef.child("users").child(request.getUserId()).child("role").setValue("member");
+                usersRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        String username = snapshot.exists() ? snapshot.getValue(String.class) : "Unknown";
+
+                        // Add user to "members" in the society
+                        Map<String, Object> memberData = new HashMap<>();
+                        memberData.put("username", username);
+                        memberData.put("status", "approved");
+                        memberData.put("role", "member");
+
+                        societyMembersRef.setValue(memberData);
+
+                        // Remove user from "users" node (only keeping admins)
+                        userRef.removeValue();
+
+                        // Remove join request after approval
+                        joinRequestRef.removeValue();
+
+                        Log.d("AdminDashboard", "User " + userId + " approved, added to society, and removed from users.");
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Log.e("AdminDashboard", "Error fetching username: " + error.getMessage());
+                    }
+                });
+
+            } else if (newStatus.equals("rejected")) {
+                joinRequestRef.removeValue();
+                userRef.child("role").setValue("rejected");
+                Log.d("AdminDashboard", "User " + userId + " request rejected.");
             }
         }
+
+        joinRequests.removeAll(selectedRequests);
+        adapter.notifyDataSetChanged();
         Toast.makeText(this, "Requests " + newStatus, Toast.LENGTH_SHORT).show();
-        fetchJoinRequests();  // Refresh list after updates
     }
 }
