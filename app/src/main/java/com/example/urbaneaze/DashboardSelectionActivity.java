@@ -77,7 +77,7 @@ public class DashboardSelectionActivity extends AppCompatActivity {
         }
 
         // Check if user is an Admin first
-        databaseRef.child("users").child(userId).child("role")
+        databaseRef.child("Users").child(userId).child("role")
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {

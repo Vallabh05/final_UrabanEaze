@@ -126,7 +126,7 @@ public class JoinSocietyActivity extends AppCompatActivity {
             databaseRef.child("joinRequests").child(requestId).setValue(requestData)
                     .addOnSuccessListener(aVoid -> {
                         // Update user role in "users" to "pending"
-                        databaseRef.child("users").child(userId).child("role").setValue("pending");
+                        databaseRef.child("Users").child(userId).child("role").setValue("pending");
                         Toast.makeText(JoinSocietyActivity.this, "Request sent for approval", Toast.LENGTH_SHORT).show();
                         finish();
                     })
@@ -135,7 +135,7 @@ public class JoinSocietyActivity extends AppCompatActivity {
     }
 
     private void checkUserRole() {
-        DatabaseReference userRef = databaseRef.child("users").child(userId).child("role");
+        DatabaseReference userRef = databaseRef.child("Users").child(userId).child("role");
 
         userRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override

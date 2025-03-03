@@ -14,8 +14,8 @@ import java.util.*;
 
 public class SocietyRegistrationActivity extends AppCompatActivity {
 
-    private EditText societyNameField, addressField, numOfFlatsField, contactPersonField, contactNumberField;
-    private TextView societyCodeField;
+    private EditText societyNameField, addressField, numOfFlatsField;
+    private TextView societyCodeField, contactPersonField, contactNumberField;
     private Button registerSocietyButton, addAmenityButton;
     private ProgressBar progressBar;
     private Spinner amenitiesSpinner;
@@ -36,7 +36,6 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         databaseReference = FirebaseDatabase.getInstance().getReference();
 
-        // Check if user is logged in
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser == null) {
             Toast.makeText(this, "You must be logged in to register a society.", Toast.LENGTH_SHORT).show();
@@ -44,9 +43,43 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
             finish();
             return;
         }
-        userId = currentUser.getUid();  // Save user ID
+        userId = currentUser.getUid();
 
-        // Initialize UI components
+        DatabaseReference userRef = databaseReference.child("Users").child(userId);
+        userRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists() && snapshot.hasChild("occupancy")) {
+                    String occupancyType = snapshot.child("occupancy").getValue(String.class);
+                    if (!"Owner".equalsIgnoreCase(occupancyType)) {
+                        Toast.makeText(SocietyRegistrationActivity.this, "Only Owners can register a society!", Toast.LENGTH_LONG).show();
+                        finish();
+                    }
+
+                    // Retrieve contact person name and number
+                    if (snapshot.hasChild("name")) {
+                        contactPersonField.setText(snapshot.child("name").getValue(String.class));
+                    }
+                    if (snapshot.hasChild("phone")) {
+                        contactNumberField.setText(snapshot.child("phone").getValue(String.class));
+                    }
+                } else {
+                    Toast.makeText(SocietyRegistrationActivity.this, "User data not found!", Toast.LENGTH_SHORT).show();
+                    finish();
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(SocietyRegistrationActivity.this, "Failed to fetch user data!", Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        });
+
+        initializeUI();
+    }
+
+    private void initializeUI() {
         societyNameField = findViewById(R.id.societyName);
         addressField = findViewById(R.id.address);
         numOfFlatsField = findViewById(R.id.numOfFlats);
@@ -59,16 +92,13 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
         amenitiesListView = findViewById(R.id.amenitiesListView);
         addAmenityButton = findViewById(R.id.addAmenityButton);
 
-        // Set up amenities dropdown
         String[] amenitiesOptions = {"Gym", "Swimming Pool", "Clubhouse", "Playground", "Security"};
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, amenitiesOptions);
         amenitiesSpinner.setAdapter(spinnerAdapter);
 
-        // Set up ListView for selected amenities
         amenitiesAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, amenitiesList);
         amenitiesListView.setAdapter(amenitiesAdapter);
 
-        // Add amenities to the list
         addAmenityButton.setOnClickListener(v -> {
             String selectedAmenity = amenitiesSpinner.getSelectedItem().toString();
             if (!amenitiesList.contains(selectedAmenity)) {
@@ -79,70 +109,24 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
             }
         });
 
-        // Generate a unique society code
         String generatedSocietyCode = generateSocietyCode();
         societyCodeField.setText(generatedSocietyCode);
-
-        // Register society on button click
         registerSocietyButton.setOnClickListener(v -> registerSociety(generatedSocietyCode));
     }
 
     private String generateSocietyCode() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         Random random = new Random();
-
-        // Generate a 3-letter prefix
         StringBuilder prefix = new StringBuilder();
         for (int i = 0; i < 3; i++) {
             prefix.append(characters.charAt(random.nextInt(characters.length())));
         }
-
-        // Generate a 3-digit number
-        int number = random.nextInt(900) + 100;  // Ensures a 3-digit number (100-999)
-
-        return prefix.toString() + number;  // Example: "XAB456"
-    }
-
-    private void registerSociety(String societyCode) {
-        String societyName = societyNameField.getText().toString().trim();
-        String address = addressField.getText().toString().trim();
-        String numOfFlats = numOfFlatsField.getText().toString().trim();
-        String contactPerson = contactPersonField.getText().toString().trim();
-        String contactNumber = contactNumberField.getText().toString().trim();
-
-        if (TextUtils.isEmpty(societyName) || TextUtils.isEmpty(address) || TextUtils.isEmpty(numOfFlats) ||
-                TextUtils.isEmpty(contactPerson) || TextUtils.isEmpty(contactNumber)) {
-            Toast.makeText(this, "Please fill all fields!", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        progressBar.setVisibility(View.VISIBLE);
-
-        // Create Society Data
-        HashMap<String, Object> societyData = new HashMap<>();
-        societyData.put("societyName", societyName);
-        societyData.put("address", address);
-        societyData.put("numOfFlats", numOfFlats);
-        societyData.put("contactPerson", contactPerson);
-        societyData.put("contactNumber", contactNumber);
-        societyData.put("societyCode", societyCode);
-        societyData.put("amenities", amenitiesList);
-        societyData.put("adminId", userId);  // Assign admin role to the registering user
-
-        // Save to Firebase
-        DatabaseReference societyRef = databaseReference.child("societies").child(societyCode);
-        societyRef.setValue(societyData).addOnCompleteListener(task -> {
-            progressBar.setVisibility(View.GONE);
-            if (task.isSuccessful()) {
-                updateUserRole(userId, societyCode);
-            } else {
-                Toast.makeText(this, "Failed to register society!", Toast.LENGTH_SHORT).show();
-            }
-        });
+        int number = random.nextInt(900) + 100;
+        return prefix.toString() + number;
     }
 
     private void updateUserRole(String userId, String societyCode) {
-        DatabaseReference userRef = databaseReference.child("users").child(userId);
+        DatabaseReference userRef = databaseReference.child("Users").child(userId);
         HashMap<String, Object> userData = new HashMap<>();
         userData.put("role", "Admin");  // Set user as Admin
         userData.put("societyCode", societyCode);
@@ -158,6 +142,40 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
                 finish();
             } else {
                 Toast.makeText(SocietyRegistrationActivity.this, "Failed to update user role!", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void registerSociety(String societyCode) {
+        String societyName = societyNameField.getText().toString().trim();
+        String address = addressField.getText().toString().trim();
+        String numOfFlats = numOfFlatsField.getText().toString().trim();
+        String contactPerson = contactPersonField.getText().toString();
+        String contactNumber = contactNumberField.getText().toString();
+
+        if (TextUtils.isEmpty(societyName) || TextUtils.isEmpty(address) || TextUtils.isEmpty(numOfFlats)) {
+            Toast.makeText(this, "Please fill all fields!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        progressBar.setVisibility(View.VISIBLE);
+        HashMap<String, Object> societyData = new HashMap<>();
+        societyData.put("societyName", societyName);
+        societyData.put("address", address);
+        societyData.put("numOfFlats", numOfFlats);
+        societyData.put("contactPerson", contactPerson);
+        societyData.put("contactNumber", contactNumber);
+        societyData.put("societyCode", societyCode);
+        societyData.put("amenities", amenitiesList);
+        societyData.put("adminId", userId);
+
+        DatabaseReference societyRef = databaseReference.child("societies").child(societyCode);
+        societyRef.setValue(societyData).addOnCompleteListener(task -> {
+            progressBar.setVisibility(View.GONE);
+            if (task.isSuccessful()) {
+                updateUserRole(userId, societyCode);
+            } else {
+                Toast.makeText(this, "Failed to register society!", Toast.LENGTH_SHORT).show();
             }
         });
     }

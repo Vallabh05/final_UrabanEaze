@@ -66,7 +66,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
     }
 
     private void fetchAdminSocietyCode() {
-        databaseRef.child("users").child(mAuth.getCurrentUser().getUid())
+        databaseRef.child("Users").child(mAuth.getCurrentUser().getUid())
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -92,7 +92,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
         }
 
         databaseRef.child("joinRequests").orderByChild("status").equalTo("pending")
-                .addListenerForSingleValueEvent(new ValueEventListener() {
+                .addValueEventListener(new ValueEventListener() { // 🔹 Change here for real-time updates
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         joinRequests.clear();
@@ -121,6 +121,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
                     }
                 });
     }
+
 
     private void fetchUsernames(List<JoinRequest> requests) {
         final int[] completedRequests = {0};
@@ -152,6 +153,8 @@ public class AdminDashboardActivity extends AppCompatActivity {
         }
     }
 
+
+
     private void updateSelectedRequests(String newStatus) {
         List<JoinRequest> selectedRequests = adapter.getSelectedRequests();
         if (selectedRequests.isEmpty()) {
@@ -165,7 +168,6 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
             DatabaseReference societyMembersRef = databaseRef.child("societies").child(societyId).child("members").child(userId);
             DatabaseReference joinRequestRef = databaseRef.child("joinRequests").child(request.getRequestId());
-            DatabaseReference userRef = databaseRef.child("users").child(userId);
             DatabaseReference usersRef = databaseRef.child("Users").child(userId).child("name"); // FIXED: Fetch username from correct node
 
             if (newStatus.equals("approved")) {
@@ -177,18 +179,14 @@ public class AdminDashboardActivity extends AppCompatActivity {
                         // Add user to "members" in the society
                         Map<String, Object> memberData = new HashMap<>();
                         memberData.put("username", username);
-                        memberData.put("status", "approved");
                         memberData.put("role", "member");
 
                         societyMembersRef.setValue(memberData);
 
-                        // Remove user from "users" node (only keeping admins)
-                        userRef.removeValue();
-
                         // Remove join request after approval
                         joinRequestRef.removeValue();
 
-                        Log.d("AdminDashboard", "User " + userId + " approved, added to society, and removed from users.");
+                        Log.d("AdminDashboard", "User " + userId + " approved, added to society");
                     }
 
                     @Override
@@ -199,7 +197,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
             } else if (newStatus.equals("rejected")) {
                 joinRequestRef.removeValue();
-                userRef.child("role").setValue("rejected");
+                usersRef.child("role").setValue("rejected");
                 Log.d("AdminDashboard", "User " + userId + " request rejected.");
             }
         }
