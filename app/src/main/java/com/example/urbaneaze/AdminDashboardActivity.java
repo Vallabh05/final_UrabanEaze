@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -28,6 +29,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
     private RecyclerView joinRequestsRecyclerView;
     private Button approveSelectedButton, rejectSelectedButton, logoutButton;
     private DatabaseReference databaseRef;
+    private TextView societyName;
     private String adminSocietyCode;
     private List<JoinRequest> joinRequests = new ArrayList<>();
     private JoinRequestAdapter adapter;
@@ -42,6 +44,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
         approveSelectedButton = findViewById(R.id.approveSelectedButton);
         rejectSelectedButton = findViewById(R.id.rejectSelectedButton);
         logoutButton = findViewById(R.id.logoutButton);
+        societyName=findViewById(R.id.societyNameText);
 
         joinRequestsRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new JoinRequestAdapter(joinRequests);
@@ -72,6 +75,10 @@ public class AdminDashboardActivity extends AppCompatActivity {
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         if (snapshot.exists() && snapshot.child("societyCode").exists()) {
                             adminSocietyCode = snapshot.child("societyCode").getValue(String.class);
+
+                            // Fetch Society Name
+                            fetchSocietyName(adminSocietyCode);
+
                             fetchJoinRequests();
                         } else {
                             Toast.makeText(AdminDashboardActivity.this, "Society code not found for admin", Toast.LENGTH_SHORT).show();
@@ -84,6 +91,26 @@ public class AdminDashboardActivity extends AppCompatActivity {
                     }
                 });
     }
+
+    private void fetchSocietyName(String societyCode) {
+        databaseRef.child("societies").child(societyCode).child("societyName")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (snapshot.exists() && snapshot.getValue() != null) {
+                            societyName.setText(snapshot.getValue(String.class));
+                        } else {
+                            societyName.setText("Society Name Not Found");
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        Toast.makeText(AdminDashboardActivity.this, "Error fetching society name", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
 
     private void fetchJoinRequests() {
         if (adminSocietyCode == null) {
