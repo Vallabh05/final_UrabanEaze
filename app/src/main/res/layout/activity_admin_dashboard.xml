@@ -1,128 +1,131 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:layout_marginTop="45dp"
+    tools:context=".AdminDashboardActivity">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp"
-        android:background="@color/white">
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:id="@+id/societyNameText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Society Name"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:layout_gravity="center"
-            android:paddingBottom="16dp" />
-
-        <ProgressBar
-            android:id="@+id/progressBar"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/approveMembersButton"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Approve Pending Members"
-            android:backgroundTint="@color/teal_700"
-            android:textColor="@color/white"
-            android:layout_marginBottom="8dp" />
-
-        <Button
-            android:id="@+id/viewComplaintsButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="View Complaints and Maintenance Requests"
-            android:backgroundTint="@color/teal_700"
-            android:textColor="@color/white"
-            android:layout_marginBottom="8dp" />
-
-        <Button
-            android:id="@+id/postAnnouncementButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Post Announcement"
-            android:backgroundTint="@color/teal_700"
-            android:textColor="@color/white"
-            android:layout_marginBottom="8dp" />
-
-        <Button
-            android:id="@+id/managePaymentsButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Manage Payments"
-            android:backgroundTint="@color/teal_700"
-            android:textColor="@color/white"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:id="@+id/pending_request_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Pending Requests"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginTop="16dp" />
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            tools:context=".AdminDashboardActivity"
+            android:background="@color/white"
+            android:orientation="vertical"
             android:padding="16dp">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/joinRequestsRecyclerView"
-                android:layout_width="match_parent"
-                android:layout_height="160dp"
-                app:layout_constraintBottom_toTopOf="@+id/buttonLayout"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:layout_editor_absoluteX="16dp" />
+            <TextView
+                android:id="@+id/societyNameText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:paddingBottom="16dp"
+                android:text="Society Name"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
-            <LinearLayout
-                android:id="@+id/buttonLayout"
+            <Button
+                android:id="@+id/approveMembersButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/joinRequestsRecyclerView"
-                android:gravity="center"
-                android:padding="10dp">
+                android:layout_marginBottom="8dp"
+                android:backgroundTint="@color/teal_700"
+                android:text="Approve Pending Members"
+                android:textColor="@color/white" />
 
-                <Button
-                    android:id="@+id/approveSelectedButton"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
+            <Button
+                android:id="@+id/viewComplaintsButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:backgroundTint="@color/teal_700"
+                android:text="View Complaints and Maintenance Requests"
+                android:textColor="@color/white" />
+
+            <Button
+                android:id="@+id/postAnnouncementButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:backgroundTint="@color/teal_700"
+                android:text="Post Announcement"
+                android:textColor="@color/white" />
+
+            <Button
+                android:id="@+id/managePaymentsButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:backgroundTint="@color/teal_700"
+                android:text="Manage Payments"
+                android:textColor="@color/white" />
+
+            <TextView
+                android:id="@+id/pending_request_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Pending Requests"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="16dp">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/joinRequestsRecyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="160dp"
+                    app:layout_constraintBottom_toTopOf="@+id/buttonLayout"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <LinearLayout
+                    android:id="@+id/buttonLayout"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Approve Selected" />
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:padding="10dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/joinRequestsRecyclerView">
 
-                <Button
-                    android:id="@+id/rejectSelectedButton"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:layout_height="wrap_content"
-                    android:text="Reject Selected" />
-            </LinearLayout>
+                    <Button
+                        android:id="@+id/approveSelectedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Approve Selected" />
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                    <Button
+                        android:id="@+id/rejectSelectedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Reject Selected" />
+                </LinearLayout>
 
-        <Button
-            android:id="@+id/logoutButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Logout"
-            android:backgroundTint="@color/red"
-            android:textColor="@color/white"
-            android:layout_marginTop="8dp" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-    </LinearLayout>
-</ScrollView>
+            <Button
+                android:id="@+id/logoutButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="@color/red"
+                android:text="Logout"
+                android:textColor="@color/white" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
