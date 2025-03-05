@@ -33,9 +33,15 @@ public class MemberDashboardActivity extends AppCompatActivity {
         btnLogout = findViewById(R.id.btnLogout);
 
         // Display Welcome Message
-        if (user != null) {
-            welcomeText.setText("Welcome, " + user.getDisplayName());
-        }
+        user.reload().addOnCompleteListener(task -> {
+            FirebaseUser updatedUser = FirebaseAuth.getInstance().getCurrentUser();
+            if (updatedUser != null && updatedUser.getDisplayName() != null) {
+                welcomeText.setText("Welcome, " + updatedUser.getDisplayName());
+            } else {
+                welcomeText.setText("Welcome, User");
+            }
+        });
+
 
         // Button Click Listeners
         btnAnnouncements.setOnClickListener(v -> startActivity(new Intent(this, AnnouncementsActivity.class)));

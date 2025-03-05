@@ -44,6 +44,13 @@
         <activity android:name=".MemberDashboardActivity" android:exported="true" />
         <activity android:name=".AdminDashboardActivity" android:exported="true"/>
 
+        <!-- Member dashboard -->
+        <activity android:name=".AnnouncementsActivity" android:exported="true"/>
+        <activity android:name=".FacilityBookingActivity" android:exported="true"/>
+        <activity android:name=".MaintenanceRequestsActivity" android:exported="true"/>
+        <activity android:name=".PaymentHistoryActivity" android:exported="true"/>
+        <activity android:name=".ProfileActivity" android:exported="true"/>
+
         <!-- Admin Login -->
         <activity android:name=".AdminLoginActivity" android:exported="true" />
 

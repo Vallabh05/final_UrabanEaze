@@ -15,16 +15,11 @@ public class LogRegInterface extends AppCompatActivity {
 
         Button btnLogin = findViewById(R.id.btnLogin);
         Button btnRegister = findViewById(R.id.btnRegister);
-        Button adminLoginButton = findViewById(R.id.adminLoginButton);
 
         // Redirect to LoginActivity
         btnLogin.setOnClickListener(view -> {
             startActivity(new Intent(LogRegInterface.this, LoginActivity.class));
         });
-
-        adminLoginButton.setOnClickListener(v ->
-                startActivity(new Intent(LogRegInterface.this, AdminLoginActivity.class))
-        );
 
         // Redirect to RegisterActivity
         btnRegister.setOnClickListener(view -> {

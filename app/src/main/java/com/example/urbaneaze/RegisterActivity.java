@@ -17,6 +17,8 @@ import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
@@ -101,15 +103,27 @@ public class RegisterActivity extends AppCompatActivity {
                     @Override
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful()) {
-                            // Save user data to Firebase Database
-                            String userId = mAuth.getCurrentUser().getUid();
-                            User user = new User(name, email, phone, occupancy);
-                            databaseReference.child(userId).setValue(user);
+                            FirebaseUser user = mAuth.getCurrentUser();
+                            if (user != null) {
+                                // Set Display Name
+                                UserProfileChangeRequest profileUpdates = new UserProfileChangeRequest.Builder()
+                                        .setDisplayName(name)
+                                        .build();
 
-                            // Success message & Redirect to MainDashboard
-                            Toast.makeText(RegisterActivity.this, "Registration Successful!", Toast.LENGTH_SHORT).show();
-                            startActivity(new Intent(RegisterActivity.this, DashboardSelectionActivity.class));
-                            finish(); // Close RegisterActivity
+                                user.updateProfile(profileUpdates).addOnCompleteListener(updateTask -> {
+                                    if (updateTask.isSuccessful()) {
+                                        // Save user data to Firebase Database
+                                        String userId = user.getUid();
+                                        User userData = new User(name, email, phone, occupancy);
+                                        databaseReference.child(userId).setValue(userData);
+
+                                        // Success message & Redirect to MainDashboard
+                                        Toast.makeText(RegisterActivity.this, "Registration Successful!", Toast.LENGTH_SHORT).show();
+                                        startActivity(new Intent(RegisterActivity.this, DashboardSelectionActivity.class));
+                                        finish(); // Close RegisterActivity
+                                    }
+                                });
+                            }
                         } else {
                             Toast.makeText(RegisterActivity.this, "Registration Failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                         }

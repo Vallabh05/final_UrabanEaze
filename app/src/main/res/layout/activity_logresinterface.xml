@@ -50,19 +50,6 @@
 
 
     <Button
-        android:id="@+id/adminLoginButton"
-        android:layout_width="wrap_content"
-        android:layout_height="55dp"
-        android:layout_below="@+id/btnRegister"
-        android:layout_marginTop="15dp"
-        android:background="@drawable/rounded_button_blue"
-        android:elevation="5dp"
-        android:text="Admin Login"
-        android:layout_centerHorizontal="true"
-        android:textColor="@android:color/white"
-        android:textSize="18sp" />
-
-    <Button
         android:id="@+id/btnRegister"
         android:layout_width="wrap_content"
         android:layout_height="55dp"
