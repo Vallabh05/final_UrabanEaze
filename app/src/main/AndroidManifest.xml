@@ -52,7 +52,6 @@
         <activity android:name=".ProfileActivity" android:exported="true"/>
 
 
-
         <!-- Admin Login -->
         <activity android:name=".AdminLoginActivity" android:exported="true" />
 
