@@ -3,7 +3,6 @@ package com.example.urbaneaze;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -147,7 +146,7 @@ public class JoinSocietyActivity extends AppCompatActivity {
                         startActivity(new Intent(JoinSocietyActivity.this, AdminDashboardActivity.class));
                         finish();
                     } else if ("member".equalsIgnoreCase(role)) {
-                        startActivity(new Intent(JoinSocietyActivity.this, MemberDashboardActivity.class));
+                        startActivity(new Intent(JoinSocietyActivity.this, MemberHomeFragment.class));
                         finish();
                     } else if ("pending".equalsIgnoreCase(role)) {
                         Toast.makeText(JoinSocietyActivity.this, "Your request is pending approval", Toast.LENGTH_SHORT).show();

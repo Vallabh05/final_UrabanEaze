@@ -41,7 +41,6 @@
 
         <!-- Main Dashboards -->
         <activity android:name=".MainDashboardActivity" android:exported="true" />
-        <activity android:name=".MemberDashboardActivity" android:exported="true" />
         <activity android:name=".AdminDashboardActivity" android:exported="true"/>
 
         <!-- Member dashboard -->
@@ -50,6 +49,7 @@
         <activity android:name=".MaintenanceRequestsActivity" android:exported="true"/>
         <activity android:name=".PaymentHistoryActivity" android:exported="true"/>
         <activity android:name=".ProfileActivity" android:exported="true"/>
+
 
 
         <!-- Admin Login -->
