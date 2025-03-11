@@ -44,6 +44,7 @@
         <activity android:name=".AdminDashboardActivity" android:exported="true"/>
 
         <!-- Member dashboard -->
+        <activity android:name=".MemberDashboardActivity" android:exported="true"/>
         <activity android:name=".AnnouncementsActivity" android:exported="true"/>
         <activity android:name=".FacilityBookingActivity" android:exported="true"/>
         <activity android:name=".MaintenanceRequestsActivity" android:exported="true"/>
