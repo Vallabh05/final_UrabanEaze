@@ -92,7 +92,28 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
         amenitiesListView = findViewById(R.id.amenitiesListView);
         addAmenityButton = findViewById(R.id.addAmenityButton);
 
-        String[] amenitiesOptions = {"Gym", "Swimming Pool", "Clubhouse", "Playground", "Security"};
+        String[] amenitiesOptions = {
+                "Gym", "Swimming Pool", "Clubhouse", "Playground", "Security",
+                "24/7 Water Supply", "Power Backup", "Elevator", "Parking Lot", "Visitor Parking",
+                "CCTV Surveillance", "Fire Safety", "Community Hall", "Yoga Room", "Spa",
+                "Indoor Games Room", "Outdoor Sports Facilities", "Tennis Court", "Basketball Court", "Badminton Court",
+                "Jogging Track", "Cycling Track", "Landscaped Garden", "BBQ Area", "Pet Area",
+                "Library", "Movie Theater", "Kid's Play Area", "Senior Citizen Zone", "Amphitheater",
+                "Business Center", "Conference Room", "Co-working Space", "Lounge", "Reception Area",
+                "Smart Home Automation", "Wi-Fi Zones", "Solar Power System", "Rainwater Harvesting", "Waste Management System",
+                "Guest Rooms", "Laundry Facility", "Medical Center", "Pharmacy", "On-Site Grocery Store",
+                "Car Wash Area", "Electric Vehicle Charging Station", "Valet Parking", "Concierge Service", "ATM",
+                "Mini Mart", "Salon", "Beauty Spa", "Massage Center", "Daycare Center",
+                "Music Room", "Dance Studio", "Art Studio", "Reading Room", "Banquet Hall",
+                "Open Green Spaces", "Organic Garden", "Private Cinema", "Sky Lounge", "Infinity Pool",
+                "Jacuzzi", "Sauna", "Steam Room", "Meditation Room", "Terrace Garden",
+                "Event Plaza", "Workshop Room", "Bicycle Parking", "Tool Shed", "Hobby Room",
+                "Adventure Park", "Cricket Pitch", "Golf Putting Green", "Mini Golf Course", "Climbing Wall",
+                "Virtual Gaming Zone", "VR Room", "Gaming Arcade", "Community Kitchen", "Chef on Call",
+                "Private Dining Area", "Courier Service", "Maintenance Staff", "Housekeeping Service", "Water Fountain",
+                "Nature Trails", "Gazebo", "Walking Deck", "Sky Deck", "Observation Deck"
+        };
+
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, amenitiesOptions);
         amenitiesSpinner.setAdapter(spinnerAdapter);
 

@@ -5,4 +5,10 @@
         <item>Admin</item>
         <item>Security</item>
     </string-array>
+    <string-array name="roles_array">
+        <item>member</item>
+        <item>watchman</item>
+        <item>admin</item>
+    </string-array>
+
 </resources>

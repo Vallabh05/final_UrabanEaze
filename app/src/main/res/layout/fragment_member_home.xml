@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -10,9 +11,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:gravity="center"
         android:padding="20dp"
-        android:layout_above="@id/bottom_navigation"
+        android:gravity="center"
         android:background="@color/white">
 
         <TextView
@@ -20,57 +20,129 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Welcome, User!"
-            android:textSize="20sp"
+            android:textSize="24sp"
             android:textStyle="bold"
-            android:paddingBottom="20dp" />
+            android:paddingBottom="24dp"
+            android:textColor="@color/black" />
 
-        <Button
-            android:id="@+id/btnAnnouncements"
+        <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="View Announcements"
-            android:backgroundTint="@color/purple_500"
-            android:textColor="@color/white" />
+            android:columnCount="2"
+            android:rowCount="3"
+            android:alignmentMode="alignMargins"
+            android:rowOrderPreserved="false"
+            android:useDefaultMargins="true">
 
-        <Button
-            android:id="@+id/btnBookFacility"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Book Facility"
-            android:backgroundTint="@color/blue"
-            android:textColor="@color/white" />
+            <!-- Card for Announcements -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="8dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp">
+                <Button
+                    android:id="@+id/btnAnnouncements"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="View Announcements"
+                    android:backgroundTint="@color/purple_500"
+                    android:textColor="@color/white"
+                    android:padding="12dp" />
+            </androidx.cardview.widget.CardView>
 
-        <Button
-            android:id="@+id/btnMaintenance"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Request Maintenance"
-            android:backgroundTint="@color/red"
-            android:textColor="@color/white" />
+            <!-- Card for Book Facility -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="8dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp">
+                <Button
+                    android:id="@+id/btnBookFacility"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Book Facility"
+                    android:backgroundTint="@color/blue"
+                    android:textColor="@color/white"
+                    android:padding="12dp" />
+            </androidx.cardview.widget.CardView>
 
-        <Button
-            android:id="@+id/btnPayments"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="View Payments"
-            android:backgroundTint="@color/green"
-            android:textColor="@color/white" />
+            <!-- Card for Maintenance -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="8dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp">
+                <Button
+                    android:id="@+id/btnMaintenance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Request Maintenance"
+                    android:backgroundTint="@color/red"
+                    android:textColor="@color/white"
+                    android:padding="12dp" />
+            </androidx.cardview.widget.CardView>
 
-        <Button
-            android:id="@+id/btnProfile"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Profile"
-            android:backgroundTint="@color/orange"
-            android:textColor="@color/white" />
+            <!-- Card for Payments -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="8dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp">
+                <Button
+                    android:id="@+id/btnPayments"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="View Payments"
+                    android:backgroundTint="@color/green"
+                    android:textColor="@color/white"
+                    android:padding="12dp" />
+            </androidx.cardview.widget.CardView>
 
-        <Button
-            android:id="@+id/btnLogout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Logout"
-            android:backgroundTint="@color/black"
-            android:textColor="@color/white" />
+            <!-- Card for Profile -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="8dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp">
+                <Button
+                    android:id="@+id/btnProfile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Profile"
+                    android:backgroundTint="@color/orange"
+                    android:textColor="@color/white"
+                    android:padding="12dp" />
+            </androidx.cardview.widget.CardView>
+
+            <!-- Card for Logout -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="8dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp">
+                <Button
+                    android:id="@+id/btnLogout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Logout"
+                    android:backgroundTint="@color/black"
+                    android:textColor="@color/white"
+                    android:padding="12dp" />
+            </androidx.cardview.widget.CardView>
+        </GridLayout>
+
     </LinearLayout>
 
 </FrameLayout>
