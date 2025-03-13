@@ -1,12 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="10dp"
+    android:background="@android:color/white"
+    android:elevation="2dp"
+    android:layout_margin="5dp">
 
+    <!-- Booked By -->
     <TextView
-        android:id="@+id/bookingInfo"
+        android:id="@+id/txtBookedBy"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:text="Booked By: John Doe"
+        android:textSize="14sp"
+        android:textColor="@android:color/holo_blue_dark"
+        android:textStyle="bold"
+        android:layout_marginBottom="5dp"/>
+
+    <!-- Date -->
+    <TextView
+        android:id="@+id/txtBookedDate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Date: 12-03-2025"
         android:textSize="16sp"
-        android:padding="10dp"/>
+        android:textStyle="bold"
+        android:textColor="@android:color/black"/>
+
+    <!-- Time Slot -->
+    <TextView
+        android:id="@+id/txtBookedTimeSlot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Time Slot: 10:00 AM - 11:00 AM"
+        android:textSize="14sp"
+        android:textColor="@android:color/darker_gray"/>
+
+    <!-- Amenities -->
+    <TextView
+        android:id="@+id/txtBookedAmenities"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Amenities: Gym, Swimming Pool"
+        android:textSize="14sp"
+        android:textColor="@android:color/black"/>
+
 </LinearLayout>

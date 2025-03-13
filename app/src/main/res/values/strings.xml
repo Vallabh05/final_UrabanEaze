@@ -6,6 +6,10 @@
         <item>Security</item>
         <item>Manager</item>
     </string-array>
+    <string-array name="time_slots">
+        <item>1 Hour</item>
+        <item>2 Hours</item>
+    </string-array>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 

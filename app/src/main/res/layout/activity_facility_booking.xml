@@ -1,62 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-
-android:layout_width="match_parent"
-android:layout_height="match_parent"
-android:orientation="vertical"
-android:padding="16dp">
-
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:text="Select an Amenity"
-    android:textSize="18sp"
-    android:textStyle="bold"
-    android:layout_marginBottom="20dp"
-    android:layout_gravity="center"/>
-
-<androidx.recyclerview.widget.RecyclerView
-    android:id="@+id/amenitiesRecyclerView"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginBottom="16dp"/>
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 
-<Button
-    android:id="@+id/btnSelectDate"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:text="Select Date"/>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
 
-<TextView
-    android:id="@+id/txtSelectedDate"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:text="No date selected"
-    android:textSize="16sp"
-    android:layout_marginTop="8dp"/>
+        <!-- Selected Date -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Select Date:"
+            android:textSize="16sp"
+            android:textStyle="bold"/>
 
-<Button
-    android:id="@+id/btnSelectTime"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:text="Select Time"
-    android:layout_marginTop="16dp"/>
-
-<TextView
-    android:id="@+id/txtSelectedTime"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:text="No time selected"
-    android:textSize="16sp"
-    android:layout_marginTop="8dp"/>
-
-<Button
-    android:id="@+id/btnBook"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:text="Book Facility"
-    android:layout_marginTop="20dp"/>
-
-</LinearLayout>
+        <TextView
+            android:id="@+id/txtFacilitySelectedDate"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:padding="12dp"
+            android:text="Select Date"
+            android:background="@android:color/white"/>
 
 
+        <!-- Time Slot Spinner -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Select Time Slot:"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginTop="10dp"/>
+
+        <Spinner
+            android:id="@+id/spinnerTimeSlot"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:padding="14dp"
+            android:background="@android:color/white"/>
+
+
+
+        <!-- Amenities Selection -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Select Amenities:"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginTop="10dp"/>
+
+        <LinearLayout
+            android:id="@+id/layoutAmenitiesContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="10dp"
+            android:background="@android:color/white"
+            android:divider="?android:attr/dividerVertical"
+            android:showDividers="middle"/>
+
+        <!-- Book Facility Button -->
+        <Button
+            android:id="@+id/btnFacilityBook"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:text="Book Facility"
+            android:backgroundTint="@android:color/holo_blue_dark"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"/>
+
+    </LinearLayout>
+</ScrollView>
