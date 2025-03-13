@@ -54,6 +54,15 @@
                     android:textColor="@color/white" />
 
                 <Button
+                    android:id="@+id/btnAdminBook"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:backgroundTint="@color/teal_700"
+                    android:text="Book Facility"
+                    android:textColor="@color/white" />
+
+                <Button
                     android:id="@+id/postAnnouncementButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

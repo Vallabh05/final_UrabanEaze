@@ -20,6 +20,7 @@ public class WatchmanDashboardActivity extends AppCompatActivity {
 
     private TextView welcomeText;
     private Button logoutButton, visitorEntryButton, securityReportsButton;
+    private Button btnViewFacilityBookings;
 
     private FirebaseAuth mAuth;
 
@@ -34,6 +35,7 @@ public class WatchmanDashboardActivity extends AppCompatActivity {
         logoutButton = findViewById(R.id.logoutButton);
         visitorEntryButton = findViewById(R.id.visitorEntryButton);
         securityReportsButton = findViewById(R.id.securityReportsButton);
+        btnViewFacilityBookings = findViewById(R.id.btnViewFacilityBookings);
 
         // Get logged-in user's email from SharedPreferences
         SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
@@ -54,6 +56,11 @@ public class WatchmanDashboardActivity extends AppCompatActivity {
         // Security Reports Button (Navigate to Security Reports Page)
         securityReportsButton.setOnClickListener(view -> {
             Intent intent = new Intent(WatchmanDashboardActivity.this, SecurityReportsActivity.class);
+            startActivity(intent);
+        });
+
+        btnViewFacilityBookings.setOnClickListener(v -> {
+            Intent intent = new Intent(WatchmanDashboardActivity.this, FacilityBookingsActivity.class);
             startActivity(intent);
         });
     }

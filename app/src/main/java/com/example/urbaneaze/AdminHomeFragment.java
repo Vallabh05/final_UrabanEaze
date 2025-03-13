@@ -27,7 +27,7 @@ import java.util.Map;
 
 public class AdminHomeFragment extends Fragment {
     private RecyclerView joinRequestsRecyclerView;
-    private Button approveSelectedButton, rejectSelectedButton, logoutButton;
+    private Button approveSelectedButton, rejectSelectedButton, logoutButton , bookFacility;
     private DatabaseReference databaseRef;
     private TextView societyName;
     private String adminSocietyCode;
@@ -46,6 +46,7 @@ public class AdminHomeFragment extends Fragment {
         rejectSelectedButton = view.findViewById(R.id.rejectSelectedButton);
         logoutButton = view.findViewById(R.id.logoutButton);
         societyName = view.findViewById(R.id.societyNameText);
+        bookFacility = view.findViewById(R.id.btnAdminBook);
 
         // Initialize Firebase
         mAuth = FirebaseAuth.getInstance();
@@ -53,7 +54,8 @@ public class AdminHomeFragment extends Fragment {
 
         // Setup RecyclerView
         joinRequestsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        adapter = new JoinRequestAdapter(joinRequests);
+        adapter = new JoinRequestAdapter(getContext(), joinRequests);
+
         joinRequestsRecyclerView.setAdapter(adapter);
 
         fetchAdminSocietyCode();
@@ -69,6 +71,13 @@ public class AdminHomeFragment extends Fragment {
             startActivity(intent);
             requireActivity().finish();
         });
+
+        bookFacility.setOnClickListener(v -> {
+            Intent intent = new Intent(getActivity(), FacilityBookingActivity.class);
+            startActivity(intent);
+        });
+
+
 
         return view;
     }
