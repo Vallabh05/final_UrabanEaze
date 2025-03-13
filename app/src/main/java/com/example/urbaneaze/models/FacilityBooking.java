@@ -1,38 +1,55 @@
-
-
 package com.example.urbaneaze.models;
 
+import java.util.List;
+
 public class FacilityBooking {
-    private String facilityName;
+    private List<String> selectedAmenities;
     private String userName;
-    private String date;
-    private String time;
+    private String selectedDate;
+    private String selectedTime;
 
     // Default constructor (required for Firebase)
-    public FacilityBooking() {}
-
-    // Constructor
-    public FacilityBooking(String facilityName, String userName, String date, String time) {
-        this.facilityName = facilityName;
-        this.userName = userName;
-        this.date = date;
-        this.time = time;
+    public FacilityBooking() {
     }
 
-    // Getters
-    public String getFacilityName() {
-        return facilityName;
+    // Parameterized constructor
+    public FacilityBooking(List<String> selectedAmenities, String userName, String selectedDate, String selectedTime) {
+        this.selectedAmenities = selectedAmenities;
+        this.userName = userName;
+        this.selectedDate = selectedDate;
+        this.selectedTime = selectedTime;
+    }
+
+    // Getters and Setters
+    public List<String> getSelectedAmenities() {
+        return selectedAmenities;
+    }
+
+    public void setSelectedAmenities(List<String> selectedAmenities) {
+        this.selectedAmenities = selectedAmenities;
     }
 
     public String getUserName() {
         return userName;
     }
 
-    public String getDate() {
-        return date;
+    public void setUserName(String userName) {
+        this.userName = userName;
     }
 
-    public String getTime() {
-        return time;
+    public String getSelectedDate() {
+        return selectedDate;
+    }
+
+    public void setSelectedDate(String selectedDate) {
+        this.selectedDate = selectedDate;
+    }
+
+    public String getSelectedTime() {
+        return selectedTime;
+    }
+
+    public void setSelectedTime(String selectedTime) {
+        this.selectedTime = selectedTime;
     }
 }

@@ -3,13 +3,12 @@ package com.example.urbaneaze;
 import android.os.Bundle;
 import android.widget.Toast;
 
-import com.example.urbaneaze.models.FacilityBooking;
-
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.urbaneaze.models.FacilityBooking;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -23,7 +22,7 @@ public class FacilityBookingsActivity extends AppCompatActivity {
     private RecyclerView bookingsRecyclerView;
     private FacilityBookingAdapter adapter;
     private DatabaseReference databaseRef;
-    private List<com.example.urbaneaze.models.FacilityBooking> bookingList = new ArrayList<>();
+    private List<FacilityBooking> bookingList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,18 +44,22 @@ public class FacilityBookingsActivity extends AppCompatActivity {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 bookingList.clear();
-                for (DataSnapshot bookingSnapshot : snapshot.getChildren()) {
-                    FacilityBooking booking = bookingSnapshot.getValue(FacilityBooking.class);
-                    if (booking != null) {
-                        bookingList.add(booking);
+                if (snapshot.exists()) {
+                    for (DataSnapshot bookingSnapshot : snapshot.getChildren()) {
+                        FacilityBooking booking = bookingSnapshot.getValue(FacilityBooking.class);
+                        if (booking != null) {
+                            bookingList.add(booking);
+                        }
                     }
+                    adapter.notifyDataSetChanged();
+                } else {
+                    Toast.makeText(FacilityBookingsActivity.this, "No bookings found", Toast.LENGTH_SHORT).show();
                 }
-                adapter.notifyDataSetChanged();
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(FacilityBookingsActivity.this, "Error fetching bookings", Toast.LENGTH_SHORT).show();
+                Toast.makeText(FacilityBookingsActivity.this, "Error fetching bookings: " + error.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
     }

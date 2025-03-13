@@ -1,39 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
 android:layout_width="match_parent"
 android:layout_height="match_parent"
-android:orientation="vertical">
+android:orientation="vertical"
+android:padding="16dp">
 
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="Select an Amenity"
+    android:textSize="18sp"
+    android:textStyle="bold"
+    android:layout_marginBottom="20dp"
+    android:layout_gravity="center"/>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/amenitiesRecyclerView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"/>
+<androidx.recyclerview.widget.RecyclerView
+    android:id="@+id/amenitiesRecyclerView"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="16dp"/>
 
-    <Button
-        android:id="@+id/btnBook"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Book Facility"
-        android:layout_gravity="center"/>
+<Button
+    android:id="@+id/btnSelectDate"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="Select Date"/>
 
-    <TextView
-        android:id="@+id/txtSelectedDate"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Select Date"
-        android:textSize="16sp"/>
+<TextView
+    android:id="@+id/txtSelectedDate"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="No date selected"
+    android:textSize="16sp"
+    android:layout_marginTop="8dp"/>
 
-    <TextView
-        android:id="@+id/txtSelectedTime"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Select Time"
-        android:textSize="16sp"/>
+<Button
+    android:id="@+id/btnSelectTime"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="Select Time"
+    android:layout_marginTop="16dp"/>
 
+<TextView
+    android:id="@+id/txtSelectedTime"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="No time selected"
+    android:textSize="16sp"
+    android:layout_marginTop="8dp"/>
 
-
+<Button
+    android:id="@+id/btnBook"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="Book Facility"
+    android:layout_marginTop="20dp"/>
 
 </LinearLayout>
 
