@@ -8,29 +8,29 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        tools:context=".AdminDashboardActivity">
+        android:layout_height="match_parent">
 
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:fillViewport="true"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/white"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="16dp"
+                android:background="@color/white">
 
                 <TextView
                     android:id="@+id/societyNameText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:layout_marginTop="45dp"
-                    android:paddingBottom="16dp"
+                    android:layout_marginTop="20dp"
+                    android:paddingBottom="10dp"
                     android:text="Society Name"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -40,18 +40,18 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:backgroundTint="@color/teal_700"
                     android:text="Approve Pending Members"
-                    android:textColor="@color/white" />
+                    android:textColor="@color/white"
+                    android:backgroundTint="@color/teal_700" />
 
                 <Button
                     android:id="@+id/viewComplaintsButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:backgroundTint="@color/teal_700"
                     android:text="View Complaints and Maintenance Requests"
-                    android:textColor="@color/white" />
+                    android:textColor="@color/white"
+                    android:backgroundTint="@color/teal_700" />
 
                 <Button
                     android:id="@+id/btnAdminBook"
@@ -67,18 +67,18 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:backgroundTint="@color/teal_700"
                     android:text="Post Announcement"
-                    android:textColor="@color/white" />
+                    android:textColor="@color/white"
+                    android:backgroundTint="@color/teal_700" />
 
                 <Button
                     android:id="@+id/managePaymentsButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
-                    android:backgroundTint="@color/teal_700"
                     android:text="Manage Payments"
-                    android:textColor="@color/white" />
+                    android:textColor="@color/white"
+                    android:backgroundTint="@color/teal_700" />
 
                 <TextView
                     android:id="@+id/pending_request_text"
@@ -89,100 +89,59 @@
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
-                <androidx.constraintlayout.widget.ConstraintLayout
+                <!-- RecyclerView should be outside of ScrollView to prevent height collapsing -->
+
+                <!-- Buttons for approval and rejection -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/joinRequestsRecyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="300dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@android:color/darker_gray"
+                    app:layout_constraintBottom_toTopOf="@+id/buttonLayout"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent" />
+
+                <LinearLayout
+                    android:id="@+id/buttonLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="16dp">
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
 
-                    <!-- User Name TextView -->
-                    <TextView
-                        android:id="@+id/userNameTextView"
+                    <Button
+                        android:id="@+id/approveSelectedButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="User Name"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"/>
+                        android:layout_weight="1"
+                        android:text="Approve Selected"
+                        android:backgroundTint="@color/green"
+                        android:textColor="@color/white" />
 
-                    <!-- Role Selection Spinner -->
-                    <Spinner
-                        android:id="@+id/roleSpinner"
+                    <Button
+                        android:id="@+id/rejectSelectedButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:entries="@array/roles_array"
-                        app:layout_constraintTop_toBottomOf="@id/userNameTextView"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"/>
+                        android:layout_weight="1"
+                        android:text="Reject Selected"
+                        android:backgroundTint="@color/red"
+                        android:textColor="@color/white" />
 
-                    <!-- Select Checkbox -->
-                    <CheckBox
-                        android:id="@+id/selectCheckbox"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Select"
-                        android:layout_marginTop="8dp"
-                        app:layout_constraintTop_toBottomOf="@id/roleSpinner"
-                        app:layout_constraintStart_toStartOf="parent"/>
-
-                    <!-- RecyclerView for Join Requests -->
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/joinRequestsRecyclerView"
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_marginTop="8dp"
-                        app:layout_constraintTop_toBottomOf="@id/selectCheckbox"
-                        app:layout_constraintBottom_toTopOf="@+id/buttonLayout"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"/>
-
-                    <!-- Buttons Layout -->
-                    <LinearLayout
-                        android:id="@+id/buttonLayout"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:padding="10dp"
-                        app:layout_constraintBottom_toBottomOf="parent">
-
-                        <Button
-                            android:id="@+id/approveSelectedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Approve Selected" />
-
-                        <Button
-                            android:id="@+id/rejectSelectedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Reject Selected" />
-
-                    </LinearLayout>
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-
+                </LinearLayout>
 
                 <Button
                     android:id="@+id/logoutButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:backgroundTint="@color/red"
                     android:text="Logout"
-                    android:textColor="@color/white" />
+                    android:textColor="@color/white"
+                    android:backgroundTint="@color/red" />
 
             </LinearLayout>
-
         </ScrollView>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
 
 </FrameLayout>

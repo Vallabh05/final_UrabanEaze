@@ -1,9 +1,11 @@
 package com.example.urbaneaze;
 
 import android.content.Context;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.Spinner;
@@ -44,8 +46,14 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
             holder.userNameTextView.setText("User ID: " + request.getUserId());
         }
 
+        // Check if roleSpinner is null
+        if (holder.roleSpinner == null) {
+            Log.e("RecyclerView", "Spinner is null at position: " + position);
+            return;
+        }
+
         // Set up the Spinner for role selection
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, roles);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(holder.itemView.getContext(), android.R.layout.simple_spinner_item, roles);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         holder.roleSpinner.setAdapter(adapter);
 
@@ -55,10 +63,14 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
             holder.roleSpinner.setSelection(spinnerPosition);
         }
 
-        holder.roleSpinner.setOnItemSelectedListener(new SimpleItemSelectedListener() {
+        holder.roleSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
-            public void onItemSelected(int position) {
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 request.setRole(roles[position]);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
             }
         });
 
@@ -96,20 +108,11 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
             userNameTextView = itemView.findViewById(R.id.userIdTextView);
             roleSpinner = itemView.findViewById(R.id.roleSpinner);
             selectCheckBox = itemView.findViewById(R.id.selectCheckBox);
-        }
-    }
 
-    // Simplified listener to avoid boilerplate
-    private abstract static class SimpleItemSelectedListener implements android.widget.AdapterView.OnItemSelectedListener {
-        public abstract void onItemSelected(int position);
-
-        @Override
-        public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
-            onItemSelected(position);
-        }
-
-        @Override
-        public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            // Log error if roleSpinner is still null
+            if (roleSpinner == null) {
+                Log.e("ViewHolder", "roleSpinner is null in ViewHolder constructor");
+            }
         }
     }
 }
