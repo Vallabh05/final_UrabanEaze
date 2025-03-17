@@ -5,15 +5,16 @@
     android:orientation="vertical"
     android:gravity="center"
     android:padding="16dp"
-    android:background="@color/white">
+    android:background="@drawable/gradient_bg">
 
     <TextView
         android:id="@+id/welcomeText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Welcome, User"
-        android:textSize="22sp"
+        android:text="@string/welcome_user"
+        android:textSize="24sp"
         android:textStyle="bold"
+        android:textColor="@android:color/white"
         android:layout_marginBottom="24dp"
         android:gravity="center" />
 
@@ -21,35 +22,34 @@
         android:id="@+id/visitorEntryButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Visitor Entry"
+        android:text="@string/visitor_entry"
         android:layout_marginBottom="16dp"
-        android:backgroundTint="@color/purple_500"
+        android:background="@drawable/rounded_button"
         android:textColor="@android:color/white" />
 
     <Button
         android:id="@+id/securityReportsButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Security Reports"
+        android:text="@string/security_reports"
         android:layout_marginBottom="16dp"
-        android:backgroundTint="@color/purple_500"
+        android:background="@drawable/rounded_button"
         android:textColor="@android:color/white" />
 
     <Button
         android:id="@+id/btnViewFacilityBookings"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="View Facility bookings"
+        android:text="@string/view_facility_bookings"
         android:layout_marginBottom="16dp"
-        android:backgroundTint="@color/purple_500"
+        android:background="@drawable/rounded_button"
         android:textColor="@android:color/white" />
 
     <Button
         android:id="@+id/logoutButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Logout"
-        android:backgroundTint="@color/red"
+        android:text="@string/logout"
+        android:background="@drawable/rounded_button_red"
         android:textColor="@android:color/white" />
-
 </LinearLayout>

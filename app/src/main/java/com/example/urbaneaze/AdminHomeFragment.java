@@ -53,7 +53,8 @@ public class AdminHomeFragment extends Fragment {
 
         // Setup RecyclerView
         joinRequestsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        adapter = new JoinRequestAdapter(joinRequests);
+        adapter = new JoinRequestAdapter(getContext(), joinRequests);
+
         joinRequestsRecyclerView.setAdapter(adapter);
 
         fetchAdminSocietyCode();
