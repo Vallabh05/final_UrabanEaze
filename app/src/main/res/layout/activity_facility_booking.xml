@@ -27,30 +27,42 @@
             android:layout_height="48dp"
             android:gravity="center_vertical"
             android:paddingStart="12dp"
-            android:focusedByDefault="true"
             android:text="Select Date"
             android:background="@drawable/rounded_edittext"
             android:drawableEnd="@drawable/ic_calendar"
             android:drawablePadding="8dp"
             android:textColorHint="@android:color/darker_gray"/>
 
-        <!-- Select Time Slot Label -->
+        <!-- Select Start Time Label -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Select Time Slot:"
+            android:text="Select Start Time:"
             android:textSize="16sp"
             android:textStyle="bold"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="4dp"/>
 
-        <!-- Time Slot Spinner -->
-        <Spinner
-            android:id="@+id/spinnerTimeSlot"
+        <TimePicker
+            android:id="@+id/startTimePicker"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:background="@drawable/rounded_edittext"
-            android:padding="12dp"/>
+            android:layout_height="wrap_content"
+            android:timePickerMode="spinner"/>
+
+        <!-- Select End Time Label -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Select End Time:"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp"/>
+
+        <TimePicker
+            android:id="@+id/endTimePicker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:timePickerMode="spinner"/>
 
         <!-- Select Amenities Label -->
         <TextView
@@ -62,13 +74,16 @@
             android:layout_marginTop="12dp"
             android:layout_marginBottom="4dp"/>
 
-        <!-- Amenities Spinner -->
-        <Spinner
-            android:id="@+id/spinnerAmenities"
+        <!-- Amenity Selection TextView (for Multi-Select Dialog) -->
+        <TextView
+            android:id="@+id/txtSelectedAmenities"
             android:layout_width="match_parent"
             android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:padding="12dp"
+            android:text="Select Amenities"
             android:background="@drawable/rounded_edittext"
-            android:padding="12dp"/>
+            android:textColorHint="@android:color/darker_gray"/>
 
         <!-- Book Facility Button -->
         <Button
