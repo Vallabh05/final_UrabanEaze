@@ -40,33 +40,26 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
         JoinRequest request = joinRequests.get(position);
 
         // Display username or fallback to user ID
-        if (request.getUserName() != null && !request.getUserName().isEmpty()) {
-            holder.userNameTextView.setText("User: " + request.getUserName());
-        } else {
-            holder.userNameTextView.setText("User ID: " + request.getUserId());
-        }
+        holder.userNameTextView.setText(
+                request.getUserName() != null && !request.getUserName().isEmpty()
+                        ? "User: " + request.getUserName()
+                        : "User ID: " + request.getUserId()
+        );
 
-        // Check if roleSpinner is null
-        if (holder.roleSpinner == null) {
-            Log.e("RecyclerView", "Spinner is null at position: " + position);
-            return;
-        }
-
-        // Set up the Spinner for role selection
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(holder.itemView.getContext(), android.R.layout.simple_spinner_item, roles);
+        // Setup role spinner
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, roles);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         holder.roleSpinner.setAdapter(adapter);
 
-        // Set previously selected role if any
-        if (request.getRole() != null) {
-            int spinnerPosition = adapter.getPosition(request.getRole());
-            holder.roleSpinner.setSelection(spinnerPosition);
-        }
+        // Set selected role or default to "member"
+        String role = request.getRole() != null ? request.getRole() : "member";
+        int spinnerPosition = adapter.getPosition(role);
+        holder.roleSpinner.setSelection(spinnerPosition);
 
         holder.roleSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                request.setRole(roles[position]);
+            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                request.setRole(roles[pos]);
             }
 
             @Override
@@ -74,7 +67,7 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
             }
         });
 
-        // Set checkbox state and listener
+        // Handle checkbox selection
         holder.selectCheckBox.setOnCheckedChangeListener(null);
         holder.selectCheckBox.setChecked(selectedRequests.contains(request));
 
@@ -105,13 +98,19 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            userNameTextView = itemView.findViewById(R.id.userIdTextView);
+            userNameTextView = itemView.findViewById(R.id.userNameTextView); // Correct ID
             roleSpinner = itemView.findViewById(R.id.roleSpinner);
             selectCheckBox = itemView.findViewById(R.id.selectCheckBox);
 
-            // Log error if roleSpinner is still null
+            // Log error if any view is null
+            if (userNameTextView == null) {
+                Log.e("ViewHolder", "userNameTextView is null");
+            }
             if (roleSpinner == null) {
-                Log.e("ViewHolder", "roleSpinner is null in ViewHolder constructor");
+                Log.e("ViewHolder", "roleSpinner is null");
+            }
+            if (selectCheckBox == null) {
+                Log.e("ViewHolder", "selectCheckBox is null");
             }
         }
     }

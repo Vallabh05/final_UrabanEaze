@@ -2,11 +2,8 @@ package com.example.urbaneaze;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -26,33 +23,48 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 public class FacilityBookingActivity extends AppCompatActivity {
 
     private DatabaseReference usersRef, societyRef, bookingRef;
-    private List<String> availableAmenities = new ArrayList<>();
-    private LinearLayout layoutAmenitiesContainer;
-    private Spinner spinnerTimeSlot;
+    private Spinner spinnerAmenities, spinnerTimeSlot;
     private TextView txtFacilitySelectedDate;
     private Button btnFacilityBook;
     private String userSocietyCode = "";
 
+    private List<String> availableAmenities = new ArrayList<>();
     private FirebaseAuth mAuth;
     private FirebaseUser currentUser;
+
+    // ✅ Set of allowed amenities for filtering
+    private final Set<String> allowedAmenities = new HashSet<>(List.of(
+            "Gym", "Swimming Pool", "Clubhouse", "Community Hall", "Yoga Room",
+            "Spa", "Indoor Games Room", "Tennis Court", "Basketball Court", "Badminton Court",
+            "Jogging Track", "Cycling Track", "BBQ Area", "Movie Theater", "Banquet Hall",
+            "Private Cinema", "Sky Lounge", "Infinity Pool", "Jacuzzi", "Sauna",
+            "Steam Room", "Meditation Room", "Terrace Garden", "Event Plaza", "Workshop Room",
+            "Cricket Pitch", "Mini Golf Course", "Climbing Wall", "Virtual Gaming Zone", "VR Room",
+            "Gaming Arcade", "Community Kitchen", "Private Dining Area", "Music Room", "Dance Studio",
+            "Art Studio", "Reading Room", "Observation Deck"
+    ));
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_facility_booking);
 
-        layoutAmenitiesContainer = findViewById(R.id.layoutAmenitiesContainer);
-        txtFacilitySelectedDate = findViewById(R.id.txtFacilitySelectedDate);
+        // Initialize Views
+        spinnerAmenities = findViewById(R.id.spinnerAmenities);
         spinnerTimeSlot = findViewById(R.id.spinnerTimeSlot);
+        txtFacilitySelectedDate = findViewById(R.id.txtFacilitySelectedDate);
         btnFacilityBook = findViewById(R.id.btnFacilityBook);
 
+        // Firebase Initialization
         mAuth = FirebaseAuth.getInstance();
         currentUser = mAuth.getCurrentUser();
         usersRef = FirebaseDatabase.getInstance().getReference("Users");
@@ -64,20 +76,20 @@ public class FacilityBookingActivity extends AppCompatActivity {
             finish();
             return;
         }
-        // 📌 Add 1 Hour & 2 Hours Time Slots to Spinner
+
+        // Time Slot Spinner
         ArrayAdapter<String> timeAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_dropdown_item,
                 new String[]{"1 Hour", "2 Hours"});
-
         spinnerTimeSlot.setAdapter(timeAdapter);
 
-        // Get user's society code
+        // Fetch user's society code and amenities
         fetchUserSocietyCode();
 
-        // Date Picker for selecting only today or tomorrow
+        // Date Picker Setup
         txtFacilitySelectedDate.setOnClickListener(v -> showDatePicker());
 
-        // Handle facility booking
+        // Book Facility
         btnFacilityBook.setOnClickListener(view -> bookFacility());
     }
 
@@ -102,11 +114,21 @@ public class FacilityBookingActivity extends AppCompatActivity {
         societyRef.child(societyCode).child("amenities").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                availableAmenities.clear();
                 for (DataSnapshot amenitySnapshot : snapshot.getChildren()) {
                     String amenity = amenitySnapshot.getValue(String.class);
-                    availableAmenities.add(amenity);
-                    addCheckBoxDynamically(amenity);
+                    if (amenity != null && allowedAmenities.contains(amenity)) {
+                        availableAmenities.add(amenity);
+                    }
                 }
+
+                if (availableAmenities.isEmpty()) {
+                    availableAmenities.add("No Amenities Available");
+                }
+
+                ArrayAdapter<String> amenitiesAdapter = new ArrayAdapter<>(FacilityBookingActivity.this,
+                        android.R.layout.simple_spinner_dropdown_item, availableAmenities);
+                spinnerAmenities.setAdapter(amenitiesAdapter);
             }
 
             @Override
@@ -114,41 +136,6 @@ public class FacilityBookingActivity extends AppCompatActivity {
                 Toast.makeText(FacilityBookingActivity.this, "Failed to load amenities", Toast.LENGTH_SHORT).show();
             }
         });
-    }
-
-    private void addCheckBoxDynamically(String amenityName) {
-        CheckBox checkBox = new CheckBox(this);
-        checkBox.setText(amenityName);
-        checkBox.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        ));
-
-        // ✅ Add Listener to Restrict Max 3 Selections
-        checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            int checkedCount = getCheckedAmenitiesCount();
-            if (isChecked && checkedCount > 3) {
-                checkBox.setChecked(false);
-                Toast.makeText(FacilityBookingActivity.this, "You can select up to 3 amenities only!", Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        layoutAmenitiesContainer.addView(checkBox);
-    }
-
-    // 📌 Function to Count Selected Amenities
-    private int getCheckedAmenitiesCount() {
-        int count = 0;
-        for (int i = 0; i < layoutAmenitiesContainer.getChildCount(); i++) {
-            View view = layoutAmenitiesContainer.getChildAt(i);
-            if (view instanceof CheckBox) {
-                CheckBox checkBox = (CheckBox) view;
-                if (checkBox.isChecked()) {
-                    count++;
-                }
-            }
-        }
-        return count;
     }
 
     private void showDatePicker() {
@@ -171,20 +158,10 @@ public class FacilityBookingActivity extends AppCompatActivity {
     private void bookFacility() {
         String selectedDate = txtFacilitySelectedDate.getText().toString();
         String selectedTimeSlot = spinnerTimeSlot.getSelectedItem().toString();
-        List<String> selectedAmenities = new ArrayList<>();
+        String selectedAmenity = spinnerAmenities.getSelectedItem().toString();
 
-        for (int i = 0; i < layoutAmenitiesContainer.getChildCount(); i++) {
-            View view = layoutAmenitiesContainer.getChildAt(i);
-            if (view instanceof CheckBox) {
-                CheckBox checkBox = (CheckBox) view;
-                if (checkBox.isChecked()) {
-                    selectedAmenities.add(checkBox.getText().toString());
-                }
-            }
-        }
-
-        if (selectedAmenities.isEmpty()) {
-            Toast.makeText(this, "Please select at least one amenity", Toast.LENGTH_SHORT).show();
+        if (selectedAmenity.equals("No Amenities Available")) {
+            Toast.makeText(this, "No amenities available for booking", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -193,20 +170,17 @@ public class FacilityBookingActivity extends AppCompatActivity {
             return;
         }
 
-        // Store booking in Firebase
         String bookingId = bookingRef.push().getKey();
         Map<String, Object> bookingData = new HashMap<>();
         bookingData.put("userId", currentUser.getUid());
         bookingData.put("userName", currentUser.getEmail());
         bookingData.put("date", selectedDate);
         bookingData.put("timeSlot", selectedTimeSlot);
-        bookingData.put("amenities", selectedAmenities);
+        bookingData.put("amenity", selectedAmenity);
         bookingData.put("societyCode", userSocietyCode);
 
         bookingRef.child(bookingId).setValue(bookingData)
-                .addOnSuccessListener(unused -> {
-                    Toast.makeText(FacilityBookingActivity.this, "Booking Successful!", Toast.LENGTH_LONG).show();
-                })
+                .addOnSuccessListener(unused -> Toast.makeText(FacilityBookingActivity.this, "Booking Successful!", Toast.LENGTH_LONG).show())
                 .addOnFailureListener(e -> Toast.makeText(FacilityBookingActivity.this, "Booking Failed!", Toast.LENGTH_SHORT).show());
     }
 }

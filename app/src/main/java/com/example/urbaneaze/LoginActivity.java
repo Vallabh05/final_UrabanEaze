@@ -136,7 +136,7 @@ public class LoginActivity extends AppCompatActivity {
                         Log.d(TAG, "User role found: " + role + " in society: " + societyId);
 
                         if ("member".equalsIgnoreCase(role)) {
-                            navigateToDashboard(MemberHomeFragment.class);
+                            navigateToDashboard(MemberDashboardActivity.class);
                             roleFound = true;
                             break;
                         } else if ("watchman".equalsIgnoreCase(role)) {

@@ -9,8 +9,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.urbaneaze.R;
-import com.example.urbaneaze.FacilityBookingAdapter;
 import com.example.urbaneaze.models.FacilityBooking;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -21,7 +19,7 @@ import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FacilityBookingsActivity extends AppCompatActivity {
+public class WatchmanFacilityBookingActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
     private FacilityBookingAdapter adapter;
     private List<FacilityBooking> bookingList;
@@ -61,7 +59,7 @@ public class FacilityBookingsActivity extends AppCompatActivity {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(FacilityBookingsActivity.this, "Failed to load bookings!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(WatchmanFacilityBookingActivity.this, "Failed to load bookings!", Toast.LENGTH_SHORT).show();
                 Log.e(TAG, "Database error: " + error.getMessage());
             }
         });

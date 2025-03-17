@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-03-13T08:27:50.594349400Z">
+        <DropdownSelection timestamp="2025-03-17T07:05:12.224589500Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\PRANAV\.android\avd\Pixel_9_Pro_API_35.avd" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\VALLABH CHIKHALE\.android\avd\Pixel.avd" />
             </handle>
           </Target>
         </DropdownSelection>
@@ -15,7 +15,7 @@
           <targets>
             <Target type="DEFAULT_BOOT">
               <handle>
-                <DeviceId pluginId="PhysicalDevice" identifier="serial=96419522620033D" />
+                <DeviceId pluginId="PhysicalDevice" identifier="serial=R9ZT407VNBT" />
               </handle>
             </Target>
             <Target type="DEFAULT_BOOT">

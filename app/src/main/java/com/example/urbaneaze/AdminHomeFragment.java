@@ -27,7 +27,7 @@ import java.util.Map;
 
 public class AdminHomeFragment extends Fragment {
     private RecyclerView joinRequestsRecyclerView;
-    private Button approveSelectedButton, rejectSelectedButton, logoutButton;
+    private Button approveSelectedButton, rejectSelectedButton, logoutButton,btnAdminBook;
     private DatabaseReference databaseRef;
     private TextView societyName;
     private String adminSocietyCode;
@@ -46,6 +46,15 @@ public class AdminHomeFragment extends Fragment {
         rejectSelectedButton = view.findViewById(R.id.rejectSelectedButton);
         logoutButton = view.findViewById(R.id.logoutButton);
         societyName = view.findViewById(R.id.societyNameText);
+        btnAdminBook = view.findViewById(R.id.btnAdminBook);
+
+
+        btnAdminBook.setOnClickListener(v -> {
+            Intent intent = new Intent(getActivity(), FacilityBookingActivity.class);
+            startActivity(intent);
+        });
+
+
 
         // Initialize Firebase
         mAuth = FirebaseAuth.getInstance();
@@ -53,7 +62,7 @@ public class AdminHomeFragment extends Fragment {
 
         // Setup RecyclerView
         joinRequestsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        adapter = new JoinRequestAdapter(joinRequests);
+        adapter = new JoinRequestAdapter(getContext(), joinRequests);
         joinRequestsRecyclerView.setAdapter(adapter);
 
         fetchAdminSocietyCode();
@@ -74,14 +83,28 @@ public class AdminHomeFragment extends Fragment {
     }
 
     private void fetchAdminSocietyCode() {
-        databaseRef.child("Users").child(mAuth.getCurrentUser().getUid())
+        String currentUserId = mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getUid() : null;
+
+        if (currentUserId == null) {
+            Toast.makeText(getContext(), "User not authenticated", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        databaseRef.child("Users").child(currentUserId)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         if (snapshot.exists() && snapshot.child("societyCode").exists()) {
                             adminSocietyCode = snapshot.child("societyCode").getValue(String.class);
-                            fetchSocietyName(adminSocietyCode);
-                            fetchJoinRequests();
+
+                            if (adminSocietyCode != null && !adminSocietyCode.trim().isEmpty()) {
+                                Log.d("AdminDashboard", "Fetched adminSocietyCode: " + adminSocietyCode);
+                                fetchSocietyName(adminSocietyCode);
+                                fetchJoinRequests();
+                            } else {
+                                Log.d("AdminDashboard", "adminSocietyCode is null or empty.");
+                                Toast.makeText(getContext(), "Society code is empty for admin", Toast.LENGTH_SHORT).show();
+                            }
                         } else {
                             Toast.makeText(getContext(), "Society code not found for admin", Toast.LENGTH_SHORT).show();
                         }
@@ -90,6 +113,7 @@ public class AdminHomeFragment extends Fragment {
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
                         Toast.makeText(getContext(), "Error loading admin data", Toast.LENGTH_SHORT).show();
+                        Log.e("AdminDashboard", "Firebase error: " + error.getMessage());
                     }
                 });
     }
@@ -120,16 +144,20 @@ public class AdminHomeFragment extends Fragment {
         }
 
         databaseRef.child("joinRequests").orderByChild("status").equalTo("pending")
-                .addValueEventListener(new ValueEventListener() {
+                .addListenerForSingleValueEvent(new ValueEventListener() {  // Change this to addValueEventListener if you want real-time updates
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         joinRequests.clear();
                         List<JoinRequest> tempRequests = new ArrayList<>();
 
+                        Log.d("AdminDashboard", "Join requests count: " + snapshot.getChildrenCount());
+
                         for (DataSnapshot requestSnapshot : snapshot.getChildren()) {
                             JoinRequest request = requestSnapshot.getValue(JoinRequest.class);
                             if (request != null) {
                                 request.setRequestId(requestSnapshot.getKey());
+                                Log.d("AdminDashboard", "Request ID: " + request.getRequestId() + " Society ID: " + request.getSocietyId());
+
                                 if (request.getSocietyId() != null && request.getSocietyId().equals(adminSocietyCode)) {
                                     tempRequests.add(request);
                                 }
@@ -137,6 +165,7 @@ public class AdminHomeFragment extends Fragment {
                         }
 
                         if (tempRequests.isEmpty()) {
+                            Log.d("AdminDashboard", "No pending requests found for society: " + adminSocietyCode);
                             Toast.makeText(getContext(), "No pending requests found", Toast.LENGTH_SHORT).show();
                         } else {
                             fetchUsernames(tempRequests);
@@ -145,6 +174,7 @@ public class AdminHomeFragment extends Fragment {
 
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
+                        Log.e("AdminDashboard", "Error loading requests: " + error.getMessage());
                         Toast.makeText(getContext(), "Error loading requests", Toast.LENGTH_SHORT).show();
                     }
                 });
@@ -154,14 +184,16 @@ public class AdminHomeFragment extends Fragment {
         final int[] completedRequests = {0};
 
         for (JoinRequest request : requests) {
-            databaseRef.child("Users").child(request.getUserId()).child("name")
+            databaseRef.child("Users").child(request.getUserId())
                     .addListenerForSingleValueEvent(new ValueEventListener() {
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            if (snapshot.exists() && snapshot.getValue() != null) {
-                                request.setUserName(snapshot.getValue(String.class));
+                            if (snapshot.exists()) {
+                                request.setUserName(snapshot.child("name").getValue(String.class));
+                                request.setRole(snapshot.child("role").getValue(String.class));  // Fetch role
                             } else {
                                 request.setUserName("Unknown");
+                                request.setRole("member"); // Default role
                             }
 
                             completedRequests[0]++;
@@ -174,11 +206,12 @@ public class AdminHomeFragment extends Fragment {
 
                         @Override
                         public void onCancelled(@NonNull DatabaseError error) {
-                            Log.e("AdminDashboard", "Error fetching username: " + error.getMessage());
+                            Log.e("AdminDashboard", "Error fetching user data: " + error.getMessage());
                         }
                     });
         }
     }
+
 
     private void updateSelectedRequests(String newStatus) {
         List<JoinRequest> selectedRequests = adapter.getSelectedRequests();
@@ -190,34 +223,23 @@ public class AdminHomeFragment extends Fragment {
         for (JoinRequest request : selectedRequests) {
             String userId = request.getUserId();
             String societyId = request.getSocietyId();
+            String selectedRole = request.getRole() != null ? request.getRole() : "member";
 
             DatabaseReference societyMembersRef = databaseRef.child("societies").child(societyId).child("members").child(userId);
             DatabaseReference joinRequestRef = databaseRef.child("joinRequests").child(request.getRequestId());
-            DatabaseReference usersRef = databaseRef.child("Users").child(userId).child("name");
+            DatabaseReference userRef = databaseRef.child("Users").child(userId);
 
             if (newStatus.equals("approved")) {
-                usersRef.addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        String username = snapshot.exists() ? snapshot.getValue(String.class) : "Unknown";
+                Map<String, Object> memberData = new HashMap<>();
+                memberData.put("username", request.getUserName());
+                memberData.put("role", selectedRole);
 
-                        Map<String, Object> memberData = new HashMap<>();
-                        memberData.put("username", username);
-                        memberData.put("role", "member");
-
-                        societyMembersRef.setValue(memberData);
-                        joinRequestRef.removeValue();
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        Log.e("AdminDashboard", "Error fetching username: " + error.getMessage());
-                    }
-                });
-
+                societyMembersRef.setValue(memberData);
+                userRef.child("role").setValue(selectedRole);  // Save role in Users
+                userRef.child("societyCode").setValue(societyId);  // Set society code
+                joinRequestRef.removeValue();
             } else if (newStatus.equals("rejected")) {
                 joinRequestRef.removeValue();
-                usersRef.child("role").setValue("rejected");
             }
         }
 
@@ -225,4 +247,5 @@ public class AdminHomeFragment extends Fragment {
         adapter.notifyDataSetChanged();
         Toast.makeText(getContext(), "Requests " + newStatus, Toast.LENGTH_SHORT).show();
     }
+
 }

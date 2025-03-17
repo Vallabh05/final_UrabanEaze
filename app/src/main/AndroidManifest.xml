@@ -51,6 +51,9 @@
         <activity android:name=".PaymentHistoryActivity" android:exported="true"/>
         <activity android:name=".ProfileActivity" android:exported="true"/>
 
+        <!-- Watchman dashboard -->
+        <activity android:name=".WatchmanDashboardActivity" />
+        <activity android:name=".WatchmanFacilityBookingActivity"/>
 
 
         <!-- Admin Login -->

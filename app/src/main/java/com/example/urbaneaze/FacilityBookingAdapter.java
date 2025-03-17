@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.urbaneaze.models.FacilityBooking;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class FacilityBookingAdapter extends RecyclerView.Adapter<FacilityBookingAdapter.ViewHolder> {
@@ -19,7 +20,8 @@ public class FacilityBookingAdapter extends RecyclerView.Adapter<FacilityBooking
 
     public FacilityBookingAdapter(Context context, List<FacilityBooking> bookingList) {
         this.context = context;
-        this.bookingList = bookingList;
+        // Ensure bookingList is never null to prevent NullPointerExceptions
+        this.bookingList = bookingList != null ? bookingList : new ArrayList<>();
     }
 
     @NonNull
@@ -32,15 +34,22 @@ public class FacilityBookingAdapter extends RecyclerView.Adapter<FacilityBooking
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         FacilityBooking booking = bookingList.get(position);
-        holder.txtBookedBy.setText("User: " + booking.getUserName());
-        holder.txtBookingDate.setText("Date: " + booking.getSelectedDate());
-        holder.txtBookingTime.setText("Time: " + booking.getSelectedTime());
-        holder.txtBookedAmenities.setText("Amenities: " + String.join(", ", booking.getSelectedAmenities()));
+
+        holder.txtBookedBy.setText("User: " + (booking.getUserName() != null ? booking.getUserName() : "N/A"));
+        holder.txtBookingDate.setText("Date: " + (booking.getSelectedDate() != null ? booking.getSelectedDate() : "N/A"));
+        holder.txtBookingTime.setText("Time: " + (booking.getSelectedTime() != null ? booking.getSelectedTime() : "N/A"));
+
+        List<String> amenities = booking.getSelectedAmenities();
+        if (amenities != null && !amenities.isEmpty()) {
+            holder.txtBookedAmenities.setText("Amenities: " + String.join(", ", amenities));
+        } else {
+            holder.txtBookedAmenities.setText("Amenities: None");
+        }
     }
 
     @Override
     public int getItemCount() {
-        return bookingList.size();
+        return bookingList != null ? bookingList.size() : 0;
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

@@ -8,73 +8,80 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="16dp"
+        android:background="@android:color/white">
 
-        <!-- Selected Date -->
+        <!-- Select Date Label -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Select Date:"
             android:textSize="16sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp"/>
 
+        <!-- Selected Date Field -->
         <TextView
             android:id="@+id/txtFacilitySelectedDate"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:gravity="center"
-            android:padding="12dp"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:focusedByDefault="true"
             android:text="Select Date"
-            android:background="@android:color/white"/>
+            android:background="@drawable/rounded_edittext"
+            android:drawableEnd="@drawable/ic_calendar"
+            android:drawablePadding="8dp"
+            android:textColorHint="@android:color/darker_gray"/>
 
-
-        <!-- Time Slot Spinner -->
+        <!-- Select Time Slot Label -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Select Time Slot:"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:layout_marginTop="10dp"/>
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="4dp"/>
 
+        <!-- Time Slot Spinner -->
         <Spinner
             android:id="@+id/spinnerTimeSlot"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:padding="14dp"
-            android:background="@android:color/white"/>
+            android:background="@drawable/rounded_edittext"
+            android:padding="12dp"/>
 
-
-
-        <!-- Amenities Selection -->
+        <!-- Select Amenities Label -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Select Amenities:"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:layout_marginTop="10dp"/>
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="4dp"/>
 
-        <LinearLayout
-            android:id="@+id/layoutAmenitiesContainer"
+        <!-- Amenities Spinner -->
+        <Spinner
+            android:id="@+id/spinnerAmenities"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="10dp"
-            android:background="@android:color/white"
-            android:divider="?android:attr/dividerVertical"
-            android:showDividers="middle"/>
+            android:layout_height="48dp"
+            android:background="@drawable/rounded_edittext"
+            android:padding="12dp"/>
 
         <!-- Book Facility Button -->
         <Button
             android:id="@+id/btnFacilityBook"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
+            android:layout_marginTop="20dp"
             android:text="Book Facility"
-            android:backgroundTint="@android:color/holo_blue_dark"
+            android:backgroundTint="@color/light_gray"
             android:textColor="@android:color/white"
-            android:textSize="16sp"/>
+            android:textSize="16sp"
+            android:padding="12dp"
+            android:background="@drawable/rounded_edittext"/>
 
     </LinearLayout>
 </ScrollView>
