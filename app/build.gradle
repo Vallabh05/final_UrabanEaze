@@ -27,9 +27,6 @@ android {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
-    buildFeatures {
-        viewBinding true
-    }
 }
 
 dependencies {
@@ -66,8 +63,6 @@ dependencies {
 
     // Google Play Services for Authentication (if using Google Sign-In)
     implementation 'com.google.android.gms:play-services-auth:20.7.0'
-    implementation libs.navigation.fragment
-    implementation libs.navigation.ui
 
     // Testing dependencies
     testImplementation libs.junit
