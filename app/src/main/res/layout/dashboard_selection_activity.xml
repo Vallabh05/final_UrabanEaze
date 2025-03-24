@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:layout_gravity="center"
     android:padding="20dp"
-    tools:context="Login.DashboardSelectionActivity">
+    tools:context=".models.Login.DashboardSelectionActivity">
 
     <TextView
         android:id="@+id/titleText"

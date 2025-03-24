@@ -19,7 +19,7 @@
 
         <!-- Splash Screen / Loading Screen -->
         <activity
-            android:name=".Loading"
+            android:name="com.example.urbaneaze.models.Login.Loading"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -28,36 +28,34 @@
         </activity>
 
         <!-- Login & Registration Screens -->
-        <activity android:name=".LoginActivity" android:exported="true"/>
-        <activity android:name=".RegisterActivity" android:exported="true"/>
-        <activity android:name=".LogRegInterface" android:exported="true"/>
+        <activity android:name="com.example.urbaneaze.models.Login.LoginActivity" android:exported="true"/>
+        <activity android:name="com.example.urbaneaze.models.Login.RegisterActivity" android:exported="true"/>
+        <activity android:name="com.example.urbaneaze.models.Login.LogRegInterface" android:exported="true"/>
 
         <!-- Dashboard Selection -->
-        <activity android:name=".DashboardSelectionActivity" android:exported="true" />
+        <activity android:name="com.example.urbaneaze.models.Login.DashboardSelectionActivity" android:exported="true" />
 
         <!-- Society Registration & Joining -->
-        <activity android:name=".SocietyRegistrationActivity" android:exported="true" />
-        <activity android:name=".JoinSocietyActivity" android:exported="true" />
+        <activity android:name="com.example.urbaneaze.models.Admin.SocietyRegistrationActivity" android:exported="true" />
+        <activity android:name="com.example.urbaneaze.models.Login.JoinSocietyActivity" android:exported="true" />
 
         <!-- Main Dashboards -->
-        <activity android:name=".MainDashboardActivity" android:exported="true" />
-        <activity android:name=".AdminDashboardActivity" android:exported="true"/>
+        <activity android:name="com.example.urbaneaze.models.Members.MemberDashboardActivity" android:exported="true" />
+        <activity android:name="com.example.urbaneaze.models.Admin.AdminDashboardActivity" android:exported="true"/>
 
-        <!-- Member dashboard -->
-        <activity android:name=".MemberDashboardActivity" android:exported="true"/>
-        <activity android:name=".AnnouncementsActivity" android:exported="true"/>
-        <activity android:name=".FacilityBookingActivity" android:exported="true"/>
-        <activity android:name=".MaintenanceRequestsActivity" android:exported="true"/>
-        <activity android:name=".PaymentHistoryActivity" android:exported="true"/>
-        <activity android:name=".ProfileActivity" android:exported="true"/>
+        <!-- Member Dashboard -->
+        <activity android:name="com.example.urbaneaze.models.Common.AnnouncementsActivity" android:exported="true"/>
+        <activity android:name="com.example.urbaneaze.models.Common.FacilityBookingActivity" android:exported="true"/>
+        <activity android:name="com.example.urbaneaze.models.Common.MaintenanceRequestsActivity" android:exported="true"/>
+        <activity android:name="com.example.urbaneaze.models.Common.PaymentHistoryActivity" android:exported="true"/>
+        <activity android:name="com.example.urbaneaze.models.Common.ProfileActivity" android:exported="true"/>
 
-        <!-- Watchman dashboard -->
-        <activity android:name=".WatchmanDashboardActivity" />
-        <activity android:name=".WatchmanFacilityBookingActivity"/>
-
+        <!-- Watchman Dashboard -->
+        <activity android:name="com.example.urbaneaze.models.Watchman.WatchmanDashboardActivity" />
+        <activity android:name="com.example.urbaneaze.models.Watchman.WatchmanFacilityBookingActivity"/>
 
         <!-- Admin Login -->
-        <activity android:name=".AdminLoginActivity" android:exported="true" />
+        <activity android:name="com.example.urbaneaze.models.Admin.AdminLoginActivity" android:exported="true" />
 
     </application>
 
