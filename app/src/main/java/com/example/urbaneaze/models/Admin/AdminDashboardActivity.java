@@ -33,7 +33,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
                 if (item.getItemId() == R.id.nav_home) {
                     selectedFragment = new AdminHomeFragment();
                 } else if (item.getItemId() == R.id.nav_announcements) {
-                    selectedFragment = new AdminAnnouncementsFragment();
+                    selectedFragment = new AdminAnnouncementFragment();
                 } else if (item.getItemId() == R.id.nav_members) {
                     selectedFragment = new AdminMembersFragment();
                 } else if (item.getItemId() == R.id.nav_profile) {
