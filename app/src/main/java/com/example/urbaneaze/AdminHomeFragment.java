@@ -1,5 +1,6 @@
     package com.example.urbaneaze;
 
+    import android.annotation.SuppressLint;
     import android.content.Intent;
     import android.os.Bundle;
     import android.util.Log;
@@ -29,8 +30,6 @@
     import java.util.Map;
 
     public class AdminHomeFragment extends Fragment {
-        private RecyclerView joinRequestsRecyclerView;
-        private Button approveSelectedButton, rejectSelectedButton, logoutButton;
         private DatabaseReference databaseRef;
         private TextView societyName;
         private String adminSocietyCode;
@@ -44,10 +43,12 @@
             View view = inflater.inflate(R.layout.fragment_admin_home, container, false);
 
             // Initialize views
-            joinRequestsRecyclerView = view.findViewById(R.id.joinRequestsRecyclerView);
-            approveSelectedButton = view.findViewById(R.id.approveSelectedButton);
-            rejectSelectedButton = view.findViewById(R.id.rejectSelectedButton);
-            logoutButton = view.findViewById(R.id.logoutButton);
+            RecyclerView joinRequestsRecyclerView = view.findViewById(R.id.joinRequestsRecyclerView);
+            joinRequestsRecyclerView.setContentDescription("List of join requests"); // Added this line
+
+            Button approveSelectedButton = view.findViewById(R.id.approveSelectedButton);
+            Button rejectSelectedButton = view.findViewById(R.id.rejectSelectedButton);
+            Button logoutButton = view.findViewById(R.id.logoutButton);
             societyName = view.findViewById(R.id.societyNameText);
 
             // Initialize Firebase
@@ -75,6 +76,7 @@
 
             return view;
         }
+
 
         private void fetchAdminSocietyCode() {
             databaseRef.child("Users").child(mAuth.getCurrentUser().getUid())
@@ -110,6 +112,7 @@
                     .addOnFailureListener(error -> Toast.makeText(getContext(), "Error fetching society name", Toast.LENGTH_SHORT).show());
         }
 
+        @SuppressLint("NotifyDataSetChanged")
         private void fetchJoinRequests() {
             if (adminSocietyCode == null || adminSocietyCode.isEmpty()) {
                 Log.e("AdminDashboard", "fetchJoinRequests: adminSocietyCode is null or empty");
@@ -150,6 +153,7 @@
             });
         }
 
+        @SuppressLint("NotifyDataSetChanged")
         private void fetchUsernames(List<JoinRequest> requests) {
             final int[] completed = {0};
 
@@ -185,6 +189,7 @@
 
 
 
+        @SuppressLint("NotifyDataSetChanged")
         private void updateSelectedRequests(String newStatus) {
             List<JoinRequest> selectedRequests = adapter.getSelectedRequests();
             if (selectedRequests.isEmpty()) {
@@ -214,5 +219,8 @@
             joinRequests.removeAll(selectedRequests);
             adapter.notifyDataSetChanged();
             Toast.makeText(getContext(), "Requests " + newStatus, Toast.LENGTH_SHORT).show();
+        }
+
+        public void BookAminity(View view) {
         }
     }

@@ -17,6 +17,19 @@
     <string name="security_reports">Security Reports</string>
     <string name="view_facility_bookings">View Facility Bookings</string>
     <string name="logout">Logout</string>
+    <string name="approve_members">Approve Members</string>
+    <string name="approve_members1">Approve Members</string>
+    <string name="reject_selected">Reject Selected</string>
+    <string name="approve_selected">Approve Selected</string>
+    <string name="pending_requests">Pending Requests</string>
+    <string name="manage_payments">Manage Payments</string>
+    <string name="post_announcement">Post Announcement</string>
+    <string name="book_facility">Book Facility</string>
+    <string name="list_of_join_requests">List of join requests</string>
+    <string name="society_name">Society Name</string>
+    <string name="view_complaints">View Complaints</string>
+    <string name="view_complaints1">View Complaints</string>
+    <string name="book_facility1">Book Facility</string>
 
 
 </resources>

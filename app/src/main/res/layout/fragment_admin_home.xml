@@ -22,127 +22,202 @@
                 android:layout_height="wrap_content"
                 android:background="@color/white"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="16dp"
+                android:gravity="center_horizontal">
 
+                <!-- Society Name -->
                 <TextView
                     android:id="@+id/societyNameText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
                     android:layout_marginTop="45dp"
                     android:paddingBottom="16dp"
-                    android:text="Society Name"
-                    android:textSize="20sp"
+                    android:text="@string/society_name"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/approveMembersButton"
+                <!-- Grid Layout for Buttons -->
+                <GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:backgroundTint="@color/teal_700"
-                    android:text="Approve Pending Members"
-                    android:textColor="@color/white" />
+                    android:columnCount="2"
+                    android:padding="16dp"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center">
 
-                <Button
-                    android:id="@+id/viewComplaintsButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:backgroundTint="@color/teal_700"
-                    android:text="View Complaints and Maintenance Requests"
-                    android:textColor="@color/white" />
+                    <!-- Approve Members -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:layout_margin="12dp">
 
-                <Button
-                    android:id="@+id/btnAdminBook"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:backgroundTint="@color/teal_700"
-                    android:text="Book Facility"
-                    android:onClick="BookAminity"
-                    android:textColor="@color/white" />
+                        <ImageButton
+                            android:id="@+id/approveMembersButton"
+                            android:layout_width="90dp"
+                            android:layout_height="90dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_launcher_foreground"
+                            android:contentDescription="@string/approve_members" />
 
-                <Button
-                    android:id="@+id/postAnnouncementButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:backgroundTint="@color/teal_700"
-                    android:text="Post Announcement"
-                    android:textColor="@color/white" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/approve_members1"
+                            android:textSize="14sp"
+                            android:gravity="center"/>
+                    </LinearLayout>
 
-                <Button
-                    android:id="@+id/managePaymentsButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
-                    android:backgroundTint="@color/teal_700"
-                    android:text="Manage Payments"
-                    android:textColor="@color/white" />
+                    <!-- View Complaints -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:layout_margin="12dp">
 
+                        <ImageButton
+                            android:id="@+id/viewComplaintsButton"
+                            android:layout_width="90dp"
+                            android:layout_height="90dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_launcher_foreground"
+                            android:contentDescription="@string/view_complaints" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/view_complaints1"
+                            android:textSize="14sp"
+                            android:gravity="center"/>
+                    </LinearLayout>
+
+                    <!-- Book Facility -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:layout_margin="12dp">
+
+                        <ImageButton
+                            android:id="@+id/btnAdminBook"
+                            android:layout_width="90dp"
+                            android:layout_height="90dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_launcher_foreground"
+                            android:onClick="BookAminity"
+                            android:contentDescription="@string/book_facility1" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/book_facility"
+                            android:textSize="14sp"
+                            android:gravity="center"/>
+                    </LinearLayout>
+
+                    <!-- Post Announcement -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:layout_margin="12dp">
+
+                        <ImageButton
+                            android:id="@+id/postAnnouncementButton"
+                            android:layout_width="90dp"
+                            android:layout_height="90dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_launcher_foreground"
+                            android:contentDescription="@string/post_announcement" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Post Announcement"
+                            android:textSize="14sp"
+                            android:gravity="center"/>
+                    </LinearLayout>
+
+                    <!-- Manage Payments -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:layout_margin="12dp">
+
+                        <ImageButton
+                            android:id="@+id/managePaymentsButton"
+                            android:layout_width="90dp"
+                            android:layout_height="90dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_launcher_foreground"
+                            android:contentDescription="@string/manage_payments" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Manage Payments"
+                            android:textSize="14sp"
+                            android:gravity="center"/>
+                    </LinearLayout>
+
+                </GridLayout>
+
+                <!-- Pending Requests -->
                 <TextView
                     android:id="@+id/pending_request_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Pending Requests"
+                    android:text="@string/pending_requests"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
-                <androidx.constraintlayout.widget.ConstraintLayout
+                <!-- RecyclerView for Join Requests -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/joinRequestsRecyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:nestedScrollingEnabled="false"
+                    android:contentDescription="@string/list_of_join_requests"
+                    android:importantForAccessibility="yes"/>
+
+                <!-- Approve & Reject Buttons -->
+                <LinearLayout
+                    android:id="@+id/buttonLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="16dp">
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
 
-                    <!-- User Name TextView -->
-
-                    <!-- Role Selection Spinner -->
-
-                    <!-- Select Checkbox -->
-
-                    <!-- RecyclerView for Join Requests -->
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/joinRequestsRecyclerView"
+                    <Button
+                        android:id="@+id/approveSelectedButton"
                         android:layout_width="0dp"
-                        android:layout_height="200dp"
-                        android:nestedScrollingEnabled="false"
-                        app:layout_constraintBottom_toTopOf="@+id/buttonLayout"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent" />
-
-
-                    <!-- Buttons Layout -->
-                    <LinearLayout
-                        android:id="@+id/buttonLayout"
-                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:padding="10dp"
-                        app:layout_constraintBottom_toBottomOf="parent">
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        android:backgroundTint="@color/purple_500"
+                        android:text="@string/approve_selected"
+                        android:textColor="@color/white" />
 
-                        <Button
-                            android:id="@+id/approveSelectedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Approve Selected" />
+                    <Button
+                        android:id="@+id/rejectSelectedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:backgroundTint="@color/purple_500"
+                        android:text="@string/reject_selected"
+                        android:textColor="@color/white" />
+                </LinearLayout>
 
-                        <Button
-                            android:id="@+id/rejectSelectedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Reject Selected" />
-
-                    </LinearLayout>
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-
-
+                <!-- Logout Button -->
                 <Button
                     android:id="@+id/logoutButton"
                     android:layout_width="match_parent"
@@ -157,6 +232,5 @@
         </ScrollView>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
 
 </FrameLayout>
