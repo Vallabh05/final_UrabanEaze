@@ -8,58 +8,89 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp">
 
-        <TextView
-            android:id="@+id/pending_request_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/pending_requests"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <!-- RecyclerView for Join Requests -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/joinRequestsRecyclerView"
-            android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:nestedScrollingEnabled="false"
-            android:contentDescription="@string/list_of_join_requests"
-            android:importantForAccessibility="yes"/>
-
-        <!-- Approve & Reject Buttons -->
+        <!-- Pending Requests Section -->
         <LinearLayout
-            android:id="@+id/buttonLayout"
+            android:id="@+id/pendingRequestsLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:padding="10dp">
+            android:orientation="vertical"
+            android:visibility="gone">
 
-            <Button
-                android:id="@+id/approveSelectedButton"
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/pending_request_text"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:backgroundTint="@color/purple_500"
-                android:text="@string/approve_selected"
-                android:textColor="@color/white" />
+                android:text="Pending Requests"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
 
-            <Button
-                android:id="@+id/rejectSelectedButton"
-                android:layout_width="0dp"
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/joinRequestsRecyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:nestedScrollingEnabled="false"
+                android:contentDescription="List of join requests"
+                android:importantForAccessibility="yes"/>
+
+            <LinearLayout
+                android:id="@+id/buttonLayout"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:backgroundTint="@color/purple_500"
-                android:text="@string/reject_selected"
-                android:textColor="@color/white" />
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:padding="10dp">
+
+                <Button
+                    android:id="@+id/approveSelectedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:backgroundTint="@color/purple_500"
+                    android:text="Approve Selected"
+                    android:textColor="@color/white" />
+
+                <Button
+                    android:id="@+id/rejectSelectedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:backgroundTint="@color/purple_500"
+                    android:text="Reject Selected"
+                    android:textColor="@color/white" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Society Members Section -->
+        <LinearLayout
+            android:id="@+id/membersLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/members_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Members List"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/membersRecyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:contentDescription="List of society members"
+                android:importantForAccessibility="yes"/>
         </LinearLayout>
 
     </LinearLayout>
-
-
-
 </FrameLayout>

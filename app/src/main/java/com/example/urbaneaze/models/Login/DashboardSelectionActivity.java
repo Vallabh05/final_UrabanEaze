@@ -87,7 +87,8 @@ public class DashboardSelectionActivity extends AppCompatActivity {
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        if (snapshot.exists() && "com/example/urbaneaze/models/Admin".equalsIgnoreCase(snapshot.getValue(String.class))) {
+                        String role = snapshot.getValue(String.class);
+                        if (snapshot.exists() && "admin".equalsIgnoreCase(role)) {
                             Log.d(TAG, "User is an Admin.");
                             navigateToDashboard(AdminDashboardActivity.class);
                         } else {

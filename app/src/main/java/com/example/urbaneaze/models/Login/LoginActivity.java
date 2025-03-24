@@ -110,7 +110,7 @@ public class LoginActivity extends AppCompatActivity {
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        if (snapshot.exists() && "com/example/urbaneaze/models/Admin".equalsIgnoreCase(snapshot.getValue(String.class))) {
+                        if (snapshot.exists() && "admin".equalsIgnoreCase(snapshot.getValue(String.class))) {
                             Log.d(TAG, "User is an Admin.");
                             navigateToDashboard(AdminDashboardActivity.class);
                         } else {

@@ -9,6 +9,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="45dp"
         android:orientation="vertical"
         android:padding="16dp">
 
@@ -16,11 +17,11 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="8dp"
             android:layout_marginBottom="12dp"
+            android:background="@android:color/white"
             android:padding="16dp"
-            android:background="@android:color/white">
+            app:cardCornerRadius="16dp"
+            app:cardElevation="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -30,23 +31,23 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
                     android:text="Select Date"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
                     android:textColor="@android:color/black"
-                    android:layout_marginBottom="8dp"/>
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/txtFacilitySelectedDate"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
+                    android:background="@android:color/darker_gray"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
                     android:padding="12dp"
-                    android:background="@android:color/darker_gray"
-                    android:textColor="@android:color/white"
                     android:text="Tap to Select Date"
-                    android:clickable="true"
-                    android:focusable="true"/>
+                    android:textColor="#4E342E" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -54,11 +55,11 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="8dp"
             android:layout_marginBottom="12dp"
+            android:background="@android:color/white"
             android:padding="16dp"
-            android:background="@android:color/white">
+            app:cardCornerRadius="16dp"
+            app:cardElevation="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -68,56 +69,58 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
                     android:text="Select Start Time"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
                     android:textColor="@android:color/black"
-                    android:layout_marginBottom="8dp"/>
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center">
+                    android:gravity="center"
+                    android:orientation="horizontal">
 
                     <NumberPicker
                         android:id="@+id/numberPickerStartHour"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
+                        android:layout_height="wrap_content" />
 
                     <Spinner
                         android:id="@+id/spinnerStartAMPM"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"/>
+                        android:layout_marginStart="16dp"
+                        android:minHeight="48dp" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Select End Time"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="@android:color/black"
                     android:layout_marginTop="16dp"
-                    android:layout_marginBottom="8dp"/>
+                    android:layout_marginBottom="8dp"
+                    android:text="Select End Time"
+                    android:textColor="@android:color/black"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center">
+                    android:gravity="center"
+                    android:orientation="horizontal">
 
                     <NumberPicker
                         android:id="@+id/numberPickerEndHour"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
+                        android:layout_height="wrap_content" />
 
                     <Spinner
                         android:id="@+id/spinnerEndAMPM"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"/>
+                        android:layout_marginStart="16dp"
+                        android:minHeight="48dp" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -126,11 +129,11 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="8dp"
             android:layout_marginBottom="12dp"
+            android:background="@android:color/white"
             android:padding="16dp"
-            android:background="@android:color/white">
+            app:cardCornerRadius="16dp"
+            app:cardElevation="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -140,11 +143,11 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
                     android:text="Select Amenity"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
                     android:textColor="@android:color/black"
-                    android:layout_marginBottom="8dp"/>
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
                 <Spinner
                     android:id="@+id/spinnerAmenities"
@@ -160,15 +163,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
+            android:backgroundTint="@color/teal_700"
+            android:fontFamily="sans-serif-medium"
+            android:padding="14dp"
             android:text="Book Facility"
             android:textColor="@android:color/white"
             android:textSize="18sp"
-            android:padding="14dp"
-            android:backgroundTint="@color/teal_700"
             app:cornerRadius="12dp"
-            app:strokeWidth="2dp"
             app:strokeColor="@android:color/white"
-            android:fontFamily="sans-serif-medium"/>
+            app:strokeWidth="2dp" />
 
     </LinearLayout>
 </ScrollView>
