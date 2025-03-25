@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.example.urbaneaze.models.Common.AnnouncementFragment;
 import com.example.urbaneaze.models.Common.AnnouncementsActivity;
 import com.example.urbaneaze.models.Common.FacilityBookingActivity;
 import com.example.urbaneaze.models.Common.PaymentHistoryActivity;
@@ -48,6 +49,10 @@ public class AdminHomeFragment extends Fragment {
         databaseRef = FirebaseDatabase.getInstance().getReference();
 
         fetchAdminSocietyCode();
+
+        requireActivity().getSupportFragmentManager().beginTransaction()
+                .replace(R.id.announcementContainer, new AnnouncementFragment())
+                .commit();
 
         // Set button click listeners
         viewComplaintsButton.setOnClickListener(v -> startActivity(new Intent(getActivity(), ViewComplaintsActivity.class)));

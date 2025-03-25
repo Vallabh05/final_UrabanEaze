@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.example.urbaneaze.models.Common.AnnouncementFragment;
 import com.example.urbaneaze.models.Common.AnnouncementsActivity;
 import com.example.urbaneaze.models.Common.FacilityBookingActivity;
 import com.example.urbaneaze.models.Login.LogRegInterface;
@@ -60,6 +61,12 @@ public class MemberHomeFragment extends Fragment {
         btnMaintenance.setOnClickListener(v -> startActivity(new Intent(requireContext(), MaintenanceRequestsActivity.class)));
         btnPayments.setOnClickListener(v -> startActivity(new Intent(requireContext(), PaymentHistoryActivity.class)));
         btnProfile.setOnClickListener(v -> startActivity(new Intent(requireContext(), ProfileActivity.class)));
+
+        requireActivity().getSupportFragmentManager().beginTransaction()
+                .replace(R.id.announcementContainer, new AnnouncementFragment())
+                .commit();
+
+
 
         // Logout Button
         btnLogout.setOnClickListener(v -> {

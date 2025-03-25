@@ -36,137 +36,152 @@
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
-                <!-- Grid Layout for Buttons -->
-                <GridLayout
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:columnCount="2"
-                    android:padding="16dp"
-                    android:layout_marginTop="16dp"
-                    android:gravity="center">
+                    android:orientation="vertical">
 
-                    <!-- Approve Members -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
+                    <FrameLayout
+                        android:id="@+id/announcementContainer"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:gravity="center"
-                        android:layout_margin="12dp">
+                        android:layout_marginTop="10dp"/>
 
-                        <ImageButton
-                            android:id="@+id/approveMembersButton"
-                            android:layout_width="90dp"
-                            android:layout_height="90dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:src="@drawable/ic_launcher_foreground"
-                            android:contentDescription="@string/approve_members" />
 
-                        <TextView
+                    <!-- Grid Layout for Buttons -->
+                    <GridLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:columnCount="2"
+                        android:padding="16dp"
+                        android:layout_marginTop="16dp"
+                        android:gravity="center">
+
+                        <!-- Approve Members -->
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/approve_members1"
-                            android:textSize="14sp"
-                            android:gravity="center"/>
-                    </LinearLayout>
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:layout_margin="12dp">
 
-                    <!-- View Complaints -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:gravity="center"
-                        android:layout_margin="12dp">
+                            <ImageButton
+                                android:id="@+id/approveMembersButton"
+                                android:layout_width="90dp"
+                                android:layout_height="90dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:src="@drawable/ic_launcher_foreground"
+                                android:contentDescription="@string/approve_members" />
 
-                        <ImageButton
-                            android:id="@+id/viewComplaintsButton"
-                            android:layout_width="90dp"
-                            android:layout_height="90dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:src="@drawable/ic_launcher_foreground"
-                            android:contentDescription="@string/view_complaints" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/approve_members1"
+                                android:textSize="14sp"
+                                android:gravity="center"/>
+                        </LinearLayout>
 
-                        <TextView
+                        <!-- View Complaints -->
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/view_complaints1"
-                            android:textSize="14sp"
-                            android:gravity="center"/>
-                    </LinearLayout>
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:layout_margin="12dp">
 
-                    <!-- Book Facility -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:gravity="center"
-                        android:layout_margin="12dp">
+                            <ImageButton
+                                android:id="@+id/viewComplaintsButton"
+                                android:layout_width="90dp"
+                                android:layout_height="90dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:src="@drawable/ic_launcher_foreground"
+                                android:contentDescription="@string/view_complaints" />
 
-                        <ImageButton
-                            android:id="@+id/btnAdminBook"
-                            android:layout_width="90dp"
-                            android:layout_height="90dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:src="@drawable/ic_launcher_foreground"
-                            android:onClick="BookAminity"
-                            android:contentDescription="@string/book_facility1" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/view_complaints1"
+                                android:textSize="14sp"
+                                android:gravity="center"/>
+                        </LinearLayout>
 
-                        <TextView
+                        <!-- Book Facility -->
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/book_facility"
-                            android:textSize="14sp"
-                            android:gravity="center"/>
-                    </LinearLayout>
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:layout_margin="12dp">
 
-                    <!-- Post Announcement -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:gravity="center"
-                        android:layout_margin="12dp">
+                            <ImageButton
+                                android:id="@+id/btnAdminBook"
+                                android:layout_width="90dp"
+                                android:layout_height="90dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:src="@drawable/ic_launcher_foreground"
+                                android:onClick="BookAminity"
+                                android:contentDescription="@string/book_facility1" />
 
-                        <ImageButton
-                            android:id="@+id/postAnnouncementButton"
-                            android:layout_width="90dp"
-                            android:layout_height="90dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:src="@drawable/ic_launcher_foreground"
-                            android:contentDescription="@string/post_announcement" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/book_facility"
+                                android:textSize="14sp"
+                                android:gravity="center"/>
+                        </LinearLayout>
 
-                        <TextView
+                        <!-- Post Announcement -->
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Post Announcement"
-                            android:textSize="14sp"
-                            android:gravity="center"/>
-                    </LinearLayout>
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:layout_margin="12dp">
 
-                    <!-- Manage Payments -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:gravity="center"
-                        android:layout_margin="12dp">
+                            <ImageButton
+                                android:id="@+id/postAnnouncementButton"
+                                android:layout_width="90dp"
+                                android:layout_height="90dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:src="@drawable/ic_launcher_foreground"
+                                android:contentDescription="@string/post_announcement" />
 
-                        <ImageButton
-                            android:id="@+id/managePaymentsButton"
-                            android:layout_width="90dp"
-                            android:layout_height="90dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:src="@drawable/ic_launcher_foreground"
-                            android:contentDescription="@string/manage_payments" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Post Announcement"
+                                android:textSize="14sp"
+                                android:gravity="center"/>
+                        </LinearLayout>
 
-                        <TextView
+                        <!-- Manage Payments -->
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Manage Payments"
-                            android:textSize="14sp"
-                            android:gravity="center"/>
-                    </LinearLayout>
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:layout_margin="12dp">
 
-                </GridLayout>
+                            <ImageButton
+                                android:id="@+id/managePaymentsButton"
+                                android:layout_width="90dp"
+                                android:layout_height="90dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:src="@drawable/ic_launcher_foreground"
+                                android:contentDescription="@string/manage_payments" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Manage Payments"
+                                android:textSize="14sp"
+                                android:gravity="center"/>
+                        </LinearLayout>
+
+                    </GridLayout>
+
+
+                </LinearLayout>
 
             </LinearLayout>
 
