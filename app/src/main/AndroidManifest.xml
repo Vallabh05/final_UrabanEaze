@@ -19,7 +19,7 @@
 
         <!-- Splash Screen / Loading Screen -->
         <activity
-            android:name=".Loading"
+            android:name=".SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -58,6 +58,8 @@
 
         <!-- Admin Login -->
         <activity android:name=".AdminLoginActivity" android:exported="true" />
+        <activity android:name=".ViewFacilityBookingsActivity" />
+
 
     </application>
 

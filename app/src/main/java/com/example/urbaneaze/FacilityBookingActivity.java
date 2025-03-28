@@ -1,10 +1,10 @@
 package com.example.urbaneaze;
 
 import android.app.DatePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.*;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
@@ -17,16 +17,15 @@ import java.util.*;
 public class FacilityBookingActivity extends AppCompatActivity {
 
     private DatabaseReference usersRef, societyRef, bookingRef;
-    private TextView txtFacilitySelectedDate, txtSelectedAmenities;
-    private TimePicker startTimePicker, endTimePicker;
+    private TextView txtFacilitySelectedDate;
+    private Spinner spinnerAmenities, spinnerStartAMPM, spinnerEndAMPM;
+    private NumberPicker numberPickerStartHour, numberPickerEndHour;
     private Button btnFacilityBook;
     private String userSocietyCode = "";
     private FirebaseAuth mAuth;
     private FirebaseUser currentUser;
 
     private final List<String> availableAmenities = new ArrayList<>();
-    private final boolean[] selectedAmenities = new boolean[50];
-    private final List<String> selectedAmenitiesList = new ArrayList<>();
     private final Set<String> allowedAmenities = new HashSet<>(List.of(
             "Gym", "Swimming Pool", "Clubhouse", "Community Hall", "Yoga Room",
             "Spa", "Indoor Games Room", "Tennis Court", "Basketball Court", "Badminton Court",
@@ -44,9 +43,11 @@ public class FacilityBookingActivity extends AppCompatActivity {
         setContentView(R.layout.activity_facility_booking);
 
         txtFacilitySelectedDate = findViewById(R.id.txtFacilitySelectedDate);
-        txtSelectedAmenities = findViewById(R.id.txtSelectedAmenities);
-        startTimePicker = findViewById(R.id.startTimePicker);
-        endTimePicker = findViewById(R.id.endTimePicker);
+        spinnerAmenities = findViewById(R.id.spinnerAmenities);
+        spinnerStartAMPM = findViewById(R.id.spinnerStartAMPM);
+        spinnerEndAMPM = findViewById(R.id.spinnerEndAMPM);
+        numberPickerStartHour = findViewById(R.id.numberPickerStartHour);
+        numberPickerEndHour = findViewById(R.id.numberPickerEndHour);
         btnFacilityBook = findViewById(R.id.btnFacilityBook);
 
         mAuth = FirebaseAuth.getInstance();
@@ -61,12 +62,26 @@ public class FacilityBookingActivity extends AppCompatActivity {
             return;
         }
 
+        setupTimePickers();
+        setupAMPMSpinners();
         fetchUserSocietyCode();
 
         txtFacilitySelectedDate.setOnClickListener(v -> showDatePicker());
-        txtSelectedAmenities.setOnClickListener(v -> showAmenitySelectionDialog());
+        btnFacilityBook.setOnClickListener(v -> bookFacility());
+    }
 
-        btnFacilityBook.setOnClickListener(v -> checkAmenityAvailability());
+    private void setupTimePickers() {
+        numberPickerStartHour.setMinValue(1);
+        numberPickerStartHour.setMaxValue(12);
+        numberPickerEndHour.setMinValue(1);
+        numberPickerEndHour.setMaxValue(12);
+    }
+
+    private void setupAMPMSpinners() {
+        ArrayAdapter<String> ampmAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new String[]{"AM", "PM"});
+        ampmAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerStartAMPM.setAdapter(ampmAdapter);
+        spinnerEndAMPM.setAdapter(ampmAdapter);
     }
 
     private void fetchUserSocietyCode() {
@@ -97,6 +112,10 @@ public class FacilityBookingActivity extends AppCompatActivity {
                         availableAmenities.add(amenity);
                     }
                 }
+                ArrayAdapter<String> adapter = new ArrayAdapter<>(FacilityBookingActivity.this,
+                        android.R.layout.simple_spinner_item, availableAmenities);
+                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                spinnerAmenities.setAdapter(adapter);
             }
 
             @Override
@@ -116,71 +135,72 @@ public class FacilityBookingActivity extends AppCompatActivity {
         datePickerDialog.show();
     }
 
-    private void showAmenitySelectionDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Select Amenities");
-
-        builder.setMultiChoiceItems(availableAmenities.toArray(new String[0]), selectedAmenities, (dialog, which, isChecked) -> {
-            if (isChecked) {
-                selectedAmenitiesList.add(availableAmenities.get(which));
-            } else {
-                selectedAmenitiesList.remove(availableAmenities.get(which));
-            }
-        });
-
-        builder.setPositiveButton("OK", (dialog, which) -> {
-            txtSelectedAmenities.setText(selectedAmenitiesList.isEmpty() ? "Select Amenities" : String.join(", ", selectedAmenitiesList));
-        });
-
-        builder.setNegativeButton("Cancel", null);
-        builder.show();
-    }
-
-    private void checkAmenityAvailability() {
+    private void bookFacility() {
         String selectedDate = txtFacilitySelectedDate.getText().toString();
-        int startHour = startTimePicker.getHour();
-        int endHour = endTimePicker.getHour();
-
-        bookingRef.orderByChild("date").equalTo(selectedDate).addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                for (DataSnapshot bookingSnapshot : snapshot.getChildren()) {
-                    String bookedAmenity = bookingSnapshot.child("amenity").getValue(String.class);
-                    int bookedStart = Integer.parseInt(bookingSnapshot.child("startTime").getValue(String.class));
-                    int bookedEnd = Integer.parseInt(bookingSnapshot.child("endTime").getValue(String.class));
-
-                    for (String amenity : selectedAmenitiesList) {
-                        if (amenity.equals(bookedAmenity) && (startHour < bookedEnd && endHour > bookedStart)) {
-                            Toast.makeText(FacilityBookingActivity.this, "Amenity " + bookedAmenity + " already booked for this slot!", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                    }
-                }
-                bookFacility(selectedDate, startHour, endHour);
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Toast.makeText(FacilityBookingActivity.this, "Error checking availability", Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    private void bookFacility(String date, int startHour, int endHour) {
-        for (String amenity : selectedAmenitiesList) {
-            String bookingId = bookingRef.push().getKey();
-            Map<String, Object> bookingData = new HashMap<>();
-            bookingData.put("userId", currentUser.getUid());
-            bookingData.put("userName", currentUser.getEmail());
-            bookingData.put("date", date);
-            bookingData.put("startTime", startHour);
-            bookingData.put("endTime", endHour);
-            bookingData.put("amenity", amenity);
-            bookingData.put("societyCode", userSocietyCode);
-
-            bookingRef.child(bookingId).setValue(bookingData);
+        if (selectedDate.isEmpty()) {
+            Toast.makeText(this, "Please select a date", Toast.LENGTH_SHORT).show();
+            return;
         }
 
-        Toast.makeText(this, "Booking Successful!", Toast.LENGTH_SHORT).show();
+        if (spinnerAmenities.getSelectedItem() == null) {
+            Toast.makeText(this, "Please select an amenity", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String selectedAmenity = spinnerAmenities.getSelectedItem().toString();
+        int startHour = convertTo24Hour(numberPickerStartHour.getValue(), spinnerStartAMPM.getSelectedItem().toString());
+        int endHour = convertTo24Hour(numberPickerEndHour.getValue(), spinnerEndAMPM.getSelectedItem().toString());
+
+        int duration = endHour - startHour;
+        if (endHour <= startHour || duration < 1 || duration > 2) {
+            Toast.makeText(this, "Booking must be for 1 or 2 hours max.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String bookingId = bookingRef.push().getKey();
+        Map<String, Object> bookingData = new HashMap<>();
+        bookingData.put("userId", currentUser.getUid());
+        bookingData.put("userName", currentUser.getEmail());
+        bookingData.put("date", selectedDate);
+        bookingData.put("startTime", startHour);
+        bookingData.put("endTime", endHour);
+        bookingData.put("amenity", selectedAmenity);
+        bookingData.put("societyCode", userSocietyCode);
+
+        bookingRef.child(bookingId).setValue(bookingData)
+                .addOnSuccessListener(unused -> {
+                    // Get role and redirect
+                    usersRef.child(currentUser.getUid()).child("role").addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            String role = snapshot.exists() ? snapshot.getValue(String.class) : "";
+
+                            Toast.makeText(FacilityBookingActivity.this, "Booking Successful!", Toast.LENGTH_SHORT).show();
+
+                            if (role.equalsIgnoreCase("admin")) {
+                                startActivity(new Intent(FacilityBookingActivity.this, AdminDashboardActivity.class));
+                            } else {
+                                startActivity(new Intent(FacilityBookingActivity.this, MemberDashboardActivity.class));
+                            }
+                            finish();
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            Toast.makeText(FacilityBookingActivity.this, "Redirect failed, but booking done", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Failed to book facility: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+
+
+    private int convertTo24Hour(int hour, String ampm) {
+        if (ampm.equals("PM") && hour != 12) return hour + 12;
+        if (ampm.equals("AM") && hour == 12) return 0;
+        return hour;
     }
 }
