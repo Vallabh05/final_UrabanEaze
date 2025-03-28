@@ -2,11 +2,16 @@ package com.example.urbaneaze.models.Watchman;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 
 import com.example.urbaneaze.R;
 import com.google.firebase.auth.FirebaseAuth;
@@ -17,32 +22,41 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class VisitorEntryActivity extends AppCompatActivity {
+public class VisitorEntryFragment extends Fragment {
 
-    private static final String TAG = "VisitorEntryActivity";
+    private static final String TAG = "VisitorEntryFragment";
 
     private EditText visitorNameField, visitorPhoneField, visitorPurposeField;
     private Button submitEntryButton;
     private DatabaseReference databaseRef;
     private FirebaseAuth mAuth;
 
+    public VisitorEntryFragment() {
+        // Required empty constructor
+    }
+
+    @Nullable
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_visitor_entry);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_visitor_entry, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
         // Initialize Firebase
         mAuth = FirebaseAuth.getInstance();
         databaseRef = FirebaseDatabase.getInstance().getReference("visitor_entries");
 
         // Initialize UI elements
-        visitorNameField = findViewById(R.id.visitorNameField);
-        visitorPhoneField = findViewById(R.id.visitorPhoneField);
-        visitorPurposeField = findViewById(R.id.visitorPurposeField);
-        submitEntryButton = findViewById(R.id.submitEntryButton);
+        visitorNameField = view.findViewById(R.id.visitorNameField);
+        visitorPhoneField = view.findViewById(R.id.visitorPhoneField);
+        visitorPurposeField = view.findViewById(R.id.visitorPurposeField);
+        submitEntryButton = view.findViewById(R.id.submitEntryButton);
 
         // Submit Entry Button Click Listener
-        submitEntryButton.setOnClickListener(view -> submitVisitorEntry());
+        submitEntryButton.setOnClickListener(v -> submitVisitorEntry());
     }
 
     private void submitVisitorEntry() {
@@ -51,7 +65,7 @@ public class VisitorEntryActivity extends AppCompatActivity {
         String visitorPurpose = visitorPurposeField.getText().toString().trim();
 
         if (visitorName.isEmpty() || visitorPhone.isEmpty() || visitorPurpose.isEmpty()) {
-            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Please fill all fields", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -64,14 +78,14 @@ public class VisitorEntryActivity extends AppCompatActivity {
 
         databaseRef.child(entryId).setValue(entry)
                 .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(VisitorEntryActivity.this, "Visitor entry recorded", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Visitor entry recorded", Toast.LENGTH_SHORT).show();
                     visitorNameField.setText("");
                     visitorPhoneField.setText("");
                     visitorPurposeField.setText("");
                 })
                 .addOnFailureListener(e -> {
                     Log.e(TAG, "Error recording visitor entry", e);
-                    Toast.makeText(VisitorEntryActivity.this, "Failed to record entry", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Failed to record entry", Toast.LENGTH_SHORT).show();
                 });
     }
 

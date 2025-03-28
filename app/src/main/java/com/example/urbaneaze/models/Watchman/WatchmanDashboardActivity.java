@@ -3,25 +3,23 @@ package com.example.urbaneaze.models.Watchman;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-
+import androidx.fragment.app.Fragment;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.example.urbaneaze.R;
-import com.google.firebase.auth.FirebaseAuth;
-
 import com.example.urbaneaze.models.Login.LoginActivity;
+import com.google.firebase.auth.FirebaseAuth;
 
 public class WatchmanDashboardActivity extends AppCompatActivity {
 
     private static final String TAG = "WatchmanDashboardActivity";
 
     private TextView welcomeText;
-    private Button logoutButton, visitorEntryButton, securityReportsButton;
-    private Button btnViewFacilityBookings;
-
+    private BottomNavigationView bottomNavigationView;
     private FirebaseAuth mAuth;
 
     @Override
@@ -32,36 +30,47 @@ public class WatchmanDashboardActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
 
         welcomeText = findViewById(R.id.welcomeText);
-        logoutButton = findViewById(R.id.logoutButton);
-        visitorEntryButton = findViewById(R.id.visitorEntryButton);
-        securityReportsButton = findViewById(R.id.securityReportsButton);
-        btnViewFacilityBookings = findViewById(R.id.btnViewFacilityBookings);
+        bottomNavigationView = findViewById(R.id.bottomNavigationView);
 
         // Get logged-in user's email from SharedPreferences
         SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
         String userEmail = sharedPreferences.getString("userEmail", "User");
-
-        // Display welcome message
         welcomeText.setText("Welcome, " + userEmail);
 
-        // Logout button functionality
-        logoutButton.setOnClickListener(view -> logoutUser());
+        // Load default fragment
+        if (savedInstanceState == null) {
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragmentContainer, new WatchmenHomeFragment())
+                    .commit();
+        }
 
-        // Visitor Entry Button (Navigate to Visitor Entry Page)
-        visitorEntryButton.setOnClickListener(view -> {
-            Intent intent = new Intent(WatchmanDashboardActivity.this, VisitorEntryActivity.class);
-            startActivity(intent);
+        // Handle navigation item selection
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            Fragment selectedFragment = null;
+
+            if (item.getItemId() == R.id.nav_watchman_home) {
+                selectedFragment = new WatchmenHomeFragment();
+            } else if (item.getItemId() == R.id.nav_visitor_entry) {
+                selectedFragment = new VisitorEntryFragment();
+            } else if (item.getItemId() == R.id.nav_security_reports) {
+                selectedFragment = new SecurityReportsFragment();
+            }else if (item.getItemId() == R.id.nav_watchman_profile) {
+                selectedFragment = new WatchmanProfileFragment();
+            }
+
+            if (selectedFragment != null) {
+                getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.fragmentContainer, selectedFragment)
+                        .commit();
+            }
+
+            return true;
         });
 
-        // Security Reports Button (Navigate to Security Reports Page)
-        securityReportsButton.setOnClickListener(view -> {
-            Intent intent = new Intent(WatchmanDashboardActivity.this, SecurityReportsActivity.class);
-            startActivity(intent);
-        });
-
-        btnViewFacilityBookings.setOnClickListener(v -> {
-            Intent intent = new Intent(WatchmanDashboardActivity.this, WatchmanFacilityBookingActivity.class);
-            startActivity(intent);
+        // Logout when long pressing the welcome text
+        welcomeText.setOnLongClickListener(view -> {
+            logoutUser();
+            return true;
         });
     }
 

@@ -11,6 +11,8 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.urbaneaze.R;
+import com.example.urbaneaze.models.Admin.JoinRequest;
+import com.example.urbaneaze.models.Watchman.WatchmenHomeFragment;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -119,23 +121,50 @@ public class JoinSocietyActivity extends AppCompatActivity {
     }
 
     private void sendNewJoinRequest(String societyCode) {
-        String requestId = databaseRef.child("joinRequests").push().getKey();
-        Map<String, Object> requestData = new HashMap<>();
-        requestData.put("userId", userId);
-        requestData.put("societyId", societyCode);
-        requestData.put("status", "pending");
+        databaseRef.child("Users").child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    String username = snapshot.child("name").getValue(String.class);
+                    String role = snapshot.child("role").getValue(String.class); // Fetch existing role
 
-        if (requestId != null) {
-            databaseRef.child("joinRequests").child(requestId).setValue(requestData)
-                    .addOnSuccessListener(aVoid -> {
-                        // Update user role in "users" to "pending"
-                        databaseRef.child("Users").child(userId).child("role").setValue("pending");
-                        Toast.makeText(JoinSocietyActivity.this, "Request sent for approval", Toast.LENGTH_SHORT).show();
-                        finish();
-                    })
-                    .addOnFailureListener(e -> Toast.makeText(JoinSocietyActivity.this, "Failed to send request", Toast.LENGTH_SHORT).show());
-        }
+                    if (username != null) {
+                        String requestId = databaseRef.child("joinRequests").push().getKey();
+
+                        if (requestId != null) {
+                            JoinRequest joinRequest = new JoinRequest(userId, societyCode, username, role);
+                            joinRequest.setRequestId(requestId);
+                            joinRequest.setStatus("pending");
+
+                            databaseRef.child("joinRequests").child(requestId).setValue(joinRequest)
+                                    .addOnSuccessListener(aVoid -> {
+                                        databaseRef.child("Users").child(userId).child("role").setValue("pending");
+                                        Toast.makeText(JoinSocietyActivity.this, "Request sent for approval", Toast.LENGTH_SHORT).show();
+
+                                        // Redirect to PendingApprovalActivity
+                                        Intent intent = new Intent(JoinSocietyActivity.this, PendingApprovalActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    })
+                                    .addOnFailureListener(e -> Toast.makeText(JoinSocietyActivity.this, "Failed to send request", Toast.LENGTH_SHORT).show());
+                        }
+                    } else {
+                        Toast.makeText(JoinSocietyActivity.this, "Username not found", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    Toast.makeText(JoinSocietyActivity.this, "User data missing", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(JoinSocietyActivity.this, "Error fetching user data", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
+
+
+
 
     private void checkUserRole() {
         DatabaseReference userRef = databaseRef.child("Users").child(userId).child("role");
@@ -152,7 +181,10 @@ public class JoinSocietyActivity extends AppCompatActivity {
                     } else if ("member".equalsIgnoreCase(role)) {
                         startActivity(new Intent(JoinSocietyActivity.this, MemberHomeFragment.class));
                         finish();
-                    } else if ("pending".equalsIgnoreCase(role)) {
+                    } else if ("watchman".equalsIgnoreCase(role)) {
+                        startActivity(new Intent(JoinSocietyActivity.this, WatchmenHomeFragment.class));
+                        finish();
+                    }else if ("pending".equalsIgnoreCase(role)) {
                         Toast.makeText(JoinSocietyActivity.this, "Your request is pending approval", Toast.LENGTH_SHORT).show();
                     } else {
                         Toast.makeText(JoinSocietyActivity.this, "Role not recognized. Please contact admin.", Toast.LENGTH_SHORT).show();

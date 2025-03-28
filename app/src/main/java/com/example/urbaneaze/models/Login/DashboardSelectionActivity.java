@@ -59,6 +59,7 @@ public class DashboardSelectionActivity extends AppCompatActivity {
             navigateToLogin();
         }
 
+
         // Set Click Listeners
         joinSocietyButton.setOnClickListener(v ->
                 startActivity(new Intent(DashboardSelectionActivity.this, JoinSocietyActivity.class))
@@ -82,17 +83,17 @@ public class DashboardSelectionActivity extends AppCompatActivity {
             return;
         }
 
-        // Check if user is an Admin first
         databaseRef.child("Users").child(userId).child("role")
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         String role = snapshot.getValue(String.class);
-                        if (snapshot.exists() && "admin".equalsIgnoreCase(role)) {
-                            Log.d(TAG, "User is an Admin.");
-                            navigateToDashboard(AdminDashboardActivity.class);
-                        } else {
-                            checkIfUserIsMemberOrWatchman();
+                        if (snapshot.exists()) {
+                            if ("admin".equalsIgnoreCase(role)) {
+                                navigateToDashboard(AdminDashboardActivity.class);
+                            } else {
+                                checkIfUserIsMemberOrWatchman();
+                            }
                         }
                     }
 
@@ -102,6 +103,7 @@ public class DashboardSelectionActivity extends AppCompatActivity {
                     }
                 });
     }
+
 
     private void checkIfUserIsMemberOrWatchman() {
         databaseRef.child("societies").addListenerForSingleValueEvent(new ValueEventListener() {
@@ -115,7 +117,6 @@ public class DashboardSelectionActivity extends AppCompatActivity {
 
                     if (membersSnapshot.exists()) {
                         String role = membersSnapshot.child("role").getValue(String.class);
-
                         Log.d(TAG, "User role found: " + role + " in society: " + societyId);
 
                         if ("member".equalsIgnoreCase(role)) {
@@ -126,6 +127,11 @@ public class DashboardSelectionActivity extends AppCompatActivity {
                             navigateToDashboard(WatchmanDashboardActivity.class);
                             roleFound = true;
                             break;
+                        } else if ("pending".equalsIgnoreCase(role)) {
+                            Log.d(TAG, "User is in pending approval state.");
+                            navigateToDashboard(PendingApprovalActivity.class);
+                            roleFound = true;
+                            return; // Ensure it does not check further
                         }
                     }
                 }
@@ -160,4 +166,7 @@ public class DashboardSelectionActivity extends AppCompatActivity {
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
     }
+
+
+
 }

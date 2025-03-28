@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.urbaneaze.models.Common.FacilityBookingAdapter;
 import com.example.urbaneaze.R;
 import com.example.urbaneaze.models.FacilityBooking;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -25,8 +26,10 @@ public class WatchmanFacilityBookingActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
     private FacilityBookingAdapter adapter;
     private List<FacilityBooking> bookingList;
-    private DatabaseReference bookingRef;
+    private DatabaseReference usersRef, societyRef;
+    private FirebaseAuth mAuth;
     private static final String TAG = "FacilityBookingsActivity";
+    private String societyCode;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,13 +43,56 @@ public class WatchmanFacilityBookingActivity extends AppCompatActivity {
         adapter = new FacilityBookingAdapter(this, bookingList);
         recyclerView.setAdapter(adapter);
 
-        bookingRef = FirebaseDatabase.getInstance().getReference("facility_bookings");
+        mAuth = FirebaseAuth.getInstance();
+        usersRef = FirebaseDatabase.getInstance().getReference("Users");
+        societyRef = FirebaseDatabase.getInstance().getReference("societies");
 
-        fetchBookings();
+        // Get the watchman's society code
+        getWatchmanSociety();
     }
 
-    private void fetchBookings() {
-        bookingRef.addValueEventListener(new ValueEventListener() {
+    private void getWatchmanSociety() {
+        String userId = mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getUid() : null;
+
+        if (userId == null) {
+            Toast.makeText(this, "User not authenticated", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        usersRef.child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    Log.d(TAG, "User Data: " + snapshot.getValue()); // Debugging log
+
+                    if (snapshot.hasChild("societyCode")) {
+                        societyCode = snapshot.child("societyCode").getValue(String.class);
+                        Log.d(TAG, "Watchman society code: " + societyCode);
+
+                        if (societyCode != null) {
+                            fetchBookings(societyCode);
+                        } else {
+                            Toast.makeText(WatchmanFacilityBookingActivity.this, "Society code is null", Toast.LENGTH_SHORT).show();
+                        }
+                    } else {
+                        Toast.makeText(WatchmanFacilityBookingActivity.this, "User has no societyCode field", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    Toast.makeText(WatchmanFacilityBookingActivity.this, "User details not found in Firebase", Toast.LENGTH_SHORT).show();
+                    Log.e(TAG, "User snapshot does not exist.");
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e(TAG, "Error fetching watchman society: " + error.getMessage());
+            }
+        });
+    }
+
+
+    private void fetchBookings(String societyCode) {
+        societyRef.child(societyCode).child("bookings").addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 bookingList.clear();

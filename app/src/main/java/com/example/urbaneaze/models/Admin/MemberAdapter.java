@@ -30,7 +30,7 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.MemberView
     public void onBindViewHolder(@NonNull MemberViewHolder holder, int position) {
         JoinRequest member = membersList.get(position);
         holder.memberName.setText(member.getUserName());
-        holder.memberRole.setText(member.getStatus());  // "member" or "admin"
+        holder.memberRole.setText(member.getRole());  // "member" or "admin"
     }
 
     @Override

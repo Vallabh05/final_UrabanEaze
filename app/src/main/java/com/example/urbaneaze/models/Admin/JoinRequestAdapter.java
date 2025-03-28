@@ -43,9 +43,9 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
 
         // Display username or fallback to user ID
         if (request.getUserName() != null && !request.getUserName().isEmpty()) {
-            holder.userNameTextView.setText("User: " + request.getUserName());
+            holder.userNameTextView.setText(request.getUserName());
         } else {
-            holder.userNameTextView.setText("User ID: " + request.getUserId());
+            holder.userNameTextView.setText(request.getUserId());
         }
 
         // Check if roleSpinner is null
