@@ -30,6 +30,8 @@
     <string name="view_complaints">View Complaints</string>
     <string name="view_complaints1">View Complaints</string>
     <string name="book_facility1">Book Facility</string>
+    <string name="app_logo_desc">UrbanEaze temporary logo</string>
+
     <!-- Strings used for fragments for navigation -->
     <string name="first_fragment_label">First Fragment</string>
     <string name="second_fragment_label">Second Fragment</string>
