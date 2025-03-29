@@ -198,7 +198,7 @@ public class AdminAnnouncementFragment extends Fragment {
         progressDialog.show();
 
         String fileName = UUID.randomUUID().toString();
-        String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + SUPABASE_BUCKET + "/" + fileName;
+        String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + SUPABASE_BUCKET + "/Announcements/" + fileName;
 
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
@@ -219,7 +219,7 @@ public class AdminAnnouncementFragment extends Fragment {
                 Response response = client.newCall(request).execute();
 
                 if (response.isSuccessful()) {
-                    String fileUrl = SUPABASE_URL + "/storage/v1/object/public/" + SUPABASE_BUCKET + "/" + fileName;
+                    String fileUrl = SUPABASE_URL + "/storage/v1/object/public/" + SUPABASE_BUCKET + "/Announcements/" + fileName;
 
                     requireActivity().runOnUiThread(() -> {
                         saveAnnouncementToFirebase(text, fileUrl);

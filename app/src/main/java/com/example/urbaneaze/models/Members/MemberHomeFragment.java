@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import com.example.urbaneaze.models.Common.AnnouncementFragment;
 import com.example.urbaneaze.models.Common.AnnouncementsActivity;
 import com.example.urbaneaze.models.Common.FacilityBookingActivity;
+import com.example.urbaneaze.models.Common.VisitorRequestsFragment;
 import com.example.urbaneaze.models.Login.LogRegInterface;
 import com.example.urbaneaze.models.Common.MaintenanceRequestsActivity;
 import com.example.urbaneaze.models.Common.PaymentHistoryActivity;
@@ -64,6 +65,10 @@ public class MemberHomeFragment extends Fragment {
 
         requireActivity().getSupportFragmentManager().beginTransaction()
                 .replace(R.id.announcementContainer, new AnnouncementFragment())
+                .commit();
+
+        requireActivity().getSupportFragmentManager().beginTransaction()
+                .replace(R.id.visitorRequestContainer, new VisitorRequestsFragment())
                 .commit();
 
 

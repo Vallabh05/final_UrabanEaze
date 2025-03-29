@@ -9,6 +9,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.example.urbaneaze.R;
 import com.example.urbaneaze.models.Login.LoginActivity;
@@ -51,7 +52,7 @@ public class WatchmanDashboardActivity extends AppCompatActivity {
             if (item.getItemId() == R.id.nav_watchman_home) {
                 selectedFragment = new WatchmenHomeFragment();
             } else if (item.getItemId() == R.id.nav_visitor_entry) {
-                selectedFragment = new VisitorEntryFragment();
+                selectedFragment = new WatchmanVisitorFragment();
             } else if (item.getItemId() == R.id.nav_security_reports) {
                 selectedFragment = new SecurityReportsFragment();
             }else if (item.getItemId() == R.id.nav_watchman_profile) {

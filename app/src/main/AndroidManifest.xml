@@ -49,9 +49,7 @@
         <activity
             android:name=".models.Members.MemberDashboardActivity"
             android:exported="true" />
-        <activity
-            android:name=".models.Admin.AdminDashboardActivity"
-            android:exported="true" /> <!-- Member Dashboard -->
+        <!-- Member Dashboard -->
         <activity
             android:name=".models.Common.AnnouncementsActivity"
             android:exported="true" />
@@ -71,6 +69,9 @@
         <activity android:name=".models.Watchman.WatchmanFacilityBookingActivity" /> <!-- Admin Login -->
         <activity
             android:name=".models.Admin.AdminLoginActivity"
+            android:exported="true" />
+        <activity
+            android:name=".models.Admin.AdminDashboardActivity"
             android:exported="true" />
     </application>
 

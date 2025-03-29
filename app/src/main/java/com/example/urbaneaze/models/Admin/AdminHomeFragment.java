@@ -18,6 +18,7 @@ import com.example.urbaneaze.models.Common.AnnouncementsActivity;
 import com.example.urbaneaze.models.Common.FacilityBookingActivity;
 import com.example.urbaneaze.models.Common.PaymentHistoryActivity;
 import com.example.urbaneaze.R;
+import com.example.urbaneaze.models.Common.VisitorRequestsFragment;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -53,6 +54,11 @@ public class AdminHomeFragment extends Fragment {
         requireActivity().getSupportFragmentManager().beginTransaction()
                 .replace(R.id.announcementContainer, new AnnouncementFragment())
                 .commit();
+
+        requireActivity().getSupportFragmentManager().beginTransaction()
+                .replace(R.id.visitorRequestContainer, new VisitorRequestsFragment())
+                .commit();
+
 
         // Set button click listeners
         viewComplaintsButton.setOnClickListener(v -> startActivity(new Intent(getActivity(), ViewComplaintsActivity.class)));

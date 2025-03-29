@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/visitorName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Visitor Name" />
+
+    <EditText
+        android:id="@+id/visitorPhone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Visitor Phone"
+        android:inputType="phone" />
+
+    <Spinner
+        android:id="@+id/visitorPurpose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"/>
+
+    <EditText
+        android:id="@+id/customPurpose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Specify Purpose"
+        android:visibility="gone" />
+
+    <EditText
+        android:id="@+id/searchFlat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Search Flat" />
+
+    <Spinner
+        android:id="@+id/visitorFlatSpinner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+
+    <Button
+        android:id="@+id/uploadImageButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Upload Image" />
+
+    <Button
+        android:id="@+id/requestEntryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Request Entry" />
+
+</LinearLayout>

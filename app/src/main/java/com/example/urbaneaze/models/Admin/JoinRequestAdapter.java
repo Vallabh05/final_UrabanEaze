@@ -1,7 +1,5 @@
 package com.example.urbaneaze.models.Admin;
 
-import android.content.Context;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,12 +20,22 @@ import java.util.List;
 public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.ViewHolder> {
     private List<JoinRequest> joinRequests;
     private List<JoinRequest> selectedRequests = new ArrayList<>();
-    private Context context;
-    private String[] roles = {"member", "watchman", "admin"};
+    private final String[] roles = {"member", "watchman", "admin"};
 
+    // ✅ FIX: Constructor accepting List<JoinRequest>
     public JoinRequestAdapter(List<JoinRequest> joinRequests) {
-        this.context = context;
-        this.joinRequests = joinRequests;
+        this.joinRequests = joinRequests != null ? joinRequests : new ArrayList<>();
+    }
+
+    public void setData(List<JoinRequest> newRequests, String loggedInSocietyCode, String loggedInFlatNumber) {
+        joinRequests.clear();
+        for (JoinRequest request : newRequests) {
+            if (request.getSocietyCode() != null && request.getSocietyCode().equals(loggedInSocietyCode) &&
+                    request.getFlatNumber() != null && request.getFlatNumber().equals(loggedInFlatNumber)) {
+                joinRequests.add(request);
+            }
+        }
+        notifyDataSetChanged(); // Refresh the list
     }
 
     @NonNull
@@ -41,28 +49,17 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         JoinRequest request = joinRequests.get(position);
 
-        // Display username or fallback to user ID
-        if (request.getUserName() != null && !request.getUserName().isEmpty()) {
-            holder.userNameTextView.setText(request.getUserName());
-        } else {
-            holder.userNameTextView.setText(request.getUserId());
-        }
+        // Display user name or fallback to user ID
+        holder.userNameTextView.setText(request.getUserName() != null ? request.getUserName() : "User: " + request.getUserId());
+        holder.flatNumberTextView.setText("Flat No: " + (request.getFlatNumber() != null ? request.getFlatNumber() : "N/A"));
 
-        // Check if roleSpinner is null
-        if (holder.roleSpinner == null) {
-            Log.e("RecyclerView", "Spinner is null at position: " + position);
-            return;
-        }
-
-        // Set up the Spinner for role selection
+        // Setup role selection spinner
         ArrayAdapter<String> adapter = new ArrayAdapter<>(holder.itemView.getContext(), android.R.layout.simple_spinner_item, roles);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         holder.roleSpinner.setAdapter(adapter);
 
-        // Set previously selected role if any
         if (request.getRole() != null) {
-            int spinnerPosition = adapter.getPosition(request.getRole());
-            holder.roleSpinner.setSelection(spinnerPosition);
+            holder.roleSpinner.setSelection(adapter.getPosition(request.getRole()));
         }
 
         holder.roleSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -72,12 +69,11 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
             }
 
             @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
+            public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        // Set checkbox state and listener
-        holder.selectCheckBox.setOnCheckedChangeListener(null);
+        // Handle checkbox selection properly
+        holder.selectCheckBox.setOnCheckedChangeListener(null); // Reset listener before setting state
         holder.selectCheckBox.setChecked(selectedRequests.contains(request));
 
         holder.selectCheckBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -101,20 +97,16 @@ public class JoinRequestAdapter extends RecyclerView.Adapter<JoinRequestAdapter.
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView userNameTextView;
+        TextView userNameTextView, flatNumberTextView;
         Spinner roleSpinner;
         CheckBox selectCheckBox;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             userNameTextView = itemView.findViewById(R.id.userNameTextView);
+            flatNumberTextView = itemView.findViewById(R.id.flatNumberTextView);
             roleSpinner = itemView.findViewById(R.id.roleSpinner);
             selectCheckBox = itemView.findViewById(R.id.selectCheckBox);
-
-            // Log error if roleSpinner is still null
-            if (roleSpinner == null) {
-                Log.e("ViewHolder", "roleSpinner is null in ViewHolder constructor");
-            }
         }
     }
 }

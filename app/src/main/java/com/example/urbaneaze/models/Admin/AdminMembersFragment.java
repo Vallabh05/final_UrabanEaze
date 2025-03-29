@@ -65,7 +65,9 @@ public class AdminMembersFragment extends Fragment {
         requestAdapter = new JoinRequestAdapter(joinRequests);
         membersAdapter = new MemberAdapter(membersList);
 
+        requestAdapter = new JoinRequestAdapter(joinRequests);
         joinRequestsRecyclerView.setAdapter(requestAdapter);
+
         membersRecyclerView.setAdapter(membersAdapter);
 
         fetchAdminSocietyCode();
@@ -109,34 +111,9 @@ public class AdminMembersFragment extends Fragment {
                         JoinRequest request = requestSnapshot.getValue(JoinRequest.class);
 
                         if (request != null && "pending".equalsIgnoreCase(request.getStatus()) &&
-                                adminSocietyCode.equals(request.getSocietyId())) {
-
+                                adminSocietyCode.equals(request.getSocietyCode())) {
                             request.setRequestId(requestSnapshot.getKey());
-
-                            // If username is missing, fetch from Users node
-                            if (request.getUserName() == null || request.getUserName().isEmpty()) {
-                                String userId = requestSnapshot.child("userId").getValue(String.class);
-                                if (userId != null) {
-                                    databaseRef.child("Users").child(userId).child("name")
-                                            .addListenerForSingleValueEvent(new ValueEventListener() {
-                                                @Override
-                                                public void onDataChange(@NonNull DataSnapshot userSnapshot) {
-                                                    if (userSnapshot.exists()) {
-                                                        request.setUserName(userSnapshot.getValue(String.class));
-                                                    }
-                                                    joinRequests.add(request);
-                                                    requestAdapter.notifyDataSetChanged();
-                                                }
-
-                                                @Override
-                                                public void onCancelled(@NonNull DatabaseError error) {
-                                                    Log.e("AdminDashboard", "Error fetching username: " + error.getMessage());
-                                                }
-                                            });
-                                }
-                            } else {
-                                joinRequests.add(request);
-                            }
+                            joinRequests.add(request);
                         }
                     }
                 }
@@ -153,7 +130,6 @@ public class AdminMembersFragment extends Fragment {
         });
     }
 
-
     @SuppressLint("NotifyDataSetChanged")
     private void fetchMembersAndRequests() {
         databaseRef.child("societies").child(adminSocietyCode).child("members")
@@ -167,7 +143,12 @@ public class AdminMembersFragment extends Fragment {
                                 JoinRequest member = new JoinRequest();
                                 member.setUserId(memberSnapshot.getKey());
                                 member.setUserName(memberSnapshot.child("username").getValue(String.class));
-                                member.setRole(memberSnapshot.child("role").getValue(String.class)); // Fetch role
+                                member.setRole(memberSnapshot.child("role").getValue(String.class)); // ✅ Corrected
+                                member.setFlatNumber(memberSnapshot.child("flatNumber").getValue(String.class)); // FIXED: Fetch flat number
+
+                                // Debugging to check if flat number is retrieved
+                                Log.d("AdminDashboard", "Member: " + member.getUserName() + ", Flat: " + member.getFlatNumber());
+
                                 membersList.add(member);
                             }
                         }
@@ -181,6 +162,7 @@ public class AdminMembersFragment extends Fragment {
                         Log.e("AdminDashboard", "Error loading members: " + error.getMessage());
                     }
                 });
+
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -194,63 +176,32 @@ public class AdminMembersFragment extends Fragment {
 
         for (JoinRequest request : selectedRequests) {
             String userId = request.getUserId();
-            String societyId = request.getSocietyId(); // Ensure this is not null
-            String selectedRole = request.getRole(); // Get selected role
+            String societyId = request.getSocietyCode();
 
             if (userId == null || societyId == null) {
                 Log.e("AdminDashboard", "updateSelectedRequests: userId or societyId is null for request " + request.getRequestId());
-                continue; // Skip this request to prevent crashing
+                continue;
             }
 
             DatabaseReference societyMembersRef = databaseRef.child("societies").child(societyId).child("members").child(userId);
             DatabaseReference joinRequestRef = databaseRef.child("joinRequests").child(request.getRequestId());
 
             if ("approved".equals(newStatus)) {
-                // Fetch username from Users/{userId} before storing
-                databaseRef.child("Users").child(userId).child("name").addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        String username = snapshot.exists() ? snapshot.getValue(String.class) : "Unknown";
+                Map<String, Object> memberData = new HashMap<>();
+                memberData.put("username", request.getUserName());
+                memberData.put("role", request.getRole()); // ✅ Let the admin set the role
+                memberData.put("flatNumber", request.getFlatNumber());
 
-                        // Store in members with username and selected role
-                        Map<String, Object> memberData = new HashMap<>();
-                        memberData.put("username", username);
-                        memberData.put("role", selectedRole); // Use selected role instead of hardcoded "member"
-
-                        // Set the role as the status in join request
-                        Map<String, Object> joinRequestUpdate = new HashMap<>();
-                        joinRequestUpdate.put("status", "approved");
-                        joinRequestRef.updateChildren(joinRequestUpdate);
-
-                        // Add user to members with role
-                        societyMembersRef.setValue(memberData) // Add user to members
-                                .addOnSuccessListener(aVoid -> Log.d("AdminDashboard", "User added with role: " + selectedRole))
-                                .addOnFailureListener(e -> Log.e("AdminDashboard", "Failed to add member: " + e.getMessage()));
-
-                        // Remove from joinRequests after adding to members
-                        joinRequestRef.removeValue();
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        Log.e("AdminDashboard", "Failed to fetch username: " + error.getMessage());
-                    }
-                });
+                societyMembersRef.setValue(memberData); // Add user to members
+                joinRequestRef.removeValue(); // Remove from join requests
             } else if ("rejected".equals(newStatus)) {
-                // Set the status to rejected in join request and remove it
-                Map<String, Object> joinRequestUpdate = new HashMap<>();
-                joinRequestUpdate.put("status", "rejected");
-                joinRequestRef.updateChildren(joinRequestUpdate)
-                        .addOnCompleteListener(task -> {
-                            if (task.isSuccessful()) {
-                                joinRequestRef.removeValue(); // Remove the request from the joinRequests node
-                            }
-                        });
+                joinRequestRef.removeValue(); // Just remove from requests
             }
         }
 
-        fetchMembersAndRequests(); // Refresh UI
+        fetchMembersAndRequests(); // Refresh data after update
         Toast.makeText(getContext(), "Requests " + newStatus, Toast.LENGTH_SHORT).show();
     }
+
 
 }

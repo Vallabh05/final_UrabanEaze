@@ -30,7 +30,8 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.MemberView
     public void onBindViewHolder(@NonNull MemberViewHolder holder, int position) {
         JoinRequest member = membersList.get(position);
         holder.memberName.setText(member.getUserName());
-        holder.memberRole.setText(member.getRole());  // "member" or "admin"
+        holder.memberRole.setText(member.getRole());
+        holder.memberFlatNumber.setText("Flat: " + (member.getFlatNumber() != null ? member.getFlatNumber() : "N/A"));
     }
 
     @Override
@@ -39,12 +40,13 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.MemberView
     }
 
     public static class MemberViewHolder extends RecyclerView.ViewHolder {
-        TextView memberName, memberRole;
+        TextView memberName, memberRole, memberFlatNumber;
 
         public MemberViewHolder(@NonNull View itemView) {
             super(itemView);
             memberName = itemView.findViewById(R.id.member_name);
             memberRole = itemView.findViewById(R.id.member_role);
+            memberFlatNumber = itemView.findViewById(R.id.member_flat_number); // Ensure this ID exists in your XML layout
         }
     }
 }

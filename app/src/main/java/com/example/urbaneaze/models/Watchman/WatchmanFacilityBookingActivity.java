@@ -34,7 +34,7 @@ public class WatchmanFacilityBookingActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_facility_bookings);
+        setContentView(R.layout.activity_watchman_facility_bookings);
 
         recyclerView = findViewById(R.id.recyclerViewBookings);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
