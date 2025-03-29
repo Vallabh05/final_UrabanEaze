@@ -1,4 +1,4 @@
-package com.example.urbaneaze;
+package com.example.urbaneaze.models.Common;
 
 import android.os.Bundle;
 import android.widget.Toast;
@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.urbaneaze.models.FacilityBooking;
+import com.example.urbaneaze.R;
 import com.google.firebase.database.*;
 
 import java.text.SimpleDateFormat;
@@ -24,7 +24,7 @@ public class ViewFacilityBookingsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_view_facility_bookings);
+        setContentView(com.example.urbaneaze.R.layout.activity_view_facility_bookings);
 
         // ✅ Optional toolbar back button
         if (getSupportActionBar() != null) {

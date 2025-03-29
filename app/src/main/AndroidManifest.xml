@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools" >
+
+
     <!-- Internet Permission for Firebase -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -20,14 +22,17 @@
 
         <!-- Splash Screen / Loading Screen -->
         <activity
-            android:name=".models.Login.Loading"
+            android:name=".models.Login.SplashActivity"
             android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity> <!-- Login & Registration Screens -->
+        </activity>
+
+
+        <!-- Login & Registration Screens -->
         <activity
             android:name=".models.Login.LoginActivity"
             android:exported="true" />
@@ -36,22 +41,32 @@
             android:exported="true" />
         <activity
             android:name=".models.Login.LogRegInterface"
-            android:exported="true" /> <!-- Dashboard Selection -->
+            android:exported="true" />
+
+        <!-- Dashboard Selection -->
         <activity
             android:name=".models.Login.DashboardSelectionActivity"
-            android:exported="true" /> <!-- Society Registration & Joining -->
+            android:exported="true" />
+
+        <!-- Society Registration & Joining -->
         <activity
             android:name=".models.Admin.SocietyRegistrationActivity"
             android:exported="true" />
         <activity
             android:name=".models.Login.JoinSocietyActivity"
-            android:exported="true" /> <!-- Main Dashboards -->
+            android:exported="true" />
+
+        <!-- Main Dashboards -->
         <activity
             android:name=".models.Members.MemberDashboardActivity"
             android:exported="true" />
+
         <!-- Member Dashboard -->
         <activity
             android:name=".models.Common.AnnouncementsActivity"
+            android:exported="true" />
+        <activity
+            android:name=".models.Common.ViewFacilityBookingsActivity"
             android:exported="true" />
         <activity
             android:name=".models.Common.FacilityBookingActivity"
@@ -64,9 +79,13 @@
             android:exported="true" />
         <activity
             android:name=".models.Common.ProfileActivity"
-            android:exported="true" /> <!-- Watchman Dashboard -->
+            android:exported="true" />
+
+        <!-- Watchman Dashboard -->
         <activity android:name=".models.Watchman.WatchmanDashboardActivity" />
-        <activity android:name=".models.Watchman.WatchmanFacilityBookingActivity" /> <!-- Admin Login -->
+        <activity android:name=".models.Watchman.WatchmanFacilityBookingActivity" />
+
+        <!-- Admin Login -->
         <activity
             android:name=".models.Admin.AdminLoginActivity"
             android:exported="true" />

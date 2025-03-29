@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.urbaneaze.models.Common.FacilityBookingAdapter;
 import com.example.urbaneaze.R;
-import com.example.urbaneaze.models.FacilityBooking;
+import com.example.urbaneaze.models.Common.FacilityBooking;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;

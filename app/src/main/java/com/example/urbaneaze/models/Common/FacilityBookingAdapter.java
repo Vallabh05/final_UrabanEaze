@@ -10,7 +10,6 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.urbaneaze.R;
-import com.example.urbaneaze.models.FacilityBooking;
 
 import java.util.ArrayList;
 import java.util.List;

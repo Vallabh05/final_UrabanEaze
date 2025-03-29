@@ -1,4 +1,4 @@
-package com.example.urbaneaze.models;
+package com.example.urbaneaze.models.Common;
 
 import java.util.List;
 
