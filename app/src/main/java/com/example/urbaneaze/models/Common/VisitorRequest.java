@@ -1,6 +1,6 @@
-package com.example.urbaneaze.models.Login;
+package com.example.urbaneaze.models.Common;
 
-public class Visitor {
+public class VisitorRequest {
     private String name;
     private String phone;
     private String purpose;
@@ -10,11 +10,11 @@ public class Visitor {
     private String watchmanId;
     private String timestamp;
 
-    public Visitor() {
+    public VisitorRequest() {
         // Default constructor required for Firebase
     }
 
-    public Visitor(String name, String phone, String purpose, String flat, String imageUrl, String status, String watchmanId, String timestamp) {
+    public VisitorRequest(String name, String phone, String purpose, String flat, String imageUrl, String status, String watchmanId, String timestamp) {
         this.name = name;
         this.phone = phone;
         this.purpose = purpose;

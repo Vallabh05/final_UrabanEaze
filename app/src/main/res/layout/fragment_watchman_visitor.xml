@@ -48,6 +48,14 @@
         android:hint="Specify Purpose"
         android:visibility="gone" />
 
+    <ImageView
+        android:id="@+id/imagePreview"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:layout_marginTop="16dp"
+        android:scaleType="centerCrop"
+        android:contentDescription="Selected Image Preview"
+        android:visibility="gone" /> <!-- Initially hidden -->
 
     <Button
         android:id="@+id/uploadImageButton"

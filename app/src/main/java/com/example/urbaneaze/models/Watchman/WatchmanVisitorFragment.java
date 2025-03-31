@@ -2,7 +2,7 @@ package com.example.urbaneaze.models.Watchman;
 
 import static com.example.urbaneaze.models.Admin.AdminAnnouncementFragment.SUPABASE_BUCKET;
 import static com.example.urbaneaze.models.Admin.AdminAnnouncementFragment.SUPABASE_KEY;
-import static com.example.urbaneaze.models.Database.SupabaseHelper.SUPABASE_URL;
+import static com.example.urbaneaze.models.Admin.AdminAnnouncementFragment.SUPABASE_URL;
 
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
@@ -21,7 +21,7 @@ import android.widget.*;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import com.example.urbaneaze.R;
-import com.example.urbaneaze.models.Login.Visitor;
+import com.example.urbaneaze.models.Common.VisitorRequest;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.*;
 
@@ -49,6 +49,8 @@ public class WatchmanVisitorFragment extends Fragment {
     private Button uploadImageButton, requestEntryButton;
     private Uri imageUri;
     private ProgressDialog progressDialog;
+    private ImageView imagePreview;
+
 
     private FirebaseAuth mAuth;
     private DatabaseReference databaseRef;
@@ -77,6 +79,7 @@ public class WatchmanVisitorFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_watchman_visitor, container, false);
 
         visitorName = view.findViewById(R.id.visitorName);
+        imagePreview = view.findViewById(R.id.imagePreview);
         visitorPhone = view.findViewById(R.id.visitorPhone);
         visitorPurpose = view.findViewById(R.id.visitorPurpose);
         customPurpose = view.findViewById(R.id.customPurpose);
@@ -187,7 +190,23 @@ public class WatchmanVisitorFragment extends Fragment {
                 });
     }
 
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
 
+        if (requestCode == 1 && resultCode == getActivity().RESULT_OK && data != null) {
+            imageUri = data.getData();
+
+            // Show the image preview
+            imagePreview.setVisibility(View.VISIBLE); // Make the ImageView visible
+
+            // Set the image in the ImageView
+            imagePreview.setImageURI(imageUri);
+
+            Log.d(TAG, "Image selected: " + imageUri.toString());
+            uploadImageButton.setText("Image Selected"); // Optional: update button text after image selection
+        }
+    }
 
 
 
@@ -205,8 +224,9 @@ public class WatchmanVisitorFragment extends Fragment {
             Toast.makeText(getContext(), "Please select an image", Toast.LENGTH_SHORT).show();
             return;
         }
-        uploadVisitorImage();
+        uploadVisitorImage(); // Proceed to upload if everything is valid
     }
+
 
     private void uploadVisitorImage() {
         if (imageUri == null) {
@@ -241,23 +261,27 @@ public class WatchmanVisitorFragment extends Fragment {
 
                 if (response.isSuccessful()) {
                     String imageUrl = SUPABASE_URL + "/storage/v1/object/public/" + SUPABASE_BUCKET + "/visitors/" + fileName;
-                    requireActivity().runOnUiThread(() -> saveVisitorRequest(imageUrl));
+                    requireActivity().runOnUiThread(() -> {
+                        saveVisitorRequest(imageUrl);
+                        progressDialog.dismiss(); // Dismiss progress dialog on success
+                    });
                 } else {
                     Log.e(TAG, "Image upload failed: " + response.message());
                     requireActivity().runOnUiThread(() -> {
                         Toast.makeText(getContext(), "Image upload failed", Toast.LENGTH_SHORT).show();
-                        progressDialog.dismiss();
+                        progressDialog.dismiss(); // Dismiss progress dialog on failure
                     });
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Image Upload Error: ", e);
                 requireActivity().runOnUiThread(() -> {
                     Toast.makeText(getContext(), "Image upload failed", Toast.LENGTH_SHORT).show();
-                    progressDialog.dismiss();
+                    progressDialog.dismiss(); // Dismiss progress dialog on exception
                 });
             }
         });
     }
+
 
     private void saveVisitorRequest(String imageUrl) {
         String visitorNameStr = visitorName.getText().toString().trim();
@@ -273,7 +297,7 @@ public class WatchmanVisitorFragment extends Fragment {
         String timestamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date());
 
         if (requestId != null) {
-            Visitor visitor = new Visitor(requestId, visitorNameStr, visitorPhoneStr, purpose, flatSelected, imageUrl, watchmanId, timestamp);
+            VisitorRequest visitor = new VisitorRequest(visitorNameStr, visitorPhoneStr, purpose, flatSelected, imageUrl,"pending", watchmanId, timestamp);
 
             databaseRef.child("societies").child(societyCode).child("visitorRequests").child(requestId)
                     .setValue(visitor)
@@ -295,13 +319,16 @@ public class WatchmanVisitorFragment extends Fragment {
         visitorFlatTextView.setText("Select Flat"); // Reset to placeholder text
         visitorPurpose.setSelection(0); // Reset spinner
         imageUri = null; // Clear image selection
+        // Hide the image preview when clearing fields
+        imagePreview.setVisibility(View.GONE);
+        imagePreview.setImageURI(null); // Optional: Clear the image
     }
-
 
 
     private void selectImage() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("image/*");
-        startActivityForResult(intent, 1);
+        startActivityForResult(intent, 1); // Request code 1 for image selection
     }
+
 }

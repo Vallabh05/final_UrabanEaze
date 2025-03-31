@@ -1,5 +1,7 @@
 package com.example.urbaneaze.models.Common;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,10 +21,17 @@ import java.util.List;
 
 public class VisitorAdapter extends RecyclerView.Adapter<VisitorAdapter.VisitorViewHolder> {
 
-    private List<VisitorRequestsFragment.VisitorRequest> visitorList;
+    private List<VisitorRequest> visitorList;
+    private String societyCode;
+    private Context context;
 
-    public VisitorAdapter(List<VisitorRequestsFragment.VisitorRequest> visitorList) {
+    public VisitorAdapter(Context context, List<VisitorRequest> visitorList) {
+        this.context = context;
         this.visitorList = visitorList;
+
+        // Retrieve societyCode from SharedPreferences
+        SharedPreferences sharedPreferences = context.getSharedPreferences("UserSession", Context.MODE_PRIVATE);
+        societyCode = sharedPreferences.getString("societyCode", "");
     }
 
     @NonNull
@@ -34,16 +43,17 @@ public class VisitorAdapter extends RecyclerView.Adapter<VisitorAdapter.VisitorV
 
     @Override
     public void onBindViewHolder(@NonNull VisitorViewHolder holder, int position) {
-        VisitorRequestsFragment.VisitorRequest visitor = visitorList.get(position);
+        VisitorRequest visitor = visitorList.get(position);
 
-        holder.visitorName.setText(visitor.visitorName);
-        holder.visitorPhone.setText(visitor.visitorPhone);
-        holder.purpose.setText(visitor.purpose);
-        holder.flatNumber.setText("Flat: " + visitor.flatNumber);
-        Glide.with(holder.itemView.getContext()).load(visitor.imageUrl).into(holder.visitorImage);
+        holder.visitorName.setText(visitor.getName());
+        holder.visitorPhone.setText(visitor.getPhone());
+        holder.purpose.setText(visitor.getPurpose());
+        holder.flatNumber.setText("Flat: " + visitor.getFlat());
 
-        holder.approveButton.setOnClickListener(v -> updateRequestStatus(visitor.requestId, "approved"));
-        holder.rejectButton.setOnClickListener(v -> updateRequestStatus(visitor.requestId, "rejected"));
+        Glide.with(holder.itemView.getContext()).load(visitor.getImageUrl()).into(holder.visitorImage);
+
+        holder.approveButton.setOnClickListener(v -> updateRequestStatus(visitor, "approved"));
+        holder.rejectButton.setOnClickListener(v -> updateRequestStatus(visitor, "rejected"));
     }
 
     @Override
@@ -68,9 +78,11 @@ public class VisitorAdapter extends RecyclerView.Adapter<VisitorAdapter.VisitorV
         }
     }
 
-    private void updateRequestStatus(String requestId, String status) {
+    private void updateRequestStatus(VisitorRequest visitor, String status) {
+        if (societyCode.isEmpty()) return;
+
         DatabaseReference ref = FirebaseDatabase.getInstance().getReference();
-        ref.child("societies").child("YOUR_SOCIETY_CODE").child("visitor_requests").child(requestId)
+        ref.child("societies").child(societyCode).child("visitorRequests").child(visitor.getTimestamp()) // Use timestamp as key
                 .child("status").setValue(status);
     }
 }
