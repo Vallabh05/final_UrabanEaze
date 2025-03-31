@@ -12,7 +12,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.urbaneaze.R;
 import com.example.urbaneaze.models.Admin.JoinRequest;
-import com.example.urbaneaze.models.Watchman.WatchmenHomeFragment;
+import com.example.urbaneaze.models.Members.MemberDashboardActivity;
+import com.example.urbaneaze.models.Watchman.WatchmanDashboardActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -190,10 +191,10 @@ public class JoinSocietyActivity extends AppCompatActivity {
                         startActivity(new Intent(JoinSocietyActivity.this, AdminDashboardActivity.class));
                         finish();
                     } else if ("member".equalsIgnoreCase(role)) {
-                        startActivity(new Intent(JoinSocietyActivity.this, MemberHomeFragment.class));
+                        startActivity(new Intent(JoinSocietyActivity.this, MemberDashboardActivity.class));
                         finish();
                     } else if ("watchman".equalsIgnoreCase(role)) {
-                        startActivity(new Intent(JoinSocietyActivity.this, WatchmenHomeFragment.class));
+                        startActivity(new Intent(JoinSocietyActivity.this, WatchmanDashboardActivity.class));
                         finish();
                     } else if ("pending".equalsIgnoreCase(role)) {
                         Toast.makeText(JoinSocietyActivity.this, "Your request is pending approval", Toast.LENGTH_SHORT).show();

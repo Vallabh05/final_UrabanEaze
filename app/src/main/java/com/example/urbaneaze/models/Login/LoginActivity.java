@@ -140,12 +140,17 @@ public class LoginActivity extends AppCompatActivity {
 
                         Log.d(TAG, "User role found: " + role + " in society: " + societyId);
 
-                        if ("member".equalsIgnoreCase(role)) {
-                            navigateToDashboard(MemberDashboardActivity.class);
-                            roleFound = true;
-                            break;
-                        } else if ("watchman".equalsIgnoreCase(role)) {
-                            navigateToDashboard(WatchmanDashboardActivity.class);
+                        if ("member".equalsIgnoreCase(role) || "watchman".equalsIgnoreCase(role)) {
+                            // Save the society code in SharedPreferences if the role is found
+                            saveSocietyCodeToSharedPreferences(societyId);
+
+                            // Navigate to the appropriate dashboard based on the role
+                            if ("member".equalsIgnoreCase(role)) {
+                                navigateToDashboard(MemberDashboardActivity.class);
+                            } else if ("watchman".equalsIgnoreCase(role)) {
+                                navigateToDashboard(WatchmanDashboardActivity.class);
+                            }
+
                             roleFound = true;
                             break;
                         }
@@ -163,6 +168,15 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
     }
+
+    private void saveSocietyCodeToSharedPreferences(String societyCode) {
+        SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putString("societyCode", societyCode); // Save society code
+        editor.apply();
+    }
+
+
 
     private void navigateToDashboard(Class<?> activityClass) {
         Intent intent = new Intent(LoginActivity.this, activityClass);

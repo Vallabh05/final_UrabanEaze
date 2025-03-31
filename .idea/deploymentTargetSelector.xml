@@ -15,7 +15,7 @@
           <targets>
             <Target type="DEFAULT_BOOT">
               <handle>
-                <DeviceId pluginId="PhysicalDevice" identifier="serial=RZCXA04W3EP" />
+                <DeviceId pluginId="Default" identifier="serial=192.168.1.17:5555;connection=9ae7a1f0" />
               </handle>
             </Target>
             <Target type="DEFAULT_BOOT">

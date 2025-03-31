@@ -9,20 +9,37 @@
         android:id="@+id/visitorName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Visitor Name" />
+        android:layout_marginTop="8dp"
+        android:hint="Visitor Name"
+        android:minHeight="48dp" />
 
     <EditText
         android:id="@+id/visitorPhone"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:hint="Visitor Phone"
-        android:inputType="phone" />
+        android:inputType="phone"
+        android:minHeight="48dp" />
 
     <Spinner
         android:id="@+id/visitorPurpose"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="48dp"/>
+        android:layout_marginTop="8dp"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:id="@+id/visitorFlatTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:drawable/editbox_background"
+        android:padding="10dp"
+        android:text="Select Flat"
+        android:textSize="16sp"
+        android:gravity="center_vertical"/>
+
+
 
     <EditText
         android:id="@+id/customPurpose"
@@ -31,28 +48,19 @@
         android:hint="Specify Purpose"
         android:visibility="gone" />
 
-    <EditText
-        android:id="@+id/searchFlat"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Search Flat" />
-
-    <Spinner
-        android:id="@+id/visitorFlatSpinner"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
-
 
     <Button
         android:id="@+id/uploadImageButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:text="Upload Image" />
 
     <Button
         android:id="@+id/requestEntryButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:text="Request Entry" />
 
 </LinearLayout>

@@ -185,14 +185,29 @@ public class AdminMembersFragment extends Fragment {
 
             DatabaseReference societyMembersRef = databaseRef.child("societies").child(societyId).child("members").child(userId);
             DatabaseReference joinRequestRef = databaseRef.child("joinRequests").child(request.getRequestId());
+            DatabaseReference userRef = databaseRef.child("Users").child(userId); // Reference to users node
+            DatabaseReference flatsRef = databaseRef.child("societies").child(societyId).child("flats"); // Reference to flats section
 
             if ("approved".equals(newStatus)) {
+                // Add the member to the society members
                 Map<String, Object> memberData = new HashMap<>();
                 memberData.put("username", request.getUserName());
-                memberData.put("role", request.getRole()); // ✅ Let the admin set the role
+                memberData.put("role", request.getRole()); // Use the role from the request
                 memberData.put("flatNumber", request.getFlatNumber());
 
                 societyMembersRef.setValue(memberData); // Add user to members
+
+                // Save the flat number and userId under flats
+                String flatNumber = request.getFlatNumber();
+                if (flatNumber != null) {
+                    flatsRef.child(flatNumber + ":" + request.getUserName()).setValue(true); // Add flat number and user ID to flats section
+                }
+
+                // Update the user's role in the Users node
+                Map<String, Object> userRoleData = new HashMap<>();
+                userRoleData.put("role", request.getRole()); // Add the role to the user's data
+                userRef.updateChildren(userRoleData); // Update role in the user's data
+
                 joinRequestRef.removeValue(); // Remove from join requests
             } else if ("rejected".equals(newStatus)) {
                 joinRequestRef.removeValue(); // Just remove from requests
@@ -202,6 +217,7 @@ public class AdminMembersFragment extends Fragment {
         fetchMembersAndRequests(); // Refresh data after update
         Toast.makeText(getContext(), "Requests " + newStatus, Toast.LENGTH_SHORT).show();
     }
+
 
 
 }

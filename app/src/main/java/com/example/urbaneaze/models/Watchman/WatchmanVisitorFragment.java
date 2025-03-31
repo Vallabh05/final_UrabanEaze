@@ -1,10 +1,16 @@
 package com.example.urbaneaze.models.Watchman;
 
+import static com.example.urbaneaze.models.Admin.AdminAnnouncementFragment.SUPABASE_BUCKET;
+import static com.example.urbaneaze.models.Admin.AdminAnnouncementFragment.SUPABASE_KEY;
+import static com.example.urbaneaze.models.Database.SupabaseHelper.SUPABASE_URL;
+
+import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -12,10 +18,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.*;
-
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
-
 import com.example.urbaneaze.R;
 import com.example.urbaneaze.models.Login.Visitor;
 import com.google.firebase.auth.FirebaseAuth;
@@ -23,7 +27,11 @@ import com.google.firebase.database.*;
 
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 import java.util.concurrent.Executors;
 
 import okhttp3.MediaType;
@@ -34,15 +42,10 @@ import okhttp3.Response;
 
 public class WatchmanVisitorFragment extends Fragment {
 
-    private static final int PICK_IMAGE_REQUEST = 1;
     private static final String TAG = "WatchmanVisitor";
-    private static final String SUPABASE_URL = "https://emioewngkmxbnylxsaob.supabase.co";
-    private static final String SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtaW9ld25na214Ym55bHhzYW9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4NDg5NDEsImV4cCI6MjA1ODQyNDk0MX0.qpOpdFxuc-RU0bmDnwGloEjlOTknjCVIaMZv_5lRB_Q";
-    private static final String SUPABASE_BUCKET = "urbaneaze";
-
     private EditText visitorName, visitorPhone, customPurpose;
+    private TextView visitorFlatTextView;
     private Spinner visitorPurpose;
-    private Spinner visitorFlat;
     private Button uploadImageButton, requestEntryButton;
     private Uri imageUri;
     private ProgressDialog progressDialog;
@@ -52,17 +55,21 @@ public class WatchmanVisitorFragment extends Fragment {
     private String societyCode, watchmanId;
     private List<String> flatNumbers = new ArrayList<>();
     private ArrayAdapter<String> flatAdapter;
+    private String selectedFlat = "";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         mAuth = FirebaseAuth.getInstance();
         databaseRef = FirebaseDatabase.getInstance().getReference();
 
+        // Retrieve society code from SharedPreferences
         SharedPreferences sharedPreferences = requireActivity().getSharedPreferences("UserSession", getContext().MODE_PRIVATE);
-        societyCode = sharedPreferences.getString("societyCode", "");
-        watchmanId = mAuth.getCurrentUser().getUid();
+        societyCode = sharedPreferences.getString("societyCode", "");  // Default is empty string if not found
+
+        Log.d(TAG, "Retrieved societyCode: " + societyCode);
+
+        watchmanId = mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getUid() : null;
     }
 
     @Override
@@ -73,7 +80,7 @@ public class WatchmanVisitorFragment extends Fragment {
         visitorPhone = view.findViewById(R.id.visitorPhone);
         visitorPurpose = view.findViewById(R.id.visitorPurpose);
         customPurpose = view.findViewById(R.id.customPurpose);
-        visitorFlat = view.findViewById(R.id.visitorFlatSpinner);
+        visitorFlatTextView = view.findViewById(R.id.visitorFlatTextView);
         uploadImageButton = view.findViewById(R.id.uploadImageButton);
         requestEntryButton = view.findViewById(R.id.requestEntryButton);
 
@@ -83,22 +90,64 @@ public class WatchmanVisitorFragment extends Fragment {
         setupPurposeDropdown();
         fetchFlatNumbers();
 
+        visitorFlatTextView.setOnClickListener(v -> showFlatSelectionDialog());
+
         return view;
     }
 
+    private void showFlatSelectionDialog() {
+        if (flatNumbers.isEmpty()) {
+            fetchFlatNumbers(); // Ensure data is fetched before showing
+            new Handler().postDelayed(this::showFlatSelectionDialog, 1000); // Delay to wait for fetch
+            return;
+        }
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        LayoutInflater inflater = requireActivity().getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.dialog_searchable_spinner, null);
+        builder.setView(dialogView);
+
+        EditText searchFlat = dialogView.findViewById(R.id.searchFlat);
+        ListView flatListView = dialogView.findViewById(R.id.flatListView);
+
+        ArrayAdapter<String> searchAdapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_list_item_1, flatNumbers);
+        flatListView.setAdapter(searchAdapter);
+
+        AlertDialog dialog = builder.create();
+        dialog.show();
+
+        searchFlat.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchAdapter.getFilter().filter(s);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
+        flatListView.setOnItemClickListener((parent, view, position, id) -> {
+            selectedFlat = searchAdapter.getItem(position);
+            visitorFlatTextView.setText(selectedFlat);
+            dialog.dismiss();
+        });
+    }
+
+
+
+
     private void setupPurposeDropdown() {
-        List<String> purposes = Arrays.asList("Delivery", "Guest", "Maintenance", "Electrician", "Plumber", "Other");
+        List<String> purposes = List.of("Delivery", "Guest", "Maintenance", "Electrician", "Plumber", "Other");
         ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_dropdown_item, purposes);
         visitorPurpose.setAdapter(adapter);
 
         visitorPurpose.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                if (purposes.get(position).equals("Other")) {
-                    customPurpose.setVisibility(View.VISIBLE);
-                } else {
-                    customPurpose.setVisibility(View.GONE);
-                }
+                customPurpose.setVisibility(purposes.get(position).equals("Other") ? View.VISIBLE : View.GONE);
             }
 
             @Override
@@ -107,18 +156,28 @@ public class WatchmanVisitorFragment extends Fragment {
     }
 
     private void fetchFlatNumbers() {
+        String path = "societies/" + societyCode + "/flats";
+        Log.d(TAG, "Fetching from path: " + path);
+
         databaseRef.child("societies").child(societyCode).child("flats")
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        flatNumbers.clear();
-                        flatNumbers.add("Select Flat");
-                        for (DataSnapshot flatSnapshot : snapshot.getChildren()) {
-                            flatNumbers.add(flatSnapshot.getKey());
+                        Log.d(TAG, "Firebase snapshot exists: " + snapshot.exists());
+
+                        if (!snapshot.exists()) {
+                            Log.e(TAG, "No flats found in Firebase at path: " + path);
+                            return;
                         }
-                        flatAdapter = new ArrayAdapter<>(getContext(), android.R.layout.simple_spinner_item, flatNumbers);
-                        flatAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-                        visitorFlat.setAdapter(flatAdapter);
+
+                        flatNumbers.clear();
+                        for (DataSnapshot flatSnapshot : snapshot.getChildren()) {
+                            String flatNumber = flatSnapshot.getKey();
+                            Log.d(TAG, "Flat found: " + flatNumber);
+                            flatNumbers.add(flatNumber);
+                        }
+
+                        Log.d(TAG, "Final flat list: " + flatNumbers);
                     }
 
                     @Override
@@ -128,48 +187,26 @@ public class WatchmanVisitorFragment extends Fragment {
                 });
     }
 
-    private void validateAndSubmitRequest() {
-        String flatSelected = visitorFlat.getSelectedItem().toString();
 
-        if (flatSelected.equals("Select Flat")) {
+
+
+
+
+    private void validateAndSubmitRequest() {
+        if (selectedFlat.isEmpty()) {
             Toast.makeText(getContext(), "Please select a valid flat", Toast.LENGTH_SHORT).show();
             return;
         }
-
-        if (visitorName.getText().toString().isEmpty()) {
-            Toast.makeText(getContext(), "Please enter visitor name", Toast.LENGTH_SHORT).show();
+        if (visitorName.getText().toString().isEmpty() || visitorPhone.getText().toString().isEmpty()) {
+            Toast.makeText(getContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show();
             return;
         }
-
-        if (visitorPhone.getText().toString().isEmpty()) {
-            Toast.makeText(getContext(), "Please enter visitor phone number", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
         if (imageUri == null) {
             Toast.makeText(getContext(), "Please select an image", Toast.LENGTH_SHORT).show();
             return;
         }
-
         uploadVisitorImage();
     }
-
-
-    private void selectImage() {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("image/*");
-        startActivityForResult(intent, PICK_IMAGE_REQUEST);
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_IMAGE_REQUEST && resultCode == getActivity().RESULT_OK && data != null) {
-            imageUri = data.getData();
-            Toast.makeText(getContext(), "Image selected!", Toast.LENGTH_SHORT).show();
-        }
-    }
-
 
     private void uploadVisitorImage() {
         if (imageUri == null) {
@@ -223,32 +260,48 @@ public class WatchmanVisitorFragment extends Fragment {
     }
 
     private void saveVisitorRequest(String imageUrl) {
-        String visitorId = databaseRef.child("societies").child(societyCode).child("visitor_requests").push().getKey();
+        String visitorNameStr = visitorName.getText().toString().trim();
+        String visitorPhoneStr = visitorPhone.getText().toString().trim();
+        String purpose = visitorPurpose.getSelectedItem().toString();
+        String flatSelected = selectedFlat;
+
+        if (purpose.equals("Other")) {
+            purpose = customPurpose.getText().toString().trim();
+        }
+
+        String requestId = databaseRef.child("visitorRequests").push().getKey();
         String timestamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date());
 
-        if (visitorId == null) {
-            Toast.makeText(getContext(), "Error generating request ID", Toast.LENGTH_SHORT).show();
-            return;
+        if (requestId != null) {
+            Visitor visitor = new Visitor(requestId, visitorNameStr, visitorPhoneStr, purpose, flatSelected, imageUrl, watchmanId, timestamp);
+
+            databaseRef.child("societies").child(societyCode).child("visitorRequests").child(requestId)
+                    .setValue(visitor)
+                    .addOnSuccessListener(aVoid -> {
+                        Toast.makeText(getContext(), "Visitor request sent successfully", Toast.LENGTH_SHORT).show();
+                        clearFields();
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(getContext(), "Failed to send request", Toast.LENGTH_SHORT).show();
+                        Log.e(TAG, "Error saving visitor request", e);
+                    });
         }
+    }
 
-        String purpose = visitorPurpose.getSelectedItem().toString();
-        if (purpose.equals("Other")) {
-            purpose = customPurpose.getText().toString();
-        }
+    private void clearFields() {
+        visitorName.setText("");
+        visitorPhone.setText("");
+        customPurpose.setText("");
+        visitorFlatTextView.setText("Select Flat"); // Reset to placeholder text
+        visitorPurpose.setSelection(0); // Reset spinner
+        imageUri = null; // Clear image selection
+    }
 
-        Visitor visitor = new Visitor(
-                visitorName.getText().toString(),
-                visitorPhone.getText().toString(),
-                purpose,
-                visitorFlat.getSelectedItem().toString(),
-                imageUrl,
-                "pending",
-                watchmanId,
-                timestamp
-        );
 
-        databaseRef.child("societies").child(societyCode).child("visitor_requests").child(visitorId)
-                .setValue(visitor)
-                .addOnSuccessListener(aVoid -> Toast.makeText(getContext(), "Visitor request sent!", Toast.LENGTH_SHORT).show());
+
+    private void selectImage() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("image/*");
+        startActivityForResult(intent, 1);
     }
 }

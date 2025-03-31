@@ -51,9 +51,9 @@ public class AdminAnnouncementFragment extends Fragment {
     private DatabaseReference databaseRef;
 
     private String societyCode;
-    private static final String SUPABASE_URL = "https://emioewngkmxbnylxsaob.supabase.co";
-    private static final String SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtaW9ld25na214Ym55bHhzYW9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4NDg5NDEsImV4cCI6MjA1ODQyNDk0MX0.qpOpdFxuc-RU0bmDnwGloEjlOTknjCVIaMZv_5lRB_Q";
-    private static final String SUPABASE_BUCKET = "urbaneaze"; // Make sure this matches your Supabase bucket name
+    static final String SUPABASE_URL = "https://emioewngkmxbnylxsaob.supabase.co";
+    public static final String SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtaW9ld25na214Ym55bHhzYW9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4NDg5NDEsImV4cCI6MjA1ODQyNDk0MX0.qpOpdFxuc-RU0bmDnwGloEjlOTknjCVIaMZv_5lRB_Q";
+    public static final String SUPABASE_BUCKET = "urbaneaze"; // Make sure this matches your Supabase bucket name
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
