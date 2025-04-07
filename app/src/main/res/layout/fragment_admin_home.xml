@@ -19,9 +19,22 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="45dp"
             android:paddingBottom="16dp"
-            android:text="@string/society_name"
+            android:text="Society Name"
             android:textSize="22sp"
             android:textStyle="bold" />
+
+        <!-- Announcement & Visitor Notifications -->
+        <FrameLayout
+            android:id="@+id/announcementContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" />
+
+        <FrameLayout
+            android:id="@+id/visitorRequestContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" />
 
         <!-- Row 1 -->
         <LinearLayout
@@ -31,7 +44,6 @@
             android:gravity="center"
             android:layout_marginBottom="12dp">
 
-            <!-- Approve Members -->
             <androidx.cardview.widget.CardView
                 android:layout_width="120dp"
                 android:layout_height="140dp"
@@ -63,7 +75,6 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- View Complaints -->
             <androidx.cardview.widget.CardView
                 android:layout_width="120dp"
                 android:layout_height="140dp"
@@ -104,7 +115,6 @@
             android:gravity="center"
             android:layout_marginBottom="12dp">
 
-            <!-- Book Facility -->
             <androidx.cardview.widget.CardView
                 android:layout_width="120dp"
                 android:layout_height="140dp"
@@ -136,7 +146,6 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Post Announcement -->
             <androidx.cardview.widget.CardView
                 android:layout_width="120dp"
                 android:layout_height="140dp"
@@ -208,6 +217,8 @@
                         android:paddingTop="8dp" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
+
+            <!-- Payment History -->
             <androidx.cardview.widget.CardView
                 android:layout_width="120dp"
                 android:layout_height="140dp"
@@ -222,82 +233,57 @@
                     android:gravity="center">
 
                     <ImageButton
-                        android:id="@+id/btnViewFacilities"
+                        android:id="@+id/btnAdminPaymentHistory"
                         android:layout_width="64dp"
                         android:layout_height="64dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
+                        android:scaleType="centerInside"
                         android:src="@drawable/ic_launcher_foreground"
-                        app:tint="@color/purple_500" />
+                        app:tint="@color/red" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="View Bookings"
+                        android:text="Payment History"
                         android:textSize="14sp"
                         android:textColor="@color/black"
                         android:paddingTop="8dp" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
+
+            <!-- View Bookings -->
+
         </LinearLayout>
+        <androidx.cardview.widget.CardView
+            android:layout_width="120dp"
+            android:layout_height="140dp"
+            android:layout_margin="8dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="6dp">
 
-        <!-- Logout Button -->
-        <!-- Join Requests Header -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Pending Join Requests"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="@color/black"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="8dp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center">
 
-        <!-- RecyclerView -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/joinRequestsRecyclerView"
-            android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:nestedScrollingEnabled="false"
-            android:layout_marginBottom="12dp" />
+                <ImageButton
+                    android:id="@+id/btnViewFacilities"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_launcher_foreground"
+                    app:tint="@color/purple_500" />
 
-        <!-- Approve & Reject Buttons -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:padding="10dp">
-
-            <Button
-                android:id="@+id/approveSelectedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Approve"
-                android:textColor="@color/white"
-                android:backgroundTint="@color/green"
-                android:layout_marginEnd="8dp" />
-
-            <Button
-                android:id="@+id/rejectSelectedButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Reject"
-                android:textColor="@color/white"
-                android:backgroundTint="@color/red" />
-        </LinearLayout>
-
-        <Button
-            android:id="@+id/logoutButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Logout"
-            android:textColor="@color/white"
-            android:backgroundTint="@color/red"
-            android:layout_marginTop="8dp" />
-
-
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="View Bookings"
+                    android:textSize="14sp"
+                    android:textColor="@color/black"
+                    android:paddingTop="8dp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
     </LinearLayout>
 </ScrollView>

@@ -12,15 +12,16 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.example.urbaneaze.R;
 import com.example.urbaneaze.models.Common.AnnouncementFragment;
 import com.example.urbaneaze.models.Common.AnnouncementsActivity;
 import com.example.urbaneaze.models.Common.FacilityBookingActivity;
-import com.example.urbaneaze.models.Common.VisitorRequestsFragment;
-import com.example.urbaneaze.models.Login.LogRegInterface;
-import com.example.urbaneaze.models.Common.MaintenanceRequestsActivity;
+import com.example.urbaneaze.models.Common.FakePaymentActivity;
 import com.example.urbaneaze.models.Common.PaymentHistoryActivity;
 import com.example.urbaneaze.models.Common.ProfileActivity;
-import com.example.urbaneaze.R;
+import com.example.urbaneaze.models.Common.VisitorPopupService;
+import com.example.urbaneaze.models.Common.VisitorRequestsFragment;
+import com.example.urbaneaze.models.Login.LogRegInterface;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -28,40 +29,39 @@ public class MemberHomeFragment extends Fragment {
 
     FirebaseAuth auth;
     TextView welcomeText;
-    ImageButton btnAnnouncements, btnBookFacility, btnMaintenance, btnPayments, btnProfile, btnLogout;
-
+    ImageButton btnAnnouncements, btnBookFacility, btnPayments, btnProfile, btnLogout;
+    ImageButton btnPaymentHistory;
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_member_home, container, false);
 
-        // Initialize Firebase Auth
         auth = FirebaseAuth.getInstance();
         FirebaseUser user = auth.getCurrentUser();
 
-        // Bind UI elements
+        // ✅ Start popup listener
+        requireContext().startService(new Intent(requireContext(), VisitorPopupService.class));
+
         welcomeText = view.findViewById(R.id.welcomeText);
         btnAnnouncements = view.findViewById(R.id.btnAnnouncements);
         btnBookFacility = view.findViewById(R.id.btnBookFacility);
-        btnMaintenance = view.findViewById(R.id.btnMaintenance);
-        btnPayments = view.findViewById(R.id.btnPayments);
+        btnPayments = view.findViewById(R.id.btnPayments); // 🆕
         btnProfile = view.findViewById(R.id.btnProfile);
         btnLogout = view.findViewById(R.id.btnLogout);
-
-        // Display Welcome Message
+        btnPaymentHistory=view.findViewById(R.id.btnPaymentHistory);
         if (user != null && user.getDisplayName() != null) {
             welcomeText.setText("Welcome, " + user.getDisplayName());
         } else {
             welcomeText.setText("Welcome, User");
         }
 
-        // Button Click Listeners
+        // 💡 Button actions
         btnAnnouncements.setOnClickListener(v -> startActivity(new Intent(requireContext(), AnnouncementsActivity.class)));
         btnBookFacility.setOnClickListener(v -> startActivity(new Intent(requireContext(), FacilityBookingActivity.class)));
-        btnMaintenance.setOnClickListener(v -> startActivity(new Intent(requireContext(), MaintenanceRequestsActivity.class)));
-        btnPayments.setOnClickListener(v -> startActivity(new Intent(requireContext(), PaymentHistoryActivity.class)));
+        btnPayments.setOnClickListener(v -> startActivity(new Intent(requireContext(), FakePaymentActivity.class))); // 🆕
         btnProfile.setOnClickListener(v -> startActivity(new Intent(requireContext(), ProfileActivity.class)));
+
+        btnPaymentHistory.setOnClickListener(v -> startActivity(new Intent(requireContext(), PaymentHistoryActivity.class)));
 
         requireActivity().getSupportFragmentManager().beginTransaction()
                 .replace(R.id.announcementContainer, new AnnouncementFragment())
@@ -71,9 +71,6 @@ public class MemberHomeFragment extends Fragment {
                 .replace(R.id.visitorRequestContainer, new VisitorRequestsFragment())
                 .commit();
 
-
-
-        // Logout Button
         btnLogout.setOnClickListener(v -> {
             auth.signOut();
             startActivity(new Intent(requireContext(), LogRegInterface.class));

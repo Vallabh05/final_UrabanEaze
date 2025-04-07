@@ -3,100 +3,135 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="20dp"
-    android:background="@color/backgroundLight">
+    android:background="@color/backgroundLight"
+    android:padding="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="center">
+        android:gravity="center_horizontal">
 
+        <!-- Optional header or banner image -->
+        <ImageView
+            android:layout_width="160dp"
+            android:layout_height="160dp"
+            android:layout_marginTop="12dp"
+            android:src="@drawable/ic_society"
+            android:contentDescription="society banner"
+            android:layout_gravity="center" />
+
+        <!-- Card container -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="12dp"
-            android:layout_marginTop="30dp"
-            app:cardElevation="6dp"
-            android:padding="16dp"
+            android:layout_marginTop="20dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="8dp"
+            android:padding="20dp"
             android:background="@color/white">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
 
-                <EditText
-                    android:id="@+id/societyName"
+                <!-- Society Name -->
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Society Name"
-                    android:background="@drawable/edittext_background"
-                    android:padding="12dp"
-                    android:textSize="16sp"
-                    android:layout_marginBottom="10dp"/>
+                    android:layout_marginBottom="12dp"
+                    android:hint="Society Name">
 
-                <EditText
-                    android:id="@+id/address"
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/societyName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawableStart="@drawable/ic_home"
+                        android:inputType="textCapWords" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Address -->
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Address"
-                    android:background="@drawable/edittext_background"
-                    android:padding="12dp"
-                    android:textSize="16sp"
-                    android:layout_marginBottom="10dp"/>
+                    android:layout_marginBottom="12dp"
+                    android:hint="Address">
 
-                <EditText
-                    android:id="@+id/numOfFlats"
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/address"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawableStart="@drawable/ic_location"
+                        android:inputType="textPostalAddress" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Number of Flats -->
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Number of Flats"
-                    android:inputType="number"
-                    android:background="@drawable/edittext_background"
-                    android:padding="12dp"
-                    android:textSize="16sp"
-                    android:layout_marginBottom="10dp"/>
+                    android:layout_marginBottom="12dp"
+                    android:hint="No. of Flats">
 
-                <EditText
-                    android:id="@+id/contactPerson"
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/numOfFlats"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawableStart="@drawable/ic_number"
+                        android:inputType="number" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Contact Person -->
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Contact Person Name"
-                    android:background="@drawable/edittext_background"
-                    android:padding="12dp"
-                    android:textSize="16sp"
-                    android:layout_marginBottom="10dp"/>
+                    android:layout_marginBottom="12dp"
+                    android:hint="Contact Person">
 
-                <EditText
-                    android:id="@+id/contactNumber"
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/contactPerson"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawableStart="@drawable/ic_person"
+                        android:inputType="textPersonName" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Contact Number -->
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Contact Number"
-                    android:inputType="phone"
-                    android:background="@drawable/edittext_background"
-                    android:padding="12dp"
-                    android:textSize="16sp"
-                    android:layout_marginBottom="10dp"/>
+                    android:layout_marginBottom="12dp"
+                    android:hint="Phone Number">
 
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/contactNumber"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:drawableStart="@drawable/ic_phone"
+                        android:inputType="phone" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Society Code (read-only) -->
                 <TextView
                     android:id="@+id/societyCode"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:padding="12dp"
+                    android:gravity="center"
                     android:text="Generated Society Code"
-                    android:textSize="16sp"
+                    android:textColor="@color/black"
+                    android:textSize="15sp"
                     android:textStyle="bold"
-                    android:padding="8dp"
-                    android:layout_marginBottom="10dp"
-                    android:background="@drawable/textview_background"
-                    android:gravity="center"/>
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/textview_background" />
 
+                <!-- Amenities Spinner + Add Button -->
                 <Spinner
                     android:id="@+id/amenitiesSpinner"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingBottom="8dp"
-                    android:paddingTop="8dp"
-                    android:layout_marginBottom="10dp"/>
+                    android:layout_marginBottom="12dp" />
 
                 <Button
                     android:id="@+id/addAmenityButton"
@@ -104,39 +139,39 @@
                     android:layout_height="wrap_content"
                     android:text="Add Amenity"
                     android:background="@drawable/button_background"
-                    android:textColor="@color/white"
-                    android:textSize="16sp"
-                    android:layout_marginBottom="10dp"/>
+                    android:textColor="@android:color/white"
+                    android:layout_marginBottom="12dp" />
 
+                <!-- Amenities List -->
                 <ListView
                     android:id="@+id/amenitiesListView"
                     android:layout_width="match_parent"
                     android:layout_height="150dp"
                     android:divider="@android:color/darker_gray"
                     android:dividerHeight="1dp"
-                    android:background="@drawable/listview_background"
-                    android:padding="8dp"
-                    android:layout_marginBottom="10dp"/>
+                    android:layout_marginBottom="16dp"
+                    android:background="@drawable/listview_background" />
 
+                <!-- Submit Button -->
                 <Button
                     android:id="@+id/registerButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Register Society"
+                    android:textColor="@android:color/white"
                     android:background="@drawable/button_background"
-                    android:textColor="@color/white"
-                    android:textSize="18sp"
-                    android:layout_marginBottom="10dp"/>
+                    android:textSize="16sp"
+                    android:layout_marginBottom="12dp" />
 
+                <!-- Progress -->
                 <ProgressBar
                     android:id="@+id/progressBar"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:visibility="gone"
                     android:layout_gravity="center"
-                    style="?android:attr/progressBarStyleLarge"/>
+                    android:visibility="gone"
+                    style="?android:attr/progressBarStyleLarge" />
             </LinearLayout>
-
         </androidx.cardview.widget.CardView>
 
     </LinearLayout>

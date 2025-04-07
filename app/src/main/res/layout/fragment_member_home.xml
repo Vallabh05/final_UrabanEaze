@@ -41,17 +41,15 @@
                     android:id="@+id/announcementContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"/>
+                    android:layout_marginTop="10dp" />
 
                 <FrameLayout
                     android:id="@+id/visitorRequestContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"/>
+                    android:layout_marginTop="10dp" />
 
-
-
-                <!-- Reusable Card Layout -->
+                <!-- Row: Announcements & Book Facility -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -59,11 +57,11 @@
                     android:gravity="center"
                     android:orientation="horizontal">
 
+                    <!-- Announcements -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="120dp"
                         android:layout_height="140dp"
                         android:layout_margin="8dp"
-                        android:gravity="center"
                         app:cardCornerRadius="12dp"
                         app:cardElevation="6dp">
 
@@ -91,14 +89,13 @@
                                 android:textColor="@color/black"
                                 android:textSize="14sp" />
                         </LinearLayout>
-
                     </androidx.cardview.widget.CardView>
 
+                    <!-- Book Facility -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="120dp"
                         android:layout_height="140dp"
                         android:layout_margin="8dp"
-                        android:gravity="center"
                         app:cardCornerRadius="12dp"
                         app:cardElevation="6dp">
 
@@ -126,10 +123,10 @@
                                 android:textColor="@color/black"
                                 android:textSize="14sp" />
                         </LinearLayout>
-
                     </androidx.cardview.widget.CardView>
                 </LinearLayout>
 
+                <!-- Row: Profile & Logout -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -137,90 +134,11 @@
                     android:gravity="center"
                     android:orientation="horizontal">
 
+                    <!-- Profile -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="120dp"
                         android:layout_height="140dp"
                         android:layout_margin="8dp"
-                        android:gravity="center"
-                        app:cardCornerRadius="12dp"
-                        app:cardElevation="6dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageButton
-                                android:id="@+id/btnMaintenance"
-                                android:layout_width="64dp"
-                                android:layout_height="64dp"
-                                android:background="?attr/selectableItemBackgroundBorderless"
-                                android:scaleType="centerInside"
-                                android:src="@drawable/ic_launcher_foreground"
-                                app:tint="@color/red" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:gravity="center"
-                                android:paddingTop="8dp"
-                                android:text="Maintenance"
-                                android:textColor="@color/black"
-                                android:textSize="14sp" />
-                        </LinearLayout>
-
-                    </androidx.cardview.widget.CardView>
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="120dp"
-                        android:layout_height="140dp"
-                        android:layout_margin="8dp"
-                        android:gravity="center"
-                        app:cardCornerRadius="12dp"
-                        app:cardElevation="6dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageButton
-                                android:id="@+id/btnPayments"
-                                android:layout_width="64dp"
-                                android:layout_height="64dp"
-                                android:background="?attr/selectableItemBackgroundBorderless"
-                                android:scaleType="centerInside"
-                                android:src="@drawable/ic_launcher_foreground"
-                                android:tint="@color/green"
-                                tools:ignore="UseAppTint" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:gravity="center"
-                                android:paddingTop="8dp"
-                                android:text="Payments"
-                                android:textColor="@color/black"
-                                android:textSize="14sp" />
-                        </LinearLayout>
-
-                    </androidx.cardview.widget.CardView>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:gravity="center"
-                    android:orientation="horizontal">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="120dp"
-                        android:layout_height="140dp"
-                        android:layout_margin="8dp"
-                        android:gravity="center"
                         app:cardCornerRadius="12dp"
                         app:cardElevation="6dp">
 
@@ -248,14 +166,13 @@
                                 android:textColor="@color/black"
                                 android:textSize="14sp" />
                         </LinearLayout>
-
                     </androidx.cardview.widget.CardView>
 
+                    <!-- Logout -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="120dp"
                         android:layout_height="140dp"
                         android:layout_margin="8dp"
-                        android:gravity="center"
                         app:cardCornerRadius="12dp"
                         app:cardElevation="6dp">
 
@@ -283,10 +200,86 @@
                                 android:textColor="@color/black"
                                 android:textSize="14sp" />
                         </LinearLayout>
+                    </androidx.cardview.widget.CardView>
+                </LinearLayout>
 
+                <!-- Row: Payments -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <!-- Payments -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="120dp"
+                        android:layout_height="140dp"
+                        android:layout_margin="8dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="6dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:gravity="center">
+
+                            <ImageButton
+                                android:id="@+id/btnPayments"
+                                android:layout_width="64dp"
+                                android:layout_height="64dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:scaleType="centerInside"
+                                android:src="@drawable/ic_launcher_foreground"
+                                app:tint="@color/green" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Payments"
+                                android:textSize="14sp"
+                                android:textColor="@color/black"
+                                android:paddingTop="8dp" />
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
+
+                    <!-- Payment History -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="120dp"
+                        android:layout_height="140dp"
+                        android:layout_margin="8dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="6dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:gravity="center">
+
+                            <ImageButton
+                                android:id="@+id/btnPaymentHistory"
+                                android:layout_width="64dp"
+                                android:layout_height="64dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:scaleType="centerInside"
+                                android:src="@drawable/ic_launcher_foreground"
+                                app:tint="@color/red" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Payment History"
+                                android:textSize="14sp"
+                                android:textColor="@color/black"
+                                android:paddingTop="8dp" />
+                        </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
                 </LinearLayout>
+
+                <!-- View Bookings -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="120dp"
                     android:layout_height="140dp"
@@ -317,9 +310,7 @@
                             android:paddingTop="8dp" />
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
-
             </LinearLayout>
         </LinearLayout>
-
     </ScrollView>
 </FrameLayout>

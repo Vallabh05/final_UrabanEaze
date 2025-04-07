@@ -80,10 +80,16 @@
         <activity
             android:name=".models.Common.ProfileActivity"
             android:exported="true" />
+        <activity android:name=".models.Watchman.VisitorEntryActivity" />
+        <activity android:name=".models.Common.FakePaymentActivity" />
+
 
         <!-- Watchman Dashboard -->
         <activity android:name=".models.Watchman.WatchmanDashboardActivity" />
         <activity android:name=".models.Watchman.WatchmanFacilityBookingActivity" />
+        <service android:name=".models.Common.VisitorPopupService" />
+        <receiver android:name=".models.Common.VisitorStatusReceiver" />
+
 
         <!-- Admin Login -->
         <activity
@@ -92,6 +98,10 @@
         <activity
             android:name=".models.Admin.AdminDashboardActivity"
             android:exported="true" />
+
+
+        <receiver android:name=".models.Common.VisitorResponseReceiver" />
+
     </application>
 
 </manifest>
