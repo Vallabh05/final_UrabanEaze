@@ -12,6 +12,8 @@
 
         <TextView
             android:text="Make Payment"
+            android:layout_height="match_parent"
+            android:layout_width="wrap_content"
             android:textSize="22sp"
             android:textStyle="bold"
             android:layout_marginBottom="20dp"
@@ -22,7 +24,8 @@
             android:id="@+id/paymentTypeSpinner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="16dp"
+            android:minHeight="48dp" />
 
         <EditText
             android:id="@+id/paymentAmountInput"
