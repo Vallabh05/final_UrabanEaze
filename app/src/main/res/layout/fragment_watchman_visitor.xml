@@ -1,52 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="20dp"
-    android:background="@color/white">
+    android:orientation="vertical"
+    android:padding="16dp">
 
-    <LinearLayout
+    <EditText
+        android:id="@+id/visitorName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_marginTop="8dp"
+        android:hint="Visitor Name"
+        android:minHeight="48dp" />
 
-        <TextView
-            android:layout_height="30dp"
-            android:layout_width="wrap_content"
-            android:text="Visitor Entry"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="16dp"
-            android:textColor="@color/black"
-            android:gravity="center_horizontal"/>
+    <EditText
+        android:id="@+id/visitorPhone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="Visitor Phone"
+        android:inputType="phone"
+        android:minHeight="48dp" />
 
-        <EditText
-            android:id="@+id/visitorNameInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Visitor Name"
-            android:padding="12dp"
-            android:background="@drawable/input_field_bg"
-            android:layout_marginBottom="12dp"/>
+    <Spinner
+        android:id="@+id/visitorPurpose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="48dp" />
 
-        <EditText
-            android:id="@+id/flatNumberInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Flat Number"
-            android:padding="12dp"
-            android:background="@drawable/input_field_bg"
-            android:layout_marginBottom="12dp"/>
+    <TextView
+        android:id="@+id/visitorFlatTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:drawable/editbox_background"
+        android:padding="10dp"
+        android:text="Select Flat"
+        android:textSize="16sp"
+        android:gravity="center_vertical"/>
 
-        <Button
-            android:id="@+id/btnSubmitVisitor"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Submit"
-            android:backgroundTint="@color/purple_500"
-            android:textColor="@android:color/white"
-            android:padding="12dp"
-            android:textSize="16sp"/>
 
-    </LinearLayout>
-</ScrollView>
+
+    <EditText
+        android:id="@+id/customPurpose"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Specify Purpose"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/imagePreview"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:layout_marginTop="16dp"
+        android:scaleType="centerCrop"
+        android:contentDescription="Selected Image Preview"
+        android:visibility="gone" /> <!-- Initially hidden -->
+
+    <Button
+        android:id="@+id/uploadImageButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Upload Image" />
+
+    <Button
+        android:id="@+id/requestEntryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Request Entry" />
+
+</LinearLayout>
