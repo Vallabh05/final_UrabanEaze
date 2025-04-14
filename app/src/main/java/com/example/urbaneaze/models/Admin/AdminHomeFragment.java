@@ -20,8 +20,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.urbaneaze.R;
 import com.example.urbaneaze.models.Common.FacilityBookingActivity;
-import com.example.urbaneaze.models.Common.FakePaymentActivity;
-import com.example.urbaneaze.models.Common.PaymentHistoryActivity;
 import com.example.urbaneaze.models.Common.ViewFacilityBookingsActivity;
 import com.example.urbaneaze.models.Login.LoginActivity;
 import com.google.firebase.auth.FirebaseAuth;
@@ -57,13 +55,10 @@ public class AdminHomeFragment extends Fragment {
 
         Button approveSelectedButton = view.findViewById(R.id.approveSelectedButton);
         Button rejectSelectedButton = view.findViewById(R.id.rejectSelectedButton);
+        Button logoutButton = view.findViewById(R.id.logoutButton);
         societyName = view.findViewById(R.id.societyNameText);
         btnBook = view.findViewById(R.id.btnAdminBook);
         btnViewFacilities=view.findViewById(R.id.btnViewFacilities);
-        ImageButton viewComplaintsButton = view.findViewById(R.id.viewComplaintsButton);
-        ImageButton postAnnouncementButton = view.findViewById(R.id.postAnnouncementButton);
-        ImageButton managePaymentsButton = view.findViewById(R.id.managePaymentsButton);
-        ImageButton btnAdminPaymentHistory = view.findViewById(R.id.btnAdminPaymentHistory);
         // Initialize Firebase
         mAuth = FirebaseAuth.getInstance();
         databaseRef = FirebaseDatabase.getInstance().getReference();
@@ -78,41 +73,27 @@ public class AdminHomeFragment extends Fragment {
         approveSelectedButton.setOnClickListener(v -> updateSelectedRequests("approved"));
         rejectSelectedButton.setOnClickListener(v -> updateSelectedRequests("rejected"));
 
-
-
-        viewComplaintsButton.setOnClickListener(v -> {
-            Intent intent = new Intent(getActivity(), ViewComplaintsActivity.class); // You need to create this activity
+        logoutButton.setOnClickListener(v -> {
+            mAuth.signOut();
+            Toast.makeText(getContext(), "Logged Out Successfully", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(getActivity(), LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
+            requireActivity().finish();
         });
-
-        postAnnouncementButton.setOnClickListener(v -> {
-            requireActivity().getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.frame_container, new AdminAnnouncementFragment()) // Use correct FrameLayout ID
-                    .addToBackStack(null)
-                    .commit();
-        });
-
-
-        managePaymentsButton.setOnClickListener(v -> {
-            Intent intent = new Intent(getActivity(), FakePaymentActivity.class); // You need to create this activity
-            startActivity(intent);
-        });
-
-        btnAdminPaymentHistory.setOnClickListener(v -> {
-            Intent intent = new Intent(getActivity(), PaymentHistoryActivity.class); // You need to create this activity
-            startActivity(intent);
-        });
-
 
         btnBook.setOnClickListener(view1 -> {
             Intent intent = new Intent(getActivity(), FacilityBookingActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
+            requireActivity().finish();
         });
 
         btnViewFacilities.setOnClickListener(view1 -> {
             Intent intent = new Intent(getActivity(), ViewFacilityBookingsActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
+            requireActivity().finish();
         });
 
         return view;
