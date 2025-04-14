@@ -55,7 +55,6 @@ public class AdminHomeFragment extends Fragment {
 
         Button approveSelectedButton = view.findViewById(R.id.approveSelectedButton);
         Button rejectSelectedButton = view.findViewById(R.id.rejectSelectedButton);
-        Button logoutButton = view.findViewById(R.id.logoutButton);
         societyName = view.findViewById(R.id.societyNameText);
         btnBook = view.findViewById(R.id.btnAdminBook);
         btnViewFacilities=view.findViewById(R.id.btnViewFacilities);
@@ -72,15 +71,6 @@ public class AdminHomeFragment extends Fragment {
 
         approveSelectedButton.setOnClickListener(v -> updateSelectedRequests("approved"));
         rejectSelectedButton.setOnClickListener(v -> updateSelectedRequests("rejected"));
-
-        logoutButton.setOnClickListener(v -> {
-            mAuth.signOut();
-            Toast.makeText(getContext(), "Logged Out Successfully", Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(getActivity(), LoginActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            requireActivity().finish();
-        });
 
         btnBook.setOnClickListener(view1 -> {
             Intent intent = new Intent(getActivity(), FacilityBookingActivity.class);
