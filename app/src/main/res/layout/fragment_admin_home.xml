@@ -290,7 +290,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:contentDescription="List of join requests" />
+            android:contentDescription="List of join requests">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -313,12 +313,7 @@
                 android:text="Reject Selected" />
         </LinearLayout>
 
-        <Button
-            android:id="@+id/logoutButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Logout"
-            android:layout_marginTop="20dp" />
+        </androidx.recyclerview.widget.RecyclerView>
 
     </LinearLayout>
 </ScrollView>
