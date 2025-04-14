@@ -99,6 +99,9 @@
             android:name=".models.Admin.AdminDashboardActivity"
             android:exported="true" />
 
+        <activity android:name=".models.Admin.ViewComplaintsActivity"
+            android:exported="true" />
+
 
         <receiver android:name=".models.Common.VisitorResponseReceiver" />
 
