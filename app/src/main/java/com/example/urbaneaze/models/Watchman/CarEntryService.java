@@ -1,8 +1,7 @@
-package com.example.urbaneaze.models.Common;
+package com.example.urbaneaze.models.Watchman;
 
 import android.app.*;
 import android.bluetooth.*;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.IBinder;

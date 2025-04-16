@@ -6,6 +6,11 @@
         <item>Security</item>
         <item>Manager</item>
     </string-array>
+        <string-array name="date_filters">
+            <item>All Time</item>
+            <item>Today</item>
+            <item>This Week</item>
+        </string-array>
     <string-array name="time_slots">
         <item>1 Hour</item>
         <item>2 Hours</item>

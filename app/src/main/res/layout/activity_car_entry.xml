@@ -18,11 +18,15 @@
         android:layout_height="wrap_content"
         android:hint="Car Number" />
 
-    <EditText
-        android:id="@+id/etOwnerName"
+    <TextView
+        android:id="@+id/visitorFlatTextView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Owner Name" />
+        android:hint="Select Flat"
+        android:background="@android:drawable/editbox_background"
+        android:padding="12dp"
+        android:textColor="@android:color/black"/>
+
 
     <Button
         android:id="@+id/btnAssign"

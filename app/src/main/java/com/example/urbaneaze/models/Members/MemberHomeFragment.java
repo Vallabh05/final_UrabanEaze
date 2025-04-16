@@ -17,6 +17,7 @@ import com.example.urbaneaze.models.Common.AnnouncementFragment;
 import com.example.urbaneaze.models.Common.AnnouncementsActivity;
 import com.example.urbaneaze.models.Common.FacilityBookingActivity;
 import com.example.urbaneaze.models.Common.FakePaymentActivity;
+import com.example.urbaneaze.models.Common.FlatCarLogsActivity;
 import com.example.urbaneaze.models.Common.PaymentHistoryActivity;
 import com.example.urbaneaze.models.Common.ProfileActivity;
 import com.example.urbaneaze.models.Common.ViewFacilityBookingsActivity;
@@ -30,7 +31,7 @@ public class MemberHomeFragment extends Fragment {
 
     FirebaseAuth auth;
     TextView welcomeText;
-    ImageButton btnAnnouncements, btnBookFacility, btnPayments, btnProfile, btnLogout,btnViewFacilities;
+    ImageButton btnAnnouncements, btnBookFacility, btnPayments, btnProfile, btnLogout,btnViewFacilities, btnShowCarLogs;
     ImageButton btnPaymentHistory;
     @Nullable
     @Override
@@ -49,6 +50,7 @@ public class MemberHomeFragment extends Fragment {
         btnPayments = view.findViewById(R.id.btnPayments); // 🆕
         btnProfile = view.findViewById(R.id.btnProfile);
         btnLogout = view.findViewById(R.id.btnLogout);
+        btnShowCarLogs = view.findViewById(R.id.btnShowCarLogs);
         btnPaymentHistory=view.findViewById(R.id.btnPaymentHistory);
         btnViewFacilities = view.findViewById(R.id.btnViewFacilities);
         if (user != null && user.getDisplayName() != null) {
@@ -58,6 +60,7 @@ public class MemberHomeFragment extends Fragment {
         }
 
         // 💡 Button actions
+        btnShowCarLogs.setOnClickListener(v -> startActivity(new Intent(requireContext(), FlatCarLogsActivity.class)));
         btnAnnouncements.setOnClickListener(v -> startActivity(new Intent(requireContext(), AnnouncementsActivity.class)));
         btnBookFacility.setOnClickListener(v -> startActivity(new Intent(requireContext(), FacilityBookingActivity.class)));
         btnPayments.setOnClickListener(v -> startActivity(new Intent(requireContext(), FakePaymentActivity.class))); // 🆕

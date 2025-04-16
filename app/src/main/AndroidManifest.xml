@@ -32,7 +32,7 @@
 
 
         <service
-            android:name=".models.Common.CarEntryService"
+            android:name=".models.Watchman.CarEntryService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
@@ -57,6 +57,12 @@
             android:name=".models.Login.LoginActivity"
             android:exported="true" />
         <activity
+            android:name=".models.Common.FlatCarLogsActivity"
+            android:exported="true" />
+        <activity
+            android:name=".models.Watchman.CarLogsActivity"
+            android:exported="true" />
+        <activity
             android:name=".models.Login.RegisterActivity"
             android:exported="true" />
         <activity
@@ -76,7 +82,7 @@
             android:name=".models.Login.JoinSocietyActivity"
             android:exported="true" />
 
-        <activity android:name=".models.Common.CarEntryActivity"
+        <activity android:name=".models.Watchman.CarEntryActivity"
             android:exported="true"/>
 
 

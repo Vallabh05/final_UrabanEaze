@@ -4,6 +4,7 @@ import static com.example.urbaneaze.models.Admin.AdminAnnouncementFragment.SUPAB
 import static com.example.urbaneaze.models.Admin.AdminAnnouncementFragment.SUPABASE_KEY;
 import static com.example.urbaneaze.models.Admin.AdminAnnouncementFragment.SUPABASE_URL;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
@@ -69,6 +70,7 @@ public class WatchmanVisitorFragment extends Fragment {
     private Switch guestHasCarSwitch;
     private EditText rfidTagField;
     private String selectedRFIDTag; // To store RFID tag
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -160,7 +162,7 @@ public class WatchmanVisitorFragment extends Fragment {
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == 100 && resultCode == getActivity().RESULT_OK && data != null) {
+        if (requestCode == 100 && resultCode == Activity.RESULT_OK && data != null) {
             imageUri = data.getData();
             imagePreview.setImageURI(imageUri);  // Show selected image in ImageView
         }
@@ -267,12 +269,30 @@ public class WatchmanVisitorFragment extends Fragment {
                         }
 
                         flatNumbers.clear();
-                        for (DataSnapshot flatSnapshot : snapshot.getChildren()) {
-                            String flatNumber = flatSnapshot.getValue(String.class);
-                            if (flatNumber != null) {
-                                flatNumbers.add(flatNumber);
-                            }
-                        }
+                        DatabaseReference usersRef = databaseRef.child("Users");
+
+                        usersRef.orderByChild("societyCode").equalTo(societyCode)
+                                .addListenerForSingleValueEvent(new ValueEventListener() {
+                                    @Override
+                                    public void onDataChange(@NonNull DataSnapshot userSnapshot) {
+                                        for (DataSnapshot user : userSnapshot.getChildren()) {
+                                            String occupancy = user.child("occupancy").getValue(String.class);
+                                            if ("Owner".equalsIgnoreCase(occupancy)) {
+                                                String flatNumber = user.child("flatNumber").getValue(String.class);
+                                                String name = user.child("name").getValue(String.class);
+                                                if (flatNumber != null && name != null) {
+                                                    flatNumbers.add(flatNumber + " - " + name);
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    @Override
+                                    public void onCancelled(@NonNull DatabaseError error) {
+                                        Toast.makeText(getContext(), "Failed to fetch users: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                                    }
+                                });
+
 
                         // Notify adapter if needed
                     }
@@ -292,10 +312,11 @@ public class WatchmanVisitorFragment extends Fragment {
         boolean hasCar = guestHasCarSwitch.isChecked();
         String rfidTag = selectedRFIDTag != null ? selectedRFIDTag : rfidTagField.getText().toString().trim();
 
-        if (name.isEmpty() || phone.isEmpty() || flat.isEmpty() || rfidTag.isEmpty()) {
+        if (name.isEmpty() || phone.isEmpty() || flat.isEmpty() || (guestHasCarSwitch.getVisibility() == View.VISIBLE && guestHasCarSwitch.isChecked() && rfidTag.isEmpty())) {
             Toast.makeText(getContext(), "Please fill all required fields", Toast.LENGTH_SHORT).show();
             return;
         }
+
         uploadVisitorImage(); // Proceed to upload if everything is valid
 
         Toast.makeText(getContext(), "Entry request submitted", Toast.LENGTH_SHORT).show();

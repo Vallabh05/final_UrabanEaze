@@ -16,7 +16,6 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.urbaneaze.R;
-import com.example.urbaneaze.models.Common.CarEntryService;
 import com.example.urbaneaze.models.Login.LoginActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;

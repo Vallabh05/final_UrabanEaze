@@ -20,8 +20,6 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.urbaneaze.R;
-import com.example.urbaneaze.models.Common.CarEntryActivity;
-import com.example.urbaneaze.models.Common.CarEntryService;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.*;
 
@@ -43,6 +41,7 @@ public class WatchmenHomeFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_watchmen_home, container, false);
 
         Button btnFacilityBooking = view.findViewById(R.id.btnFacilityBooking);
+        Button btnShowCarLogs = view.findViewById(R.id.btnShowCarLogs);
         Button btnCarLogs = view.findViewById(R.id.btnCarLogs);
 
         if (!hasStartedService) {
@@ -51,6 +50,11 @@ public class WatchmenHomeFragment extends Fragment {
 
         btnFacilityBooking.setOnClickListener(v -> {
             Intent intent = new Intent(getActivity(), WatchmanFacilityBookingActivity.class);
+            startActivity(intent);
+        });
+
+        btnShowCarLogs.setOnClickListener(v -> {
+            Intent intent = new Intent(getActivity(), CarLogsActivity.class);
             startActivity(intent);
         });
 

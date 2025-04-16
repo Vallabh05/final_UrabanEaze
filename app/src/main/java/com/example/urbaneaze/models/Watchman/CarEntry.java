@@ -1,4 +1,4 @@
-package com.example.urbaneaze.models.Common;
+package com.example.urbaneaze.models.Watchman;
 
 public class CarEntry {
     private String rfidTag;
