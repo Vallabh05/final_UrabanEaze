@@ -23,7 +23,6 @@ import com.example.urbaneaze.models.Common.FacilityBookingActivity;
 import com.example.urbaneaze.models.Common.FakePaymentActivity;
 import com.example.urbaneaze.models.Common.PaymentHistoryActivity;
 import com.example.urbaneaze.models.Common.ViewFacilityBookingsActivity;
-import com.example.urbaneaze.models.Login.LoginActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -40,7 +39,6 @@ public class AdminHomeFragment extends Fragment {
     private DatabaseReference databaseRef;
     private TextView societyName;
     private String adminSocietyCode;
-
     private ImageButton btnBook,btnViewFacilities;
     private final List<JoinRequest> joinRequests = new ArrayList<>();
     private JoinRequestAdapter adapter;
@@ -261,6 +259,4 @@ public class AdminHomeFragment extends Fragment {
         Toast.makeText(getContext(), "Requests " + newStatus, Toast.LENGTH_SHORT).show();
     }
 
-    public void BookAminity(View view) {
-    }
 }

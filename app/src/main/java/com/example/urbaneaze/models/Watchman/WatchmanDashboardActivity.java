@@ -1,24 +1,29 @@
 package com.example.urbaneaze.models.Watchman;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.example.urbaneaze.R;
+import com.example.urbaneaze.models.Common.CarEntryService;
 import com.example.urbaneaze.models.Login.LoginActivity;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class WatchmanDashboardActivity extends AppCompatActivity {
 
-    private static final String TAG = "WatchmanDashboardActivity";
-
+    private static final int REQUEST_BT_PERMISSIONS = 100;
     private TextView welcomeText;
     private BottomNavigationView bottomNavigationView;
     private FirebaseAuth mAuth;
@@ -38,6 +43,8 @@ public class WatchmanDashboardActivity extends AppCompatActivity {
         String userEmail = sharedPreferences.getString("userEmail", "User");
         welcomeText.setText("Welcome, " + userEmail);
 
+        checkPermissionsAndStartService();
+
         // Load default fragment
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
@@ -55,7 +62,7 @@ public class WatchmanDashboardActivity extends AppCompatActivity {
                 selectedFragment = new WatchmanVisitorFragment();
             } else if (item.getItemId() == R.id.nav_security_reports) {
                 selectedFragment = new SecurityReportsFragment();
-            }else if (item.getItemId() == R.id.nav_watchman_profile) {
+            } else if (item.getItemId() == R.id.nav_watchman_profile) {
                 selectedFragment = new WatchmanProfileFragment();
             }
 
@@ -73,6 +80,61 @@ public class WatchmanDashboardActivity extends AppCompatActivity {
             logoutUser();
             return true;
         });
+    }
+
+    private void checkPermissionsAndStartService() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED ||
+                    ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED ||
+                    ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_ADVERTISE) != PackageManager.PERMISSION_GRANTED) {
+
+                ActivityCompat.requestPermissions(this,
+                        new String[]{
+                                Manifest.permission.BLUETOOTH_CONNECT,
+                                Manifest.permission.BLUETOOTH_SCAN,
+                                Manifest.permission.BLUETOOTH_ADVERTISE
+                        },
+                        REQUEST_BT_PERMISSIONS);
+            } else {
+                startCarEntryService();
+            }
+        } else {
+            startCarEntryService(); // For Android < 12
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == REQUEST_BT_PERMISSIONS) {
+            boolean allGranted = true;
+            for (int result : grantResults) {
+                if (result != PackageManager.PERMISSION_GRANTED) {
+                    allGranted = false;
+                    break;
+                }
+            }
+
+            if (allGranted) {
+                startCarEntryService();
+            } else {
+                Toast.makeText(this, "Bluetooth permissions are required to start scanning", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    private void startCarEntryService() {
+        SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
+        String societyCode = sharedPreferences.getString("societyCode", "");
+
+        Intent serviceIntent = new Intent(this, CarEntryService.class);
+        serviceIntent.putExtra("societyCode", societyCode);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ContextCompat.startForegroundService(this, serviceIntent);
+        } else {
+            startService(serviceIntent);
+        }
     }
 
     private void logoutUser() {
