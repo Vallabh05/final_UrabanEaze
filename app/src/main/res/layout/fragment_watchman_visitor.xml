@@ -28,6 +28,23 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:minHeight="48dp" />
+    <Switch
+        android:id="@+id/guestHasCarSwitch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Guest has a car"
+        android:visibility="gone"
+        android:layout_marginTop="10dp" />
+
+    <EditText
+        android:id="@+id/rfidTagField"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter RFID Tag"
+        android:visibility="gone"
+        android:inputType="text"
+        android:layout_marginTop="10dp" />
+
 
     <TextView
         android:id="@+id/visitorFlatTextView"
@@ -63,6 +80,13 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Upload Image" />
+
+    <Button
+        android:id="@+id/scanRFIDButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Scan RFID" />
 
     <Button
         android:id="@+id/requestEntryButton"

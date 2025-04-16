@@ -153,7 +153,7 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
     private void updateUserRole(String userId, String societyCode) {
         DatabaseReference userRef = databaseReference.child("Users").child(userId);
         HashMap<String, Object> userData = new HashMap<>();
-        userData.put("role", "com/example/urbaneaze/models/Admin");  // Set user as Admin
+        userData.put("role", "admin");  // Set user as Admin
         userData.put("societyCode", societyCode);
 
         userRef.updateChildren(userData).addOnCompleteListener(task -> {

@@ -65,9 +65,7 @@ public class AdminMembersFragment extends Fragment {
         requestAdapter = new JoinRequestAdapter(joinRequests);
         membersAdapter = new MemberAdapter(membersList);
 
-        requestAdapter = new JoinRequestAdapter(joinRequests);
         joinRequestsRecyclerView.setAdapter(requestAdapter);
-
         membersRecyclerView.setAdapter(membersAdapter);
 
         fetchAdminSocietyCode();
@@ -118,7 +116,6 @@ public class AdminMembersFragment extends Fragment {
                     }
                 }
 
-                // Show/hide pending requests section dynamically
                 pendingRequestsLayout.setVisibility(joinRequests.isEmpty() ? View.GONE : View.VISIBLE);
                 requestAdapter.notifyDataSetChanged();
             }
@@ -143,10 +140,9 @@ public class AdminMembersFragment extends Fragment {
                                 JoinRequest member = new JoinRequest();
                                 member.setUserId(memberSnapshot.getKey());
                                 member.setUserName(memberSnapshot.child("username").getValue(String.class));
-                                member.setRole(memberSnapshot.child("role").getValue(String.class)); // ✅ Corrected
-                                member.setFlatNumber(memberSnapshot.child("flatNumber").getValue(String.class)); // FIXED: Fetch flat number
+                                member.setRole(memberSnapshot.child("role").getValue(String.class));
+                                member.setFlatNumber(memberSnapshot.child("flatNumber").getValue(String.class));
 
-                                // Debugging to check if flat number is retrieved
                                 Log.d("AdminDashboard", "Member: " + member.getUserName() + ", Flat: " + member.getFlatNumber());
 
                                 membersList.add(member);
@@ -162,7 +158,6 @@ public class AdminMembersFragment extends Fragment {
                         Log.e("AdminDashboard", "Error loading members: " + error.getMessage());
                     }
                 });
-
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -179,45 +174,49 @@ public class AdminMembersFragment extends Fragment {
             String societyId = request.getSocietyCode();
 
             if (userId == null || societyId == null) {
-                Log.e("AdminDashboard", "updateSelectedRequests: userId or societyId is null for request " + request.getRequestId());
+                Log.e("AdminDashboard", "userId or societyId is null for request " + request.getRequestId());
                 continue;
             }
 
             DatabaseReference societyMembersRef = databaseRef.child("societies").child(societyId).child("members").child(userId);
             DatabaseReference joinRequestRef = databaseRef.child("joinRequests").child(request.getRequestId());
-            DatabaseReference userRef = databaseRef.child("Users").child(userId); // Reference to users node
-            DatabaseReference flatsRef = databaseRef.child("societies").child(societyId).child("flats"); // Reference to flats section
+            DatabaseReference userRef = databaseRef.child("Users").child(userId);
+            DatabaseReference flatsRef = databaseRef.child("societies").child(societyId).child("flats");
 
             if ("approved".equals(newStatus)) {
-                // Add the member to the society members
                 Map<String, Object> memberData = new HashMap<>();
                 memberData.put("username", request.getUserName());
-                memberData.put("role", request.getRole()); // Use the role from the request
+                memberData.put("role", request.getRole());
                 memberData.put("flatNumber", request.getFlatNumber());
 
-                societyMembersRef.setValue(memberData); // Add user to members
+                societyMembersRef.setValue(memberData);
 
-                // Save the flat number and userId under flats
+                // ✅ Add flat number : username to flats
                 String flatNumber = request.getFlatNumber();
-                if (flatNumber != null) {
-                    flatsRef.child(flatNumber + ":" + request.getUserName()).setValue(true); // Add flat number and user ID to flats section
+                if (flatNumber != null && request.getUserName() != null) {
+                    String flatEntry = flatNumber ;
+                    flatsRef.child(flatEntry).setValue(request.getUserName()); // or a timestamp/UID instead of true
                 }
 
-                // Update the user's role in the Users node
-                Map<String, Object> userRoleData = new HashMap<>();
-                userRoleData.put("role", request.getRole()); // Add the role to the user's data
-                userRef.updateChildren(userRoleData); // Update role in the user's data
+                // ✅ Update user data
+                Map<String, Object> userDataUpdates = new HashMap<>();
+                userDataUpdates.put("role", request.getRole());
+                userDataUpdates.put("name", request.getUserName());
+                userDataUpdates.put("flatNumber", request.getFlatNumber());
 
-                joinRequestRef.removeValue(); // Remove from join requests
+                Log.d("AdminDashboard", "Updating user " + request.getUserId() + " with role: " + request.getRole());
+
+                userRef.updateChildren(userDataUpdates)
+                        .addOnSuccessListener(aVoid -> Log.d("AdminDashboard", "User role updated"))
+                        .addOnFailureListener(e -> Log.e("AdminDashboard", "Failed to update user role", e));
+
+                joinRequestRef.removeValue();
             } else if ("rejected".equals(newStatus)) {
-                joinRequestRef.removeValue(); // Just remove from requests
+                joinRequestRef.removeValue();
             }
         }
 
-        fetchMembersAndRequests(); // Refresh data after update
+        fetchMembersAndRequests();
         Toast.makeText(getContext(), "Requests " + newStatus, Toast.LENGTH_SHORT).show();
     }
-
-
-
 }

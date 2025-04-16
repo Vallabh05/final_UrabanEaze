@@ -22,6 +22,7 @@ public class FakePaymentActivity extends AppCompatActivity {
     private FirebaseAuth mAuth;
     private FirebaseUser currentUser;
     private DatabaseReference paymentsRef;
+    private DatabaseReference userSocietyRef;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +37,9 @@ public class FakePaymentActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         currentUser = mAuth.getCurrentUser();
         paymentsRef = FirebaseDatabase.getInstance().getReference("payments");
+
+        // Assuming the user's society ID is stored in their user data
+        userSocietyRef = FirebaseDatabase.getInstance().getReference("users").child(currentUser.getUid()).child("societyId");
 
         setupPaymentTypes();
 
@@ -68,18 +72,31 @@ public class FakePaymentActivity extends AppCompatActivity {
         String paymentId = paymentsRef.child(userId).push().getKey();
         String timestamp = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(new Date());
 
-        Map<String, Object> paymentData = new HashMap<>();
-        paymentData.put("type", type);
-        paymentData.put("amount", amount);
-        paymentData.put("note", note);
-        paymentData.put("timestamp", timestamp);
+        // Get the society ID from the user
+        userSocietyRef.get().addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                String societyId = task.getResult().getValue(String.class);
+                if (societyId != null) {
+                    Map<String, Object> paymentData = new HashMap<>();
+                    paymentData.put("type", type);
+                    paymentData.put("amount", amount);
+                    paymentData.put("note", note);
+                    paymentData.put("timestamp", timestamp);
 
-        if (paymentId != null) {
-            paymentsRef.child(userId).child(paymentId).setValue(paymentData)
-                    .addOnSuccessListener(unused -> {
-                        Toast.makeText(this, "Payment recorded successfully", Toast.LENGTH_SHORT).show();
-                        finish(); // go back to dashboard
-                    });
-        }
+                    // Save the payment under the society ID
+                    if (paymentId != null) {
+                        paymentsRef.child(societyId).child(paymentId).setValue(paymentData)
+                                .addOnSuccessListener(unused -> {
+                                    Toast.makeText(this, "Payment recorded successfully", Toast.LENGTH_SHORT).show();
+                                    finish(); // go back to dashboard
+                                });
+                    }
+                } else {
+                    Toast.makeText(this, "User's society not found", Toast.LENGTH_SHORT).show();
+                }
+            } else {
+                Toast.makeText(this, "Failed to fetch society info", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }
