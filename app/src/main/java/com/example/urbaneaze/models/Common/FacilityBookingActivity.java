@@ -3,49 +3,63 @@ package com.example.urbaneaze.models.Common;
 import com.example.urbaneaze.R;
 
 import android.app.DatePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.*;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.urbaneaze.models.Admin.AdminDashboardActivity;
+import com.example.urbaneaze.models.Members.MemberDashboardActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.*;
+
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class FacilityBookingActivity extends AppCompatActivity {
 
-    private DatabaseReference usersRef, societyRef;
+    private DatabaseReference usersRef, societyRef, bookingRef;
     private TextView txtFacilitySelectedDate;
+    private Spinner spinnerAmenities, spinnerStartAMPM, spinnerEndAMPM;
     private NumberPicker numberPickerStartHour, numberPickerEndHour;
-    private Spinner spinnerStartAMPM, spinnerEndAMPM, spinnerAmenities;
     private Button btnFacilityBook;
     private String userSocietyCode = "";
-    private String userRole = "";
     private FirebaseAuth mAuth;
     private FirebaseUser currentUser;
-    private List<String> availableAmenities = new ArrayList<>();
-    private ArrayAdapter<String> amenitiesAdapter;
+
+    private final List<String> availableAmenities = new ArrayList<>();
+    private final Set<String> allowedAmenities = new HashSet<>(List.of(
+            "Gym", "Swimming Pool", "Clubhouse", "Community Hall", "Yoga Room",
+            "Spa", "Indoor Games Room", "Tennis Court", "Basketball Court", "Badminton Court",
+            "Jogging Track" , "BBQ Area", "Movie Theater", "Banquet Hall",
+            "Private Cinema", "Sky Lounge", "Infinity Pool", "Jacuzzi", "Sauna",
+            "Steam Room", "Meditation Room", "Terrace Garden", "Event Plaza", "Workshop Room",
+            "Cricket Pitch", "Mini Golf Course", "Climbing Wall", "Virtual Gaming Zone", "VR Room",
+            "Gaming Arcade", "Community Kitchen", "Private Dining Area", "Music Room", "Dance Studio",
+            "Art Studio", "Reading Room", "Observation Deck"
+    ));
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_facility_booking);
 
-        // Initialize UI Components
         txtFacilitySelectedDate = findViewById(R.id.txtFacilitySelectedDate);
-        numberPickerStartHour = findViewById(R.id.numberPickerStartHour);
-        numberPickerEndHour = findViewById(R.id.numberPickerEndHour);
+        spinnerAmenities = findViewById(R.id.spinnerAmenities);
         spinnerStartAMPM = findViewById(R.id.spinnerStartAMPM);
         spinnerEndAMPM = findViewById(R.id.spinnerEndAMPM);
-        spinnerAmenities = findViewById(R.id.spinnerAmenities);
+        numberPickerStartHour = findViewById(R.id.numberPickerStartHour);
+        numberPickerEndHour = findViewById(R.id.numberPickerEndHour);
         btnFacilityBook = findViewById(R.id.btnFacilityBook);
 
-        // Initialize Firebase
         mAuth = FirebaseAuth.getInstance();
         currentUser = mAuth.getCurrentUser();
         usersRef = FirebaseDatabase.getInstance().getReference("Users");
         societyRef = FirebaseDatabase.getInstance().getReference("societies");
+        bookingRef = FirebaseDatabase.getInstance().getReference("facility_bookings");
 
         if (currentUser == null) {
             Toast.makeText(this, "User not logged in", Toast.LENGTH_SHORT).show();
@@ -53,107 +67,12 @@ public class FacilityBookingActivity extends AppCompatActivity {
             return;
         }
 
-        // Set up Spinner adapter
-        amenitiesAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, availableAmenities);
-        spinnerAmenities.setAdapter(amenitiesAdapter);
-
-        fetchUserRole();
         setupTimePickers();
         setupAMPMSpinners();
+        fetchUserSocietyCode();
 
         txtFacilitySelectedDate.setOnClickListener(v -> showDatePicker());
-        btnFacilityBook.setOnClickListener(v -> storeBookingInDB());
-    }
-
-    // Fetch user role and society code
-    private void fetchUserRole() {
-        String userId = currentUser.getUid();
-
-        usersRef.child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists()) {
-                    userRole = snapshot.child("role").getValue(String.class);
-                    userSocietyCode = snapshot.child("societyCode").getValue(String.class);
-
-                    if (userRole == null || userRole.equalsIgnoreCase("pending") || userSocietyCode == null) {
-                        fetchUserRoleFromSociety(userId);
-                    } else {
-                        loadSocietyAmenities();
-                    }
-                } else {
-                    fetchUserRoleFromSociety(userId);
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Log.e("FirebaseError", "Failed to fetch user data", error.toException());
-            }
-        });
-    }
-
-    private void fetchUserRoleFromSociety(String userId) {
-        societyRef.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                for (DataSnapshot societySnapshot : snapshot.getChildren()) {
-                    String societyCode = societySnapshot.getKey();
-                    DataSnapshot membersSnapshot = societySnapshot.child("members");
-
-                    if (membersSnapshot.hasChild(userId)) {
-                        userRole = membersSnapshot.child(userId).child("role").exists()
-                                ? membersSnapshot.child(userId).child("role").getValue(String.class)
-                                : "Member";
-
-                        userSocietyCode = societyCode;
-
-                        loadSocietyAmenities();
-                        return;
-                    }
-                }
-                Toast.makeText(FacilityBookingActivity.this, "User not associated with any society", Toast.LENGTH_SHORT).show();
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Log.e("FirebaseError", "Failed to fetch user role from societies", error.toException());
-            }
-        });
-    }
-
-    private void loadSocietyAmenities() {
-        if (userSocietyCode.isEmpty()) {
-            Toast.makeText(FacilityBookingActivity.this, "No society linked", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        societyRef.child(userSocietyCode).child("amenities").addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                availableAmenities.clear();
-
-                if (snapshot.exists()) {
-                    for (DataSnapshot amenitySnapshot : snapshot.getChildren()) {
-                        String amenity = amenitySnapshot.getValue(String.class);
-                        if (amenity != null) {
-                            availableAmenities.add(amenity);
-                        }
-                    }
-                }
-
-                if (availableAmenities.isEmpty()) {
-                    availableAmenities.add("No amenities available");
-                }
-
-                runOnUiThread(() -> amenitiesAdapter.notifyDataSetChanged());
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Log.e("FirebaseError", "Failed to load amenities", error.toException());
-            }
-        });
+        btnFacilityBook.setOnClickListener(v -> bookFacility());
     }
 
     private void setupTimePickers() {
@@ -164,65 +83,130 @@ public class FacilityBookingActivity extends AppCompatActivity {
     }
 
     private void setupAMPMSpinners() {
-        List<String> ampmOptions = Arrays.asList("AM", "PM");
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, ampmOptions);
-        spinnerStartAMPM.setAdapter(adapter);
-        spinnerEndAMPM.setAdapter(adapter);
+        ArrayAdapter<String> ampmAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, new String[]{"AM", "PM"});
+        ampmAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerStartAMPM.setAdapter(ampmAdapter);
+        spinnerEndAMPM.setAdapter(ampmAdapter);
     }
 
-    private void showDatePicker() {
-        Calendar today = Calendar.getInstance();
-        new DatePickerDialog(this, (view, year, month, dayOfMonth) ->
-                txtFacilitySelectedDate.setText(year + "-" + (month + 1) + "-" + dayOfMonth),
-                today.get(Calendar.YEAR), today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH)).show();
-    }
-
-    private void storeBookingInDB() {
-        String selectedDate = txtFacilitySelectedDate.getText().toString();
-        String selectedAmenity = spinnerAmenities.getSelectedItem().toString();
-        int startHour = numberPickerStartHour.getValue();
-        int endHour = numberPickerEndHour.getValue();
-        String startAMPM = spinnerStartAMPM.getSelectedItem().toString();
-        String endAMPM = spinnerEndAMPM.getSelectedItem().toString();
-
-        if (selectedAmenity.equals("No amenities available")) {
-            Toast.makeText(this, "Please select a valid amenity", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        String startTime = startHour + " " + startAMPM;
-        String endTime = endHour + " " + endAMPM;
-        String userId = currentUser.getUid();
-
-        // Fetch username from Users node
-        usersRef.child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
+    private void fetchUserSocietyCode() {
+        usersRef.child(currentUser.getUid()).child("societyCode").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists() && snapshot.child("name").exists()) {
-                    String username = snapshot.child("name").getValue(String.class);
-
-                    // Store booking in DB
-                    String bookingId = societyRef.child(userSocietyCode).child("bookings").push().getKey();
-                    Map<String, Object> bookingData = new HashMap<>();
-                    bookingData.put("username", username);  // ✅ Storing Username Instead of User ID
-                    bookingData.put("selectedAmenity", selectedAmenity);
-                    bookingData.put("selectedDate", selectedDate);
-                    bookingData.put("startTime", startTime);
-                    bookingData.put("endTime", endTime);
-
-                    societyRef.child(userSocietyCode).child("bookings").child(bookingId).setValue(bookingData)
-                            .addOnSuccessListener(aVoid -> Toast.makeText(FacilityBookingActivity.this, "Booking Successful!", Toast.LENGTH_SHORT).show())
-                            .addOnFailureListener(e -> Log.e("FirebaseError", "Failed to store booking", e));
-                } else {
-                    Toast.makeText(FacilityBookingActivity.this, "Failed to fetch username", Toast.LENGTH_SHORT).show();
+                if (snapshot.exists()) {
+                    userSocietyCode = snapshot.getValue(String.class);
+                    loadSocietyAmenities(userSocietyCode);
                 }
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Log.e("FirebaseError", "Failed to fetch user data", error.toException());
+                Toast.makeText(FacilityBookingActivity.this, "Failed to fetch society", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
+    private void loadSocietyAmenities(String societyCode) {
+        societyRef.child(societyCode).child("amenities").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                availableAmenities.clear();
+                for (DataSnapshot amenitySnapshot : snapshot.getChildren()) {
+                    String amenity = amenitySnapshot.getValue(String.class);
+                    if (amenity != null && allowedAmenities.contains(amenity)) {
+                        availableAmenities.add(amenity);
+                    }
+                }
+                ArrayAdapter<String> adapter = new ArrayAdapter<>(FacilityBookingActivity.this,
+                        android.R.layout.simple_spinner_item, availableAmenities);
+                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                spinnerAmenities.setAdapter(adapter);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Toast.makeText(FacilityBookingActivity.this, "Failed to load amenities", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void showDatePicker() {
+        Calendar today = Calendar.getInstance();
+        DatePickerDialog datePickerDialog = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
+            Calendar selectedDate = Calendar.getInstance();
+            selectedDate.set(year, month, dayOfMonth);
+            txtFacilitySelectedDate.setText(new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(selectedDate.getTime()));
+        }, today.get(Calendar.YEAR), today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH));
+        datePickerDialog.show();
+    }
+
+    private void bookFacility() {
+        String selectedDate = txtFacilitySelectedDate.getText().toString();
+        if (selectedDate.isEmpty()) {
+            Toast.makeText(this, "Please select a date", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (spinnerAmenities.getSelectedItem() == null) {
+            Toast.makeText(this, "Please select an amenity", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String selectedAmenity = spinnerAmenities.getSelectedItem().toString();
+        int startHour = convertTo24Hour(numberPickerStartHour.getValue(), spinnerStartAMPM.getSelectedItem().toString());
+        int endHour = convertTo24Hour(numberPickerEndHour.getValue(), spinnerEndAMPM.getSelectedItem().toString());
+
+        int duration = endHour - startHour;
+        if (endHour <= startHour || duration < 1 || duration > 2) {
+            Toast.makeText(this, "Booking must be for 1 or 2 hours max.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String bookingId = bookingRef.push().getKey();
+        Map<String, Object> bookingData = new HashMap<>();
+        bookingData.put("userId", currentUser.getUid());
+        bookingData.put("userName", currentUser.getEmail());
+        bookingData.put("date", selectedDate);
+        bookingData.put("startTime", startHour);
+        bookingData.put("endTime", endHour);
+        bookingData.put("amenity", selectedAmenity);
+        bookingData.put("societyCode", userSocietyCode);
+
+        bookingRef.child(bookingId).setValue(bookingData)
+                .addOnSuccessListener(unused -> {
+                    // Get role and redirect
+                    usersRef.child(currentUser.getUid()).child("role").addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            String role = snapshot.exists() ? snapshot.getValue(String.class) : "";
+
+                            Toast.makeText(FacilityBookingActivity.this, "Booking Successful!", Toast.LENGTH_SHORT).show();
+
+                            if (role.equalsIgnoreCase("admin")) {
+                                startActivity(new Intent(FacilityBookingActivity.this, AdminDashboardActivity.class));
+                            } else {
+                                startActivity(new Intent(FacilityBookingActivity.this, MemberDashboardActivity.class));
+                            }
+                            finish();
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            Toast.makeText(FacilityBookingActivity.this, "Redirect failed, but booking done", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                })
+                .addOnFailureListener(e -> {
+                    Toast.makeText(this, "Failed to book facility: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+
+
+    private int convertTo24Hour(int hour, String ampm) {
+        if (ampm.equals("PM") && hour != 12) return hour + 12;
+        if (ampm.equals("AM") && hour == 12) return 0;
+        return hour;
+    }
 }
+
