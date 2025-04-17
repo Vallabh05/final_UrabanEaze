@@ -64,6 +64,7 @@ public class SplashActivity extends Activity {
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         if (snapshot.exists() && "admin".equalsIgnoreCase(snapshot.getValue(String.class))) {
                             Log.d(TAG, "User is admin");
+                            saveUserSessionToPrefs(userId, "admin", ""); // No society code for admin
                             navigateToDashboard(AdminDashboardActivity.class);
                         } else {
                             checkMemberOrWatchman(userId);
@@ -78,6 +79,15 @@ public class SplashActivity extends Activity {
                     }
                 });
     }
+    private void saveUserSessionToPrefs(String userId, String role, String societyCode) {
+        SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putString("userId", userId);
+        editor.putString("role", role);
+        editor.putString("societyCode", societyCode);
+        editor.apply();
+    }
+
 
     private void checkMemberOrWatchman(String userId) {
         databaseRef.child("societies").addListenerForSingleValueEvent(new ValueEventListener() {
@@ -93,7 +103,7 @@ public class SplashActivity extends Activity {
                         Log.d(TAG, "User role found: " + role + " in society " + societyId);
 
                         // Save to SharedPreferences
-                        saveSocietyCodeToPrefs(societyId);
+                        saveUserSessionToPrefs(userId, role, societyId);
 
                         if ("member".equalsIgnoreCase(role)) {
                             navigateToDashboard(MemberDashboardActivity.class);

@@ -6,9 +6,10 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.IBinder;
-import android.telephony.PhoneNumberUtils;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,6 +23,7 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 public class VisitorPopupService extends Service {
@@ -29,44 +31,103 @@ public class VisitorPopupService extends Service {
     private DatabaseReference visitorRef;
     private final Set<String> notifiedIds = new HashSet<>();
     private static final String CHANNEL_ID = "visitor_channel";
+    private String currentFlat = "";
+    private static final String TAG = "VisitorPopupService";
 
     @Override
     public void onCreate() {
         super.onCreate();
-        visitorRef = FirebaseDatabase.getInstance().getReference("visitor_entries");
         createNotificationChannel();
-        listenForVisitorEntries();
+
+        SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
+
+        String societyCode = sharedPreferences.getString("societyCode", null);
+        String userId = sharedPreferences.getString("userId", null);
+        if (userId != null) {
+            Log.d(TAG, "Retrieved userId: " + userId);
+
+            DatabaseReference userRef = FirebaseDatabase.getInstance()
+                    .getReference("Users") // <-- adjust this path if needed
+                    .child(userId);
+
+            userRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    currentFlat = String.valueOf(snapshot.child("flatNumber").getValue());
+                    Log.d(TAG, "Fetched flat number from DB: " + currentFlat);
+
+                    if (!currentFlat.isEmpty()) {
+                        visitorRef = FirebaseDatabase.getInstance().getReference().child("societies").child(societyCode).child("visitorRequests");
+                        listenForVisitorEntries();
+                    } else {
+                        Log.e(TAG, "Flat number is empty or not found for user.");
+                    }
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                    Log.e(TAG, "Failed to fetch user flat number: " + error.getMessage());
+                }
+            });
+        } else {
+            Log.e(TAG, "User ID not found in SharedPreferences.");
+        }
     }
 
     private void listenForVisitorEntries() {
         visitorRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                Log.d(TAG, "Data snapshot received: " + snapshot.getChildrenCount() + " entries found.");
+
                 for (DataSnapshot entry : snapshot.getChildren()) {
                     String id = entry.getKey();
                     String status = String.valueOf(entry.child("status").getValue());
+                    String flatNumber = String.valueOf(entry.child("flat").getValue());
 
-                    if ("pending".equals(status) && !notifiedIds.contains(id)) {
+
+                    Log.d(TAG, "Processing entry - ID: " + id + ", Status: " + status + ", Flat: " + flatNumber);
+
+                    if ("Pending".equals(status) && !notifiedIds.contains(id) && currentFlat.equals(flatNumber)) {
                         notifiedIds.add(id);
                         String visitorName = String.valueOf(entry.child("visitorName").getValue());
-                        String flatNumber = String.valueOf(entry.child("flatNumber").getValue());
                         String time = String.valueOf(entry.child("timestamp").getValue());
 
+                        Log.d(TAG, "New visitor notification: " + visitorName + " at Flat: " + flatNumber + " Time: " + time);
+
                         showNotification(id, visitorName, flatNumber, time);
+                    } else {
+                        StringBuilder reason = new StringBuilder("Entry ignored - ID: " + id);
+
+                        if (!"pending".equals(status)) {
+                            reason.append(", Reason: Status is not 'pending' (").append(status).append(")");
+                        }
+                        if (notifiedIds.contains(id)) {
+                            reason.append(", Reason: ID already notified");
+                        }
+                        if (!currentFlat.equals(flatNumber)) {
+                            reason.append(", Reason: Flat number mismatch (Current: ").append(currentFlat)
+                                    .append(", Entry: ").append(flatNumber).append(")");
+                        }
+
+                        Log.d(TAG, reason.toString());
                     }
+
                 }
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
+                Log.e(TAG, "Database error: " + error.getMessage());
             }
         });
     }
 
     private void showNotification(String entryId, String visitorName, String flat, String time) {
+        Log.d(TAG, "Displaying notification for visitor ID: " + entryId);
+
         NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
-        // Actions
         Intent approveIntent = new Intent(this, VisitorStatusReceiver.class);
         approveIntent.putExtra("entryId", entryId);
         approveIntent.putExtra("status", "approved");
@@ -78,7 +139,7 @@ public class VisitorPopupService extends Service {
         PendingIntent denyPending = PendingIntent.getBroadcast(this, entryId.hashCode() + 1, denyIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Intent callIntent = new Intent(Intent.ACTION_DIAL);
-        callIntent.setData(android.net.Uri.parse("tel:1234567890")); // dummy number
+        callIntent.setData(android.net.Uri.parse("tel:1234567890"));
         PendingIntent callPending = PendingIntent.getActivity(this, entryId.hashCode() + 2, callIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)

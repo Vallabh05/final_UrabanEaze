@@ -21,6 +21,7 @@ import com.example.urbaneaze.models.Common.FlatCarLogsActivity;
 import com.example.urbaneaze.models.Common.PaymentHistoryActivity;
 import com.example.urbaneaze.models.Common.ProfileActivity;
 import com.example.urbaneaze.models.Common.ViewFacilityBookingsActivity;
+import com.example.urbaneaze.models.Common.VisitorLogsActivity;
 import com.example.urbaneaze.models.Common.VisitorPopupService;
 import com.example.urbaneaze.models.Common.VisitorRequestsFragment;
 import com.example.urbaneaze.models.Login.LogRegInterface;
@@ -31,7 +32,7 @@ public class MemberHomeFragment extends Fragment {
 
     FirebaseAuth auth;
     TextView welcomeText;
-    ImageButton btnAnnouncements, btnBookFacility, btnPayments, btnProfile, btnLogout,btnViewFacilities, btnShowCarLogs;
+    ImageButton btnAnnouncements, btnBookFacility, btnPayments, btnProfile, btnLogout,btnViewVisitorLogs, btnShowCarLogs;
     ImageButton btnPaymentHistory;
     @Nullable
     @Override
@@ -52,7 +53,7 @@ public class MemberHomeFragment extends Fragment {
         btnLogout = view.findViewById(R.id.btnLogout);
         btnShowCarLogs = view.findViewById(R.id.btnShowCarLogs);
         btnPaymentHistory=view.findViewById(R.id.btnPaymentHistory);
-        btnViewFacilities = view.findViewById(R.id.btnViewFacilities);
+        btnViewVisitorLogs = view.findViewById(R.id.btnViewVisitorLogs);
         if (user != null && user.getDisplayName() != null) {
             welcomeText.setText("Welcome, " + user.getDisplayName());
         } else {
@@ -65,7 +66,7 @@ public class MemberHomeFragment extends Fragment {
         btnBookFacility.setOnClickListener(v -> startActivity(new Intent(requireContext(), FacilityBookingActivity.class)));
         btnPayments.setOnClickListener(v -> startActivity(new Intent(requireContext(), FakePaymentActivity.class))); // 🆕
         btnProfile.setOnClickListener(v -> startActivity(new Intent(requireContext(), ProfileActivity.class)));
-        btnViewFacilities.setOnClickListener(v -> startActivity(new Intent(requireContext(), ViewFacilityBookingsActivity.class)));
+        btnViewVisitorLogs.setOnClickListener(v -> startActivity(new Intent(requireContext(), VisitorLogsActivity.class)));
         btnPaymentHistory.setOnClickListener(v -> startActivity(new Intent(requireContext(), PaymentHistoryActivity.class)));
 
         requireActivity().getSupportFragmentManager().beginTransaction()

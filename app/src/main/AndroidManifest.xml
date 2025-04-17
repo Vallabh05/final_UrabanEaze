@@ -64,6 +64,9 @@
             android:name=".models.Common.OwnerBookingsActivity"
             android:exported="true" />
         <activity
+            android:name=".models.Common.VisitorLogsActivity"
+            android:exported="true" />
+        <activity
             android:name=".models.Watchman.CarLogsActivity"
             android:exported="true" />
         <activity

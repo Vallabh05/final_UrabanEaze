@@ -80,6 +80,11 @@ public class VisitorRequestsFragment extends Fragment {
             return;
         }
 
+        societyCode = societyCode.trim();
+        userId = userId.trim();
+
+        Log.d(TAG, "Fetching flat number from path: societies/" + societyCode + "/members/" + userId);
+
         databaseRef.child("societies").child(societyCode).child("members").child(userId).child("flatNumber")
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
@@ -104,16 +109,28 @@ public class VisitorRequestsFragment extends Fragment {
         Log.d(TAG, "Fetching visitor requests for Flat: " + userFlatNumber);
 
         databaseRef.child("societies").child(societyCode).child("visitorRequests")
-                .orderByChild("status").equalTo("pending")
                 .addValueEventListener(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
                         visitorRequests.clear();
 
                         for (DataSnapshot requestSnapshot : snapshot.getChildren()) {
-                            VisitorRequest request = requestSnapshot.getValue(VisitorRequest.class);
-                            if (request != null && request.getFlat() != null && request.getFlat().startsWith(userFlatNumber)) {
-                                visitorRequests.add(request);
+                            String flat = requestSnapshot.child("flat").getValue(String.class);
+                            String status = requestSnapshot.child("status").getValue(String.class);
+
+                            if (flat == null || status == null) {
+                                Log.w(TAG, "Skipping null flat/status entry");
+                                continue;
+                            }
+
+                            Log.d(TAG, "Visitor Entry - Flat: " + flat + ", Status: " + status);
+
+                            if ("Pending".equalsIgnoreCase(status) && userFlatNumber.equals(flat)) {
+                                VisitorRequest request = requestSnapshot.getValue(VisitorRequest.class);
+                                if (request != null) {
+                                    visitorRequests.add(request);
+                                    Log.d(TAG, "✔ Added visitor: " + request.getName());
+                                }
                             }
                         }
 
@@ -127,6 +144,8 @@ public class VisitorRequestsFragment extends Fragment {
                     }
                 });
     }
+
+
 
     private void updateUI() {
         if (visitorRequests.isEmpty()) {

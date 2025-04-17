@@ -320,7 +320,7 @@ public class WatchmanVisitorFragment extends Fragment {
         uploadVisitorImage(); // Proceed to upload if everything is valid
 
         Toast.makeText(getContext(), "Entry request submitted", Toast.LENGTH_SHORT).show();
-        resetForm(); // Reset form after submission
+
     }
 
 
@@ -384,7 +384,7 @@ public class WatchmanVisitorFragment extends Fragment {
         String name = visitorName.getText().toString().trim();
         String phone = visitorPhone.getText().toString().trim();
         String purpose = visitorPurpose.getSelectedItem().toString();
-        String flat = selectedFlat;
+        String flat = selectedFlat.replaceAll("[^0-9]", "");
         String customPurposeText = customPurpose.getText().toString().trim();
         boolean hasCar = guestHasCarSwitch.isChecked();
         String rfidTag = selectedRFIDTag != null ? selectedRFIDTag : rfidTagField.getText().toString().trim();
@@ -394,12 +394,17 @@ public class WatchmanVisitorFragment extends Fragment {
         // Default status set to "Pending" for new requests
         String status = "Pending";
 
-        VisitorRequest visitorRequest = new VisitorRequest(name, phone, purpose, flat, customPurposeText, hasCar, rfidTag, imageUrl, status, watchmanId, timestamp);
+        Log.d(TAG, "Saving Visitor: " + name + ", " + phone + ", " + purpose);
+
+
+        VisitorRequest visitorRequest = new VisitorRequest(name, phone, finalPurpose, flat, customPurposeText, hasCar, rfidTag, imageUrl, status, watchmanId, timestamp);
         if (entryId != null) {
-            databaseRef.child("visitorRequests").child(societyCode).child(entryId)
+            databaseRef.child("societies").child(societyCode).child("visitorRequests").child(entryId)
                     .setValue(visitorRequest)
-                    .addOnSuccessListener(aVoid ->
-                            Toast.makeText(getContext(), "Visitor entry submitted successfully", Toast.LENGTH_SHORT).show())
+                    .addOnSuccessListener(aVoid -> {
+                        Toast.makeText(getContext(), "Visitor entry submitted successfully", Toast.LENGTH_SHORT).show();
+                        resetForm(); // ✅ Safe to reset here
+                    })
                     .addOnFailureListener(e ->
                             Toast.makeText(getContext(), "Failed to submit entry", Toast.LENGTH_SHORT).show());
         }
