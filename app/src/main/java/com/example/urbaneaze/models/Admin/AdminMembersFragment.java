@@ -178,33 +178,43 @@ public class AdminMembersFragment extends Fragment {
                 continue;
             }
 
+            // Determine role
+            String flatNumber = request.getFlatNumber();
+            boolean isWatchman = (flatNumber == null || flatNumber.isEmpty());
+            String role = isWatchman ? "watchman" : "member";
+            request.setRole(role); // For UI display
+
             DatabaseReference societyMembersRef = databaseRef.child("societies").child(societyId).child("members").child(userId);
             DatabaseReference joinRequestRef = databaseRef.child("joinRequests").child(request.getRequestId());
             DatabaseReference userRef = databaseRef.child("Users").child(userId);
             DatabaseReference flatsRef = databaseRef.child("societies").child(societyId).child("flats");
 
             if ("approved".equals(newStatus)) {
+                // Build member data map
                 Map<String, Object> memberData = new HashMap<>();
                 memberData.put("username", request.getUserName());
-                memberData.put("role", request.getRole());
-                memberData.put("flatNumber", request.getFlatNumber());
+                memberData.put("role", role);
+                if (!isWatchman) {
+                    memberData.put("flatNumber", flatNumber);
+                }
 
                 societyMembersRef.setValue(memberData);
 
-                // ✅ Add flat number : username to flats
-                String flatNumber = request.getFlatNumber();
-                if (flatNumber != null && request.getUserName() != null) {
-                    String flatEntry = flatNumber ;
-                    flatsRef.child(flatEntry).setValue(request.getUserName()); // or a timestamp/UID instead of true
+                // Only update flats node if flatNumber exists
+                if (!isWatchman && request.getUserName() != null) {
+                    flatsRef.child(flatNumber).setValue(request.getUserName());
                 }
 
-                // ✅ Update user data
+                // Build user data map
                 Map<String, Object> userDataUpdates = new HashMap<>();
-                userDataUpdates.put("role", request.getRole());
+                userDataUpdates.put("role", role);
                 userDataUpdates.put("name", request.getUserName());
-                userDataUpdates.put("flatNumber", request.getFlatNumber());
-
-                Log.d("AdminDashboard", "Updating user " + request.getUserId() + " with role: " + request.getRole());
+                if (!isWatchman) {
+                    userDataUpdates.put("flatNumber", flatNumber);
+                } else {
+                    // Ensure flatNumber is removed if it existed earlier
+                    userDataUpdates.put("flatNumber", "Watchman");
+                }
 
                 userRef.updateChildren(userDataUpdates)
                         .addOnSuccessListener(aVoid -> Log.d("AdminDashboard", "User role updated"))
@@ -219,4 +229,6 @@ public class AdminMembersFragment extends Fragment {
         fetchMembersAndRequests();
         Toast.makeText(getContext(), "Requests " + newStatus, Toast.LENGTH_SHORT).show();
     }
+
+
 }

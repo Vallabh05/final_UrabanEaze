@@ -51,24 +51,8 @@ public class LoginActivity extends AppCompatActivity {
 
         registerButton.setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
 
-        // Check session if the user is already logged in
-        if (mAuth.getCurrentUser() != null) {
-            checkUserSession();
-        }
-
         // Login button click listener
         loginButton.setOnClickListener(view -> loginUser());
-    }
-
-    private void checkUserSession() {
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-        if (currentUser == null) {
-            Log.d(TAG, "No user logged in. Skipping session check.");
-            return;
-        }
-
-        Log.d(TAG, "Session found for user ID: " + currentUser.getUid());
-        checkUserRole(currentUser.getUid());
     }
 
     private void loginUser() {

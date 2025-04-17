@@ -3,8 +3,10 @@ package com.example.urbaneaze.models.Login;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Switch;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -26,15 +28,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.example.urbaneaze.models.Admin.AdminDashboardActivity;
-import com.example.urbaneaze.models.Members.MemberHomeFragment;
 
 public class JoinSocietyActivity extends AppCompatActivity {
     private EditText societyCodeInput, flatNumberInput;
     private Button joinButton;
+    private Switch swchWatchman;
     private DatabaseReference databaseRef;
     private FirebaseAuth auth;
     private String userId;
     private FirebaseUser currentUser;
+    private boolean isWatchman = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,8 +45,9 @@ public class JoinSocietyActivity extends AppCompatActivity {
         setContentView(R.layout.activity_join_society);
 
         societyCodeInput = findViewById(R.id.societyCodeInput);
-        flatNumberInput = findViewById(R.id.flatNumberInput); // Flat number input field
+        flatNumberInput = findViewById(R.id.flatNumberInput);
         joinButton = findViewById(R.id.joinButton);
+        swchWatchman = findViewById(R.id.swchWatchman);
         auth = FirebaseAuth.getInstance();
         databaseRef = FirebaseDatabase.getInstance().getReference();
 
@@ -60,6 +64,12 @@ public class JoinSocietyActivity extends AppCompatActivity {
         // Check user role and redirect accordingly
         checkUserRole();
 
+        // Toggle behavior for watchman switch
+        swchWatchman.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            isWatchman = isChecked;
+            flatNumberInput.setVisibility(isChecked ? View.GONE : View.VISIBLE);
+        });
+
         joinButton.setOnClickListener(v -> sendJoinRequest());
     }
 
@@ -72,17 +82,16 @@ public class JoinSocietyActivity extends AppCompatActivity {
             return;
         }
 
-        if (TextUtils.isEmpty(flatNumber)) {
+        if (!isWatchman && TextUtils.isEmpty(flatNumber)) {
             Toast.makeText(this, "Please enter your flat number", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Check if the society exists
         databaseRef.child("societies").child(societyCode).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (snapshot.exists()) {
-                    checkPendingRequests(societyCode, flatNumber);
+                    checkPendingRequests(societyCode, isWatchman ? "" : flatNumber);
                 } else {
                     Toast.makeText(JoinSocietyActivity.this, "Invalid society code", Toast.LENGTH_SHORT).show();
                 }
@@ -134,24 +143,24 @@ public class JoinSocietyActivity extends AppCompatActivity {
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (snapshot.exists()) {
                     String username = snapshot.child("name").getValue(String.class);
-                    String role = snapshot.child("role").getValue(String.class); // Fetch existing role
+                    String role = isWatchman ? "watchman" : "member"; // Set role based on switch
 
                     if (username != null) {
                         String requestId = databaseRef.child("joinRequests").push().getKey();
 
                         if (requestId != null) {
-                            // Create join request object with flat number
                             JoinRequest joinRequest = new JoinRequest(userId, societyCode, username, role, flatNumber);
                             joinRequest.setRequestId(requestId);
                             joinRequest.setStatus("pending");
 
                             databaseRef.child("joinRequests").child(requestId).setValue(joinRequest)
                                     .addOnSuccessListener(aVoid -> {
-                                        // Update the user node with the flat number
                                         Map<String, Object> updates = new HashMap<>();
                                         updates.put("role", "pending");
                                         updates.put("societyCode", societyCode);
-                                        updates.put("flatNumber", flatNumber); // Update flat number in user data
+                                        if (!isWatchman) {
+                                            updates.put("flatNumber", flatNumber);
+                                        }
 
                                         databaseRef.child("Users").child(userId).updateChildren(updates)
                                                 .addOnSuccessListener(unused -> {

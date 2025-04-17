@@ -31,8 +31,18 @@ public class MemberAdapter extends RecyclerView.Adapter<MemberAdapter.MemberView
         JoinRequest member = membersList.get(position);
         holder.memberName.setText(member.getUserName());
         holder.memberRole.setText(member.getRole());
-        holder.memberFlatNumber.setText("Flat: " + (member.getFlatNumber() != null ? member.getFlatNumber() : "N/A"));
+
+        String flat = member.getFlatNumber();
+        if (flat == null || flat.isEmpty() || "Watchman".equalsIgnoreCase(flat)) {
+            holder.memberFlatNumber.setVisibility(View.GONE);
+        } else {
+            holder.memberFlatNumber.setVisibility(View.VISIBLE);
+            holder.memberFlatNumber.setText("Flat: " + flat);
+        }
     }
+
+
+
 
     @Override
     public int getItemCount() {

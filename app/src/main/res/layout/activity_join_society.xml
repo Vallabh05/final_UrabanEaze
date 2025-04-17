@@ -69,6 +69,14 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Join Button -->
+            <Switch
+                android:id="@+id/swchWatchman"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:minHeight="48dp"
+                android:text="Register as watchman" />
+
             <Button
                 android:id="@+id/joinButton"
                 android:layout_width="match_parent"
@@ -88,6 +96,7 @@
                 android:layout_marginTop="12dp"
                 android:visibility="gone"
                 android:layout_gravity="center"/>
+
         </LinearLayout>
 
     </androidx.cardview.widget.CardView>

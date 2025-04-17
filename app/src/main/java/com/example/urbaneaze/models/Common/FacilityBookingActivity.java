@@ -1,6 +1,9 @@
 package com.example.urbaneaze.models.Common;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -9,16 +12,20 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.urbaneaze.R;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.kizitonwose.calendar.core.CalendarDay;
 import com.kizitonwose.calendar.view.CalendarView;
 import com.kizitonwose.calendar.view.MonthDayBinder;
@@ -26,6 +33,7 @@ import com.kizitonwose.calendar.view.ViewContainer;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +45,7 @@ public class FacilityBookingActivity extends AppCompatActivity {
     private RecyclerView recyclerTimeSlots;
     private Button btnBook, btnCancel;
 
-    private LocalDate selectedDate = null;
+    public LocalDate selectedDate = null;
     private int selectedStartHour = -1, selectedEndHour = -1;
 
     private final List<FacilityBooking> bookingList = new ArrayList<>();
@@ -47,17 +55,10 @@ public class FacilityBookingActivity extends AppCompatActivity {
     private FirebaseDatabase database;
     private FirebaseAuth auth;
 
-    private final String[] amenities = {
-            "Gym", "Swimming Pool", "Clubhouse", "Community Hall", "Yoga Room", "Spa",
-            "Indoor Games Room", "Tennis Court", "Basketball Court", "Badminton Court", "Jogging Track",
-            "BBQ Area", "Movie Theater", "Banquet Hall", "Private Cinema", "Sky Lounge", "Infinity Pool",
-            "Jacuzzi", "Sauna", "Steam Room", "Meditation Room", "Terrace Garden", "Event Plaza",
-            "Workshop Room", "Cricket Pitch", "Mini Golf Course", "Climbing Wall", "Virtual Gaming Zone",
-            "VR Room", "Gaming Arcade", "Community Kitchen", "Private Dining Area", "Music Room",
-            "Dance Studio", "Art Studio", "Reading Room", "Observation Deck"
-    };
+    private final String[] amenities = AmenityUtils.AMENITIES;
 
     private FacilityBooking selectedBookingToCancel = null;
+    private String societyCode = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -86,7 +87,7 @@ public class FacilityBookingActivity extends AppCompatActivity {
         spinnerAmenities.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                if (selectedDate != null) {
+                if (spinnerAmenities.getSelectedItem() != null && selectedDate != null) {
                     loadBookingsForSelectedDateAndAmenity();
                 }
             }
@@ -96,7 +97,18 @@ public class FacilityBookingActivity extends AppCompatActivity {
         });
 
         btnBook.setOnClickListener(v -> bookFacility());
-        btnCancel.setOnClickListener(v -> cancelBooking());
+        btnCancel.setOnClickListener(v -> {
+            Intent intent = new Intent(FacilityBookingActivity.this, OwnerBookingsActivity.class);
+            startActivityForResult(intent, 1001);
+        });    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 1001) {
+            // Booking might have been canceled, so reload bookings
+            loadBookingsForSelectedDateAndAmenity();
+        }
     }
 
     private void setupCalendar() {
@@ -114,15 +126,27 @@ public class FacilityBookingActivity extends AppCompatActivity {
             @NonNull
             @Override
             public DayViewContainer create(@NonNull View view) {
-                return new DayViewContainer(view);
+                return new DayViewContainer(view); // Create the DayViewContainer
             }
 
             @Override
             public void bind(@NonNull DayViewContainer container, CalendarDay day) {
-                container.bind(day, selected -> {
-                    selectedDate = selected;
-                    loadBookingsForSelectedDateAndAmenity();
-                    calendarView.notifyCalendarChanged();
+                // Disable past days
+                if (day.getDate().isBefore(LocalDate.now())) {
+                    container.itemView.setEnabled(false);  // Disable the day if it's in the past
+                }
+
+                // Bind the data and handle the selection
+                container.bindData(day);
+
+                // Handle day click event
+                container.itemView.setOnClickListener(v -> {
+                    if (selectedDate != null && selectedDate.equals(day.getDate())) {
+                        selectedDate = null; // Deselect if it's already selected
+                    } else {
+                        selectedDate = day.getDate(); // Set as selected date
+                    }
+                    calendarView.notifyCalendarChanged();  // Update the calendar
                 });
             }
         });
@@ -132,6 +156,7 @@ public class FacilityBookingActivity extends AppCompatActivity {
         timeSlotAdapter = new TimeSlotAdapter(timeSlotList, (startHour, endHour) -> {
             selectedStartHour = startHour;
             selectedEndHour = endHour;
+            recyclerTimeSlots.setHasFixedSize(true);  // Better performance
 
             selectedBookingToCancel = null;
             for (FacilityBooking booking : bookingList) {
@@ -151,8 +176,8 @@ public class FacilityBookingActivity extends AppCompatActivity {
     private void loadBookingsForSelectedDateAndAmenity() {
         String amenity = spinnerAmenities.getSelectedItem().toString();
         String dateKey = selectedDate.toString();
-
-        database.getReference("facility_bookings").child(amenity).child(dateKey)
+        database.getReference("societies").child(societyCode)
+                .child("facility_bookings").child(amenity).child(dateKey)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -174,10 +199,53 @@ public class FacilityBookingActivity extends AppCompatActivity {
                 });
     }
 
+    private void fetchSocietyCodeFromFirebase() {
+        FirebaseUser currentUser = auth.getCurrentUser();
+        if (currentUser == null) {
+            Log.e("TAG", "User not logged in!");
+            return;
+        }
+
+        database.getReference("societies").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                for (DataSnapshot societySnapshot : snapshot.getChildren()) {
+                    String adminId = societySnapshot.child("adminId").getValue(String.class);
+                    if (adminId != null && adminId.equals(currentUser.getUid())) {
+                        societyCode = societySnapshot.getKey(); // Get the society code
+
+                        // Save the societyCode in SharedPreferences
+                        SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
+                        SharedPreferences.Editor editor = sharedPreferences.edit();
+                        editor.putString("societyCode", societyCode);
+                        editor.apply();
+
+                        Log.d("TAG", "Fetched society code: " + societyCode);
+                        return;
+                    }
+                }
+                Log.e("TAG", "No society found for this admin.");
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e("TAG", "Error fetching society code", error.toException());
+            }
+        });
+    }
+
+
     private void updateAvailableTimeSlots() {
         timeSlotList.clear();
+        LocalTime currentTime = LocalTime.now();
         for (int i = 6; i < 22; i++) {
             boolean isBooked = false;
+
+            // Disable past time slots (already passed in real time)
+            if (selectedDate.equals(LocalDate.now()) && i < currentTime.getHour()) {
+                continue; // Skip adding past time slots for today's date
+            }
+
             for (FacilityBooking booking : bookingList) {
                 if (!(i + 1 <= booking.getStartTime() || i >= booking.getEndTime())) {
                     isBooked = true;
@@ -261,57 +329,30 @@ public class FacilityBookingActivity extends AppCompatActivity {
                 });
     }
 
-    private void cancelBooking() {
-        if (selectedBookingToCancel == null || selectedBookingToCancel.getId() == null) {
-            Toast.makeText(this, "Please select a booking to cancel.", Toast.LENGTH_SHORT).show();
-            return;
-        }
+    private class DayViewContainer extends ViewContainer {
+        public final View itemView;
+        public final TextView dayText;
 
-        String amenity = selectedBookingToCancel.getAmenity();
-        String dateKey = selectedBookingToCancel.getDate();
-        String bookingId = selectedBookingToCancel.getId();
+        public CalendarDay day;
 
-        database.getReference("facility_bookings")
-                .child(amenity)
-                .child(dateKey)
-                .child(bookingId)
-                .removeValue()
-                .addOnSuccessListener(unused -> {
-                    Toast.makeText(FacilityBookingActivity.this, "Selected booking cancelled.", Toast.LENGTH_SHORT).show();
-                    selectedBookingToCancel = null;
-                    loadBookingsForSelectedDateAndAmenity();
-                })
-                .addOnFailureListener(e -> {
-                    Toast.makeText(FacilityBookingActivity.this, "Error cancelling booking.", Toast.LENGTH_SHORT).show();
-                });
-    }
-
-    static class DayViewContainer extends ViewContainer {
-        private final TextView textView;
-
-        DayViewContainer(View view) {
+        public DayViewContainer(@NonNull View view) {
             super(view);
-            textView = view.findViewById(R.id.calendarDayText);
+            itemView = view; // This line is what fixes your issue
+            dayText = view.findViewById(R.id.calendarDayText); // Replace with your actual TextView ID
         }
 
-        void bind(CalendarDay day, OnDateSelectedListener listener) {
-            textView.setText(String.valueOf(day.getDate().getDayOfMonth()));
+        void bindData(CalendarDay day) {
+            this.day = day;
+            dayText.setText(String.valueOf(day.getDate().getDayOfMonth()));
 
-            if (day.getDate().equals(LocalDate.now())) {
-                textView.setBackgroundResource(R.drawable.bg_day_today);
-            } else if (day.getDate().equals(((FacilityBookingActivity) textView.getContext()).selectedDate)) {
-                textView.setBackgroundResource(R.drawable.bg_slot_selected);
+            if (selectedDate != null && selectedDate.equals(day.getDate())) {
+                itemView.setBackgroundResource(R.drawable.selected_slot_bg); // optional highlight
             } else {
-                textView.setBackgroundResource(android.R.color.transparent);
+                itemView.setBackground(null); // reset background
             }
-
-            textView.setOnClickListener(v -> {
-                listener.onDateSelected(day.getDate());
-            });
         }
     }
 
-    interface OnDateSelectedListener {
-        void onDateSelected(LocalDate date);
-    }
+
+
 }
