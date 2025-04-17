@@ -6,70 +6,124 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.urbaneaze.R;
+import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.List;
 
-public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.ViewHolder> {
+public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSlotViewHolder> {
 
-    public interface OnSlotClickListener {
-        void onSlotSelected(int startHour, int endHour);
-    }
-
-    private final List<TimeSlot> slots;
-    private final OnSlotClickListener listener;
+    private final List<TimeSlot> timeSlots;
+    private final OnSlotSelectedListener listener;
+    private final String currentUserId;
     private int selectedPosition = -1;
 
-    public TimeSlotAdapter(List<TimeSlot> slots, OnSlotClickListener listener) {
-        this.slots = slots;
+    public TimeSlotAdapter(List<TimeSlot> timeSlots, OnSlotSelectedListener listener) {
+        this.timeSlots = timeSlots;
         this.listener = listener;
-    }
-
-    public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView timeText;
-        public ViewHolder(View itemView) {
-            super(itemView);
-            timeText = itemView.findViewById(R.id.slotText);
-        }
+        this.currentUserId = FirebaseAuth.getInstance().getUid(); // Get current user ID
     }
 
     @NonNull
     @Override
-    public TimeSlotAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_slot, parent, false);
-        return new ViewHolder(view);
+    public TimeSlotViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_slot, parent, false);
+        return new TimeSlotViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull TimeSlotAdapter.ViewHolder holder, int position) {
-        TimeSlot slot = slots.get(position);
-        String text = formatHour(slot.getStartHour()) + " - " + formatHour(slot.getEndHour());
-        holder.timeText.setText(text);
-        holder.timeText.setEnabled(!slot.isBooked());
+    public void onBindViewHolder(@NonNull TimeSlotViewHolder holder, int position) {
+        TimeSlot slot = timeSlots.get(position);
+        String timeRange = formatHour(slot.getStartHour()) + " - " + formatHour(slot.getEndHour());
+        holder.timeText.setText(timeRange);
 
-        holder.timeText.setBackgroundResource(position == selectedPosition ? R.drawable.selected_slot_bg :
-                (slot.isBooked() ? R.drawable.booked_slot_bg : R.drawable.available_slot_bg));
+        boolean isMine = slot.isBooked() && currentUserId != null && currentUserId.equals(slot.getUserId());
 
-        holder.itemView.setOnClickListener(v -> {
-            if (!slot.isBooked()) {
-                selectedPosition = position;
-                listener.onSlotSelected(slot.getStartHour(), slot.getEndHour());
-                notifyDataSetChanged();
+        if (slot.isBooked()) {
+            if (isMine) {
+                // Booked by current user — allow selection
+                holder.itemView.setEnabled(true);
+
+                if (selectedPosition == position) {
+                    holder.itemView.setBackgroundResource(R.drawable.bg_slot_selected);
+                    holder.timeText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.white));
+                } else {
+                    holder.itemView.setBackgroundResource(R.drawable.bg_slot_mine); // Custom bg for own booking
+                    holder.timeText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.black));
+                }
+
+                holder.itemView.setOnClickListener(v -> {
+                    int adapterPosition = holder.getAdapterPosition();
+                    if (adapterPosition == RecyclerView.NO_POSITION) return;
+
+                    int previousSelected = selectedPosition;
+                    selectedPosition = adapterPosition;
+
+                    notifyItemChanged(previousSelected);
+                    notifyItemChanged(selectedPosition);
+
+                    TimeSlot selectedSlot = timeSlots.get(adapterPosition);
+                    listener.onSlotSelected(selectedSlot.getStartHour(), selectedSlot.getEndHour());
+                });
+            } else {
+                // Booked by others — disable
+                holder.itemView.setEnabled(false);
+                holder.itemView.setBackgroundResource(R.drawable.bg_slot_booked);
+                holder.timeText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.darker_gray));
             }
-        });
-    }
+        } else {
+            // Available
+            holder.itemView.setEnabled(true);
+            if (selectedPosition == position) {
+                holder.itemView.setBackgroundResource(R.drawable.bg_slot_selected);
+                holder.timeText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.white));
+            } else {
+                holder.itemView.setBackgroundResource(R.drawable.bg_slot_available);
+                holder.timeText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.black));
+            }
 
-    private String formatHour(int hour24) {
-        int hour12 = hour24 % 12 == 0 ? 12 : hour24 % 12;
-        String ampm = hour24 < 12 ? "AM" : "PM";
-        return hour12 + " " + ampm;
+            holder.itemView.setOnClickListener(v -> {
+                int adapterPosition = holder.getAdapterPosition();
+                if (adapterPosition == RecyclerView.NO_POSITION) return;
+
+                int previousSelected = selectedPosition;
+                selectedPosition = adapterPosition;
+
+                notifyItemChanged(previousSelected);
+                notifyItemChanged(selectedPosition);
+
+                TimeSlot selectedSlot = timeSlots.get(adapterPosition);
+                listener.onSlotSelected(selectedSlot.getStartHour(), selectedSlot.getEndHour());
+            });
+        }
     }
 
     @Override
     public int getItemCount() {
-        return slots.size();
+        return timeSlots.size();
+    }
+
+    static class TimeSlotViewHolder extends RecyclerView.ViewHolder {
+        TextView timeText;
+
+        public TimeSlotViewHolder(@NonNull View itemView) {
+            super(itemView);
+            timeText = itemView.findViewById(R.id.tvSlotTime);
+        }
+    }
+
+    public interface OnSlotSelectedListener {
+        void onSlotSelected(int startHour, int endHour);
+    }
+
+    // Helper: Format hour to AM/PM
+    private String formatHour(int hour) {
+        if (hour == 0) return "12 AM";
+        if (hour == 12) return "12 PM";
+        if (hour < 12) return hour + " AM";
+        return (hour - 12) + " PM";
     }
 }

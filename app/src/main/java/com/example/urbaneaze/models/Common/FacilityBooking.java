@@ -12,6 +12,17 @@ public class FacilityBooking {
     private String societyCode;
     private String selectedDate;
     private String selectedTime;
+
+    private String flatNumber;
+
+    public String getFlatNumber() {
+        return flatNumber;
+    }
+
+    public void setFlatNumber(String flatNumber) {
+        this.flatNumber = flatNumber;
+    }
+
     private List<String> selectedAmenities;
 
     public FacilityBooking() {
@@ -19,12 +30,18 @@ public class FacilityBooking {
     }
 
     // Constructor
-    public FacilityBooking(String userName, String selectedDate, String selectedTime, List<String> selectedAmenities) {
+    public FacilityBooking(String userId, String userName, String amenity, String date, int startTime, int endTime, String societyCode, String flatNumber) {
+        this.userId = userId;
         this.userName = userName;
-        this.selectedDate = selectedDate;
-        this.selectedTime = selectedTime;
-        this.selectedAmenities = selectedAmenities;
+        this.amenity = amenity;
+        this.date = date;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.societyCode = societyCode;
+        this.setId(java.util.UUID.randomUUID().toString());
+        this.setFlatNumber(flatNumber);
     }
+
 
     // Getters
     public String getId() { return id; }

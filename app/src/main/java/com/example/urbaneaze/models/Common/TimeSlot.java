@@ -4,6 +4,11 @@ public class TimeSlot {
     private int startHour;
     private int endHour;
     private boolean isBooked;
+    private String userId; // 👈 New field
+
+    public TimeSlot() {
+        // Required for Firebase deserialization
+    }
 
     public TimeSlot(int startHour, int endHour, boolean isBooked) {
         this.startHour = startHour;
@@ -11,7 +16,22 @@ public class TimeSlot {
         this.isBooked = isBooked;
     }
 
+    public TimeSlot(int startHour, int endHour, boolean isBooked, String userId) {
+        this.startHour = startHour;
+        this.endHour = endHour;
+        this.isBooked = isBooked;
+        this.userId = userId;
+    }
+
     public int getStartHour() { return startHour; }
+    public void setStartHour(int startHour) { this.startHour = startHour; }
+
     public int getEndHour() { return endHour; }
+    public void setEndHour(int endHour) { this.endHour = endHour; }
+
     public boolean isBooked() { return isBooked; }
+    public void setBooked(boolean booked) { isBooked = booked; }
+
+    public String getUserId() { return userId; }
+    public void setUserId(String userId) { this.userId = userId; }
 }
