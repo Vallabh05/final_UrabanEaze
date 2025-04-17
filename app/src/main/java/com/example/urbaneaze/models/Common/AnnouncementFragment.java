@@ -24,7 +24,7 @@ import com.google.firebase.database.ValueEventListener;
 public class AnnouncementFragment extends Fragment {
 
     private static final String TAG = "AnnouncementFragment";
-    private TextView announcementTextView, noAnnouncementText;
+    private TextView announcementTextView, noAnnouncementText, announcementTimestamp;
     private ImageView announcementFileImage;
 
     private DatabaseReference databaseRef;
@@ -34,10 +34,8 @@ public class AnnouncementFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Initialize Firebase
         databaseRef = FirebaseDatabase.getInstance().getReference();
 
-        // Retrieve societyCode from SharedPreferences
         SharedPreferences sharedPreferences = requireActivity().getSharedPreferences("UserSession", getContext().MODE_PRIVATE);
         societyCode = sharedPreferences.getString("societyCode", "");
 
@@ -53,6 +51,7 @@ public class AnnouncementFragment extends Fragment {
         announcementTextView = view.findViewById(R.id.announcementTextView);
         noAnnouncementText = view.findViewById(R.id.noAnnouncementText);
         announcementFileImage = view.findViewById(R.id.announcementFileImage);
+        announcementTimestamp = view.findViewById(R.id.announcementTimestamp);
 
         fetchLatestAnnouncement();
 
@@ -66,7 +65,7 @@ public class AnnouncementFragment extends Fragment {
         }
 
         databaseRef.child("societies").child(societyCode).child("announcements")
-                .orderByChild("timestamp").limitToLast(1) // Fetch the latest announcement
+                .orderByChild("timestamp").limitToLast(1)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -74,26 +73,37 @@ public class AnnouncementFragment extends Fragment {
                             for (DataSnapshot announcementSnapshot : snapshot.getChildren()) {
                                 String text = announcementSnapshot.child("text").getValue(String.class);
                                 String fileUrl = announcementSnapshot.child("fileUrl").getValue(String.class);
+                                String timestamp = announcementSnapshot.child("timestamp").getValue(String.class); // 🔁
 
-                                announcementTextView.setText(text);
-                                noAnnouncementText.setVisibility(View.GONE);
-                                announcementTextView.setVisibility(View.VISIBLE);
-                                announcementFileImage.setVisibility(View.VISIBLE);
+                                if (text != null) {
+                                    announcementTextView.setText(text);
+                                    announcementTextView.setVisibility(View.VISIBLE);
+                                }
 
                                 if (fileUrl != null && !fileUrl.isEmpty()) {
-                                    // Load file preview (e.g., if it's an image or PDF)
+                                    announcementFileImage.setVisibility(View.VISIBLE);
                                     Glide.with(requireContext())
                                             .load(fileUrl)
-                                            .placeholder(R.drawable.ic_file_placeholder) // Add a placeholder image
+                                            .placeholder(R.drawable.ic_file_placeholder)
                                             .into(announcementFileImage);
                                 } else {
                                     announcementFileImage.setVisibility(View.GONE);
                                 }
+
+                                if (timestamp != null) {
+                                    announcementTimestamp.setText("Posted on: " + timestamp);
+                                    announcementTimestamp.setVisibility(View.VISIBLE);
+                                } else {
+                                    announcementTimestamp.setVisibility(View.GONE);
+                                }
+
+                                noAnnouncementText.setVisibility(View.GONE);
                             }
                         } else {
                             noAnnouncementText.setVisibility(View.VISIBLE);
                             announcementTextView.setVisibility(View.GONE);
                             announcementFileImage.setVisibility(View.GONE);
+                            announcementTimestamp.setVisibility(View.GONE);
                         }
                     }
 

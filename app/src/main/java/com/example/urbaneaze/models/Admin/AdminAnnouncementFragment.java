@@ -197,16 +197,19 @@ public class AdminAnnouncementFragment extends Fragment {
         progressDialog.setMessage("Uploading file...");
         progressDialog.show();
 
+        // Modify the fileName and upload path to include the societyCode
         String fileName = UUID.randomUUID().toString();
-        String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + SUPABASE_BUCKET + "/Announcements/" + fileName;
+        String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + SUPABASE_BUCKET + "/Announcements/" + societyCode + "/" + fileName;
 
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
+                // Open the file as an InputStream
                 InputStream inputStream = getActivity().getContentResolver().openInputStream(fileUri);
                 byte[] fileBytes = new byte[inputStream.available()];
                 inputStream.read(fileBytes);
                 inputStream.close();
 
+                // Set up the HTTP client and the request to upload the file
                 OkHttpClient client = new OkHttpClient();
                 RequestBody requestBody = RequestBody.create(fileBytes, MediaType.parse("application/octet-stream"));
                 Request request = new Request.Builder()
@@ -216,11 +219,14 @@ public class AdminAnnouncementFragment extends Fragment {
                         .put(requestBody)
                         .build();
 
+                // Make the request to upload the file
                 Response response = client.newCall(request).execute();
 
                 if (response.isSuccessful()) {
-                    String fileUrl = SUPABASE_URL + "/storage/v1/object/public/" + SUPABASE_BUCKET + "/Announcements/" + fileName;
+                    // Generate the file URL to save to Firebase
+                    String fileUrl = SUPABASE_URL + "/storage/v1/object/public/" + SUPABASE_BUCKET + "/Announcements/" + societyCode + "/" + fileName;
 
+                    // On successful upload, save the announcement to Firebase
                     requireActivity().runOnUiThread(() -> {
                         saveAnnouncementToFirebase(text, fileUrl);
                         progressDialog.dismiss();
@@ -230,6 +236,7 @@ public class AdminAnnouncementFragment extends Fragment {
                     String errorResponse = response.body() != null ? response.body().string() : "No response body";
                     Log.e(TAG, "File upload failed: " + response.message() + " | Error: " + errorResponse);
 
+                    // Display the error to the user
                     requireActivity().runOnUiThread(() -> {
                         Toast.makeText(getContext(), "File upload failed: " + errorResponse, Toast.LENGTH_LONG).show();
                         progressDialog.dismiss();
@@ -239,6 +246,7 @@ public class AdminAnnouncementFragment extends Fragment {
             } catch (Exception e) {
                 Log.e(TAG, "File Upload Error: ", e);
 
+                // Handle the error case
                 requireActivity().runOnUiThread(() -> {
                     Toast.makeText(getContext(), "File upload failed", Toast.LENGTH_SHORT).show();
                     progressDialog.dismiss();
@@ -246,4 +254,5 @@ public class AdminAnnouncementFragment extends Fragment {
             }
         });
     }
+
 }

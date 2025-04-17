@@ -283,74 +283,74 @@
                     android:gravity="center"
                     android:orientation="horizontal">
 
-                <!-- View Bookings -->
-                <androidx.cardview.widget.CardView
-                    android:layout_width="120dp"
-                    android:layout_height="140dp"
-                    android:layout_margin="8dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="6dp">
+                    <!-- View Bookings -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="120dp"
+                        android:layout_height="140dp"
+                        android:layout_margin="8dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="6dp">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="vertical"
-                        android:gravity="center">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:gravity="center">
 
-                        <ImageButton
-                            android:id="@+id/btnVendors"
-                            android:layout_width="64dp"
-                            android:layout_height="64dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:scaleType="centerInside"
-                            android:src="@drawable/ic_launcher_foreground"
-                            app:tint="@color/red" />
+                            <ImageButton
+                                android:id="@+id/btnVendors"
+                                android:layout_width="64dp"
+                                android:layout_height="64dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:scaleType="centerInside"
+                                android:src="@drawable/ic_launcher_foreground"
+                                app:tint="@color/red" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Vendors"
-                            android:textSize="14sp"
-                            android:textColor="@color/black"
-                            android:paddingTop="8dp" />
-                    </LinearLayout>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Vendors"
+                                android:textSize="14sp"
+                                android:textColor="@color/black"
+                                android:paddingTop="8dp" />
+                        </LinearLayout>
 
-                </androidx.cardview.widget.CardView>
+                    </androidx.cardview.widget.CardView>
 
-                <!-- Profile -->
-                <androidx.cardview.widget.CardView
-                    android:layout_width="120dp"
-                    android:layout_height="140dp"
-                    android:layout_margin="8dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="6dp">
+                    <!-- Profile -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="120dp"
+                        android:layout_height="140dp"
+                        android:layout_margin="8dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="6dp">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="vertical"
-                        android:gravity="center">
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:gravity="center">
 
-                        <ImageButton
-                            android:id="@+id/btnProfile"
-                            android:layout_width="64dp"
-                            android:layout_height="64dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:scaleType="centerInside"
-                            android:src="@drawable/ic_launcher_foreground"
-                            app:tint="@color/red" />
+                            <ImageButton
+                                android:id="@+id/btnProfile"
+                                android:layout_width="64dp"
+                                android:layout_height="64dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:scaleType="centerInside"
+                                android:src="@drawable/ic_launcher_foreground"
+                                app:tint="@color/red" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Profile"
-                            android:textSize="14sp"
-                            android:textColor="@color/black"
-                            android:paddingTop="8dp" />
-                    </LinearLayout>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Profile"
+                                android:textSize="14sp"
+                                android:textColor="@color/black"
+                                android:paddingTop="8dp" />
+                        </LinearLayout>
 
-                </androidx.cardview.widget.CardView>
-            </LinearLayout>
+                    </androidx.cardview.widget.CardView>
+                </LinearLayout>
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
