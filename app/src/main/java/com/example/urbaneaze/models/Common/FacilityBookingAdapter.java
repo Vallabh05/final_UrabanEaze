@@ -1,6 +1,8 @@
 package com.example.urbaneaze.models.Common;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,12 +17,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class FacilityBookingAdapter extends RecyclerView.Adapter<FacilityBookingAdapter.ViewHolder> {
-    private Context context;
+
+    private final Context context;
     private List<FacilityBooking> bookingList;
 
     public FacilityBookingAdapter(Context context, List<FacilityBooking> bookingList) {
         this.context = context;
-        // Ensure bookingList is never null to prevent NullPointerExceptions
         this.bookingList = bookingList != null ? bookingList : new ArrayList<>();
     }
 
@@ -31,17 +33,18 @@ public class FacilityBookingAdapter extends RecyclerView.Adapter<FacilityBooking
         return new ViewHolder(view);
     }
 
+    @SuppressLint("SetTextI18n")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         FacilityBooking booking = bookingList.get(position);
 
-        holder.txtBookedBy.setText("User: " + (booking.getUserName() != null ? booking.getUserName() : "N/A"));
-        holder.txtBookingDate.setText("Date: " + (booking.getSelectedDate() != null ? booking.getSelectedDate() : "N/A"));
-        holder.txtBookingTime.setText("Time: " + (booking.getSelectedTime() != null ? booking.getSelectedTime() : "N/A"));
+        holder.txtBookedBy.setText("User: " + safe(booking.getUserName()));
+        holder.txtBookingDate.setText("Date: " + safe(booking.getSelectedDate()));
+        holder.txtBookingTime.setText("Time: " + safe(booking.getSelectedTime()));
 
         List<String> amenities = booking.getSelectedAmenities();
         if (amenities != null && !amenities.isEmpty()) {
-            holder.txtBookedAmenities.setText("Amenities: " + String.join(", ", amenities));
+            holder.txtBookedAmenities.setText("Amenities: " + TextUtils.join(", ", amenities));
         } else {
             holder.txtBookedAmenities.setText("Amenities: None");
         }
@@ -50,6 +53,15 @@ public class FacilityBookingAdapter extends RecyclerView.Adapter<FacilityBooking
     @Override
     public int getItemCount() {
         return bookingList != null ? bookingList.size() : 0;
+    }
+
+    public void setData(List<FacilityBooking> newBookings) {
+        this.bookingList = newBookings != null ? newBookings : new ArrayList<>();
+        notifyDataSetChanged();
+    }
+
+    private String safe(String value) {
+        return value != null ? value : "N/A";
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
