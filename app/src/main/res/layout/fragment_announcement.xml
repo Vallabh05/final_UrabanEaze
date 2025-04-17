@@ -1,38 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="16dp"
-    android:background="@color/white">
+    android:layout_margin="12dp"
+    card_view:cardCornerRadius="16dp"
+    card_view:cardElevation="8dp"
+    card_view:cardBackgroundColor="@android:color/white">
 
-    <TextView
-        android:id="@+id/noAnnouncementText"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="No new announcements"
-        android:textSize="16sp"
-        android:textColor="@color/black"
-        android:gravity="center"
-        android:visibility="visible"
-        android:padding="10dp"/>
+        android:orientation="vertical"
+        android:padding="16dp">
 
-    <TextView
-        android:id="@+id/announcementTextView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textSize="18sp"
-        android:textColor="@color/black"
-        android:textStyle="bold"
-        android:visibility="gone"
-        android:padding="10dp"/>
+        <!-- Announcement Title -->
+        <TextView
+            android:id="@+id/announcementTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Important Announcement"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#212121"
+            android:visibility="gone"
+            android:paddingBottom="4dp" />
 
-    <ImageView
-        android:id="@+id/announcementFileImage"
-        android:layout_width="match_parent"
-        android:layout_height="200dp"
-        android:scaleType="fitCenter"
-        android:visibility="gone"
-        android:layout_marginTop="10dp"/>
-</LinearLayout>
+        <!-- Timestamp -->
+        <TextView
+            android:id="@+id/announcementTimestamp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Uploaded on: 17 April 2025, 10:30 AM"
+            android:textSize="12sp"
+            android:textColor="#888888"
+            android:layout_marginBottom="8dp"
+            android:visibility="gone" />
+
+        <!-- Announcement Image -->
+        <ImageView
+            android:id="@+id/announcementFileImage"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="8dp"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            android:background="@drawable/image_rounded_bg" />
+
+        <!-- No Announcement Text -->
+        <TextView
+            android:id="@+id/noAnnouncementText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No new announcements"
+            android:textSize="16sp"
+            android:textColor="#757575"
+            android:gravity="center"
+            android:visibility="visible"
+            android:paddingTop="10dp" />
+
+    </LinearLayout>
+</androidx.cardview.widget.CardView>
