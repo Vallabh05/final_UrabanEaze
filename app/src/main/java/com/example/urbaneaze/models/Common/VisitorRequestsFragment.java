@@ -55,8 +55,12 @@ public class VisitorRequestsFragment extends Fragment {
 
         if (visitorRecyclerView != null) {
             visitorRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-            visitorAdapter = new VisitorAdapter(requireContext(), visitorRequests);
-            visitorRecyclerView.setAdapter(visitorAdapter);
+            visitorAdapter = new VisitorAdapter(requireContext(), visitorRequests, new VisitorAdapter.VisitorRequestListener() {
+                @Override
+                public void removeVisitorFromList(VisitorRequest visitor) {
+                    removeVisitorRequest(visitor); // ✅ Correct method call
+                }
+            });            visitorRecyclerView.setAdapter(visitorAdapter);
             visitorRecyclerView.setContentDescription("Visitor Requests");
         } else {
             Log.e(TAG, "visitorRecyclerView is NULL. Check layout file ID.");
@@ -65,6 +69,30 @@ public class VisitorRequestsFragment extends Fragment {
         fetchUserFlatNumber();
         return view;
     }
+    private void removeVisitorRequest(VisitorRequest visitor) {
+        if (visitor != null) {
+            int index = visitorRequests.indexOf(visitor);
+            if (index != -1) {
+                // ✅ Remove from Firebase
+                databaseRef.child("societies").child(societyCode).child("visitorRequests")
+                        .child(visitor.getRequestId()) // assuming VisitorRequest has a requestId
+                        .removeValue()
+                        .addOnSuccessListener(aVoid -> {
+                            Log.d(TAG, "Visitor request removed from Firebase: " + visitor.getName());
+                            visitorRequests.remove(index);
+                            visitorAdapter.notifyItemRemoved(index);
+                            updateUI();
+                        })
+                        .addOnFailureListener(e -> {
+                            Log.e(TAG, "Failed to remove visitor request from Firebase", e);
+                        });
+            } else {
+                Log.w(TAG, "Visitor not found in list");
+            }
+        }
+    }
+
+
 
     private void fetchUserFlatNumber() {
         if (societyCode == null || societyCode.isEmpty()) {
@@ -122,16 +150,15 @@ public class VisitorRequestsFragment extends Fragment {
                                 Log.w(TAG, "Skipping null flat/status entry");
                                 continue;
                             }
-
-                            Log.d(TAG, "Visitor Entry - Flat: " + flat + ", Status: " + status);
-
                             if ("Pending".equalsIgnoreCase(status) && userFlatNumber.equals(flat)) {
                                 VisitorRequest request = requestSnapshot.getValue(VisitorRequest.class);
                                 if (request != null) {
+                                    request.setRequestId(requestSnapshot.getKey());
                                     visitorRequests.add(request);
                                     Log.d(TAG, "✔ Added visitor: " + request.getName());
                                 }
                             }
+
                         }
 
                         visitorAdapter.notifyDataSetChanged();
@@ -144,8 +171,6 @@ public class VisitorRequestsFragment extends Fragment {
                     }
                 });
     }
-
-
 
     private void updateUI() {
         if (visitorRequests.isEmpty()) {

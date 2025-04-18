@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_margin="8dp"
+    android:layout_height="wrap_content"
+    android:radius="12dp"
+    android:elevation="6dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="12dp"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/logVisitorImage"
+            android:layout_width="70dp"
+            android:layout_height="70dp"
+            android:scaleType="centerCrop"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/circle_background" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/logVisitorName"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:text="Visitor Name"
+                android:layout_marginBottom="4dp"
+                android:textColor="#000" />
+
+            <TextView
+                android:id="@+id/logPurpose"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:text="Purpose: Delivery"
+                android:textColor="#444" />
+
+            <TextView
+                android:id="@+id/logStatus"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:text="Status: Approved"
+                android:textColor="#007700" />
+
+            <TextView
+                android:id="@+id/logDateTime"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:text="16 Apr 2025, 3:00 PM"
+                android:textColor="#777"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

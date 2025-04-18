@@ -12,6 +12,7 @@ public class VisitorRequest {
     private String status;
     private String watchmanId;
     private String timestamp;
+    private String requestId; // <- field
 
     public VisitorRequest() {
         // Default constructor required for Firebase
@@ -37,6 +38,14 @@ public class VisitorRequest {
     // Getters
     public String getName() {
         return name;
+    }
+
+    public String getRequestId() {
+        return requestId;
+    }
+
+    public void setRequestId(String requestId) {
+        this.requestId = requestId;
     }
 
     public String getPhone() {
