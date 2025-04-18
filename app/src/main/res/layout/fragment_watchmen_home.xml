@@ -3,7 +3,8 @@
     xmlns:card_view="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white">
+    android:background="@drawable/urban_gradient"
+    >
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -48,7 +49,7 @@
                     android:layout_height="36dp"
                     android:contentDescription="Facility Icon"
                     android:src="@drawable/ic_facility"
-                    android:tint="@color/teal_700" />
+                    card_view:tint="@color/teal_700" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -86,7 +87,7 @@
                     android:layout_height="36dp"
                     android:contentDescription="Car RFID Icon"
                     android:src="@drawable/ic_car_rfid"
-                    android:tint="@color/teal_700" />
+                     />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -124,7 +125,7 @@
                     android:layout_height="36dp"
                     android:contentDescription="View Logs Icon"
                     android:src="@drawable/ic_view_logs"
-                    android:tint="@color/teal_700" />
+                     />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -162,7 +163,7 @@
                     android:layout_height="36dp"
                     android:contentDescription="Visitor Logs Icon"
                     android:src="@drawable/ic_visitor"
-                    android:tint="@color/teal_700" />
+                    />
 
                 <TextView
                     android:layout_width="wrap_content"
