@@ -20,6 +20,7 @@ import com.example.urbaneaze.models.Common.FakePaymentActivity;
 import com.example.urbaneaze.models.Common.FlatCarLogsActivity;
 import com.example.urbaneaze.models.Common.PaymentHistoryActivity;
 import com.example.urbaneaze.models.Common.ProfileActivity;
+import com.example.urbaneaze.models.Common.UserBookingsActivity;
 import com.example.urbaneaze.models.Common.ViewFacilityBookingsActivity;
 import com.example.urbaneaze.models.Common.VisitorLogsActivity;
 import com.example.urbaneaze.models.Common.VisitorPopupService;
@@ -32,7 +33,7 @@ public class MemberHomeFragment extends Fragment {
 
     FirebaseAuth auth;
     TextView welcomeText;
-    ImageButton btnAnnouncements, btnBookFacility, btnPayments, btnProfile, btnLogout,btnViewVisitorLogs, btnShowCarLogs;
+    ImageButton bookings, btnBookFacility, btnPayments, btnProfile, btnLogout,btnViewVisitorLogs, btnShowCarLogs;
     ImageButton btnPaymentHistory;
     @Nullable
     @Override
@@ -46,7 +47,7 @@ public class MemberHomeFragment extends Fragment {
         requireContext().startService(new Intent(requireContext(), VisitorPopupService.class));
 
         welcomeText = view.findViewById(R.id.welcomeText);
-        btnAnnouncements = view.findViewById(R.id.btnAnnouncements);
+        bookings = view.findViewById(R.id.bookings);
         btnBookFacility = view.findViewById(R.id.btnBookFacility);
         btnPayments = view.findViewById(R.id.btnPayments); // 🆕
         btnProfile = view.findViewById(R.id.btnProfile);
@@ -62,7 +63,7 @@ public class MemberHomeFragment extends Fragment {
 
         // 💡 Button actions
         btnShowCarLogs.setOnClickListener(v -> startActivity(new Intent(requireContext(), FlatCarLogsActivity.class)));
-        btnAnnouncements.setOnClickListener(v -> startActivity(new Intent(requireContext(), AnnouncementsActivity.class)));
+        bookings.setOnClickListener(v -> startActivity(new Intent(requireContext(), UserBookingsActivity.class)));
         btnBookFacility.setOnClickListener(v -> startActivity(new Intent(requireContext(), FacilityBookingActivity.class)));
         btnPayments.setOnClickListener(v -> startActivity(new Intent(requireContext(), FakePaymentActivity.class))); // 🆕
         btnProfile.setOnClickListener(v -> startActivity(new Intent(requireContext(), ProfileActivity.class)));
