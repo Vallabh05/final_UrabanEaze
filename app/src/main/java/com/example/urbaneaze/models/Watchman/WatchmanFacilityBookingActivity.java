@@ -2,7 +2,7 @@ package com.example.urbaneaze.models.Watchman;
 
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.Switch;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -10,32 +10,31 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.urbaneaze.models.Common.FacilityBookingAdapter;
 import com.example.urbaneaze.R;
 import com.example.urbaneaze.models.Common.FacilityBooking;
+import com.example.urbaneaze.models.Common.FacilityBookingAdapter;
+import com.google.android.material.datepicker.CalendarConstraints;
+import com.google.android.material.datepicker.DateValidatorPointForward;
+import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.database.*;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 
 public class WatchmanFacilityBookingActivity extends AppCompatActivity {
+
     private RecyclerView recyclerView;
     private FacilityBookingAdapter adapter;
     private List<FacilityBooking> bookingList;
     private DatabaseReference usersRef, societyRef;
     private FirebaseAuth mAuth;
-    private static final String TAG = "FacilityBookingsActivity";
     private String societyCode;
-    private Switch switchTodayOnly;
-    private boolean showTodayOnly = false;
+
+    private Button btnSelectDate;
+    private String selectedDate;
+
+    private static final String TAG = "FacilityBookingsActivity";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,23 +44,47 @@ public class WatchmanFacilityBookingActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.recyclerViewBookings);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        switchTodayOnly = findViewById(R.id.switchTodayOnly);
-        switchTodayOnly.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            showTodayOnly = isChecked;
-            if (societyCode != null) {
-                fetchBookings(societyCode);
-            }
-        });
-
+        btnSelectDate = findViewById(R.id.btnSelectDate);
         bookingList = new ArrayList<>();
-        adapter = new FacilityBookingAdapter(this, bookingList, null); // No cancel listener
+        adapter = new FacilityBookingAdapter(this, bookingList, null); // no cancel listener
         recyclerView.setAdapter(adapter);
 
         mAuth = FirebaseAuth.getInstance();
         usersRef = FirebaseDatabase.getInstance().getReference("Users");
         societyRef = FirebaseDatabase.getInstance().getReference("societies");
 
+        // Default to today
+        Calendar calendar = Calendar.getInstance();
+        selectedDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(calendar.getTime());
+        btnSelectDate.setText("Selected: " + selectedDate);
+
+        btnSelectDate.setOnClickListener(v -> openDatePicker());
+
         getWatchmanSociety();
+    }
+
+    private void openDatePicker() {
+        CalendarConstraints.Builder constraintsBuilder = new CalendarConstraints.Builder()
+                .setValidator(DateValidatorPointForward.now());
+
+        MaterialDatePicker<Long> datePicker = MaterialDatePicker.Builder.datePicker()
+                .setTitleText("Select Booking Date")
+                .setSelection(MaterialDatePicker.todayInUtcMilliseconds())
+                .setCalendarConstraints(constraintsBuilder.build())
+                .build();
+
+        datePicker.show(getSupportFragmentManager(), "DATE_PICKER");
+
+        datePicker.addOnPositiveButtonClickListener(selection -> {
+            Calendar cal = Calendar.getInstance();
+            cal.setTimeInMillis(selection);
+            selectedDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(cal.getTime());
+            btnSelectDate.setText("Selected: " + selectedDate);
+
+            if (societyCode != null) {
+                fetchBookings(societyCode);
+            }
+        });
     }
 
     private void getWatchmanSociety() {
@@ -102,21 +125,13 @@ public class WatchmanFacilityBookingActivity extends AppCompatActivity {
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 bookingList.clear();
 
-                // 🔁 Get today's date string in "yyyy-MM-dd" format
-                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-                        .format(Calendar.getInstance().getTime());
-
                 for (DataSnapshot amenitySnapshot : snapshot.getChildren()) {
-                    for (DataSnapshot dateSnapshot : amenitySnapshot.getChildren()) {
-                        String bookingDate = dateSnapshot.getKey(); // e.g. "2025-04-18"
-                        boolean isToday = bookingDate != null && bookingDate.equals(today);
-
-                        if (!showTodayOnly || isToday) {
-                            for (DataSnapshot bookingSnapshot : dateSnapshot.getChildren()) {
-                                FacilityBooking booking = bookingSnapshot.getValue(FacilityBooking.class);
-                                if (booking != null) {
-                                    bookingList.add(booking);
-                                }
+                    DataSnapshot dateSnapshot = amenitySnapshot.child(selectedDate);
+                    if (dateSnapshot.exists()) {
+                        for (DataSnapshot bookingSnapshot : dateSnapshot.getChildren()) {
+                            FacilityBooking booking = bookingSnapshot.getValue(FacilityBooking.class);
+                            if (booking != null) {
+                                bookingList.add(booking);
                             }
                         }
                     }
@@ -125,7 +140,7 @@ public class WatchmanFacilityBookingActivity extends AppCompatActivity {
                 adapter.notifyDataSetChanged();
 
                 if (bookingList.isEmpty()) {
-                    Toast.makeText(WatchmanFacilityBookingActivity.this, "No bookings found.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(WatchmanFacilityBookingActivity.this, "No bookings found for selected date.", Toast.LENGTH_SHORT).show();
                 }
             }
 
