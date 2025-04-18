@@ -2,6 +2,7 @@ package com.example.urbaneaze.models.Watchman;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.Switch;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -19,8 +20,11 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 public class WatchmanFacilityBookingActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
@@ -30,6 +34,8 @@ public class WatchmanFacilityBookingActivity extends AppCompatActivity {
     private FirebaseAuth mAuth;
     private static final String TAG = "FacilityBookingsActivity";
     private String societyCode;
+    private Switch switchTodayOnly;
+    private boolean showTodayOnly = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,15 +45,22 @@ public class WatchmanFacilityBookingActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.recyclerViewBookings);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
+        switchTodayOnly = findViewById(R.id.switchTodayOnly);
+        switchTodayOnly.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            showTodayOnly = isChecked;
+            if (societyCode != null) {
+                fetchBookings(societyCode);
+            }
+        });
+
         bookingList = new ArrayList<>();
-        adapter = new FacilityBookingAdapter(this, bookingList);
+        adapter = new FacilityBookingAdapter(this, bookingList, null); // No cancel listener
         recyclerView.setAdapter(adapter);
 
         mAuth = FirebaseAuth.getInstance();
         usersRef = FirebaseDatabase.getInstance().getReference("Users");
         societyRef = FirebaseDatabase.getInstance().getReference("societies");
 
-        // Get the watchman's society code
         getWatchmanSociety();
     }
 
@@ -62,24 +75,15 @@ public class WatchmanFacilityBookingActivity extends AppCompatActivity {
         usersRef.child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists()) {
-                    Log.d(TAG, "User Data: " + snapshot.getValue()); // Debugging log
-
-                    if (snapshot.hasChild("societyCode")) {
-                        societyCode = snapshot.child("societyCode").getValue(String.class);
-                        Log.d(TAG, "Watchman society code: " + societyCode);
-
-                        if (societyCode != null) {
-                            fetchBookings(societyCode);
-                        } else {
-                            Toast.makeText(WatchmanFacilityBookingActivity.this, "Society code is null", Toast.LENGTH_SHORT).show();
-                        }
+                if (snapshot.exists() && snapshot.hasChild("societyCode")) {
+                    societyCode = snapshot.child("societyCode").getValue(String.class);
+                    if (societyCode != null) {
+                        fetchBookings(societyCode);
                     } else {
-                        Toast.makeText(WatchmanFacilityBookingActivity.this, "User has no societyCode field", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(WatchmanFacilityBookingActivity.this, "Society code is null", Toast.LENGTH_SHORT).show();
                     }
                 } else {
-                    Toast.makeText(WatchmanFacilityBookingActivity.this, "User details not found in Firebase", Toast.LENGTH_SHORT).show();
-                    Log.e(TAG, "User snapshot does not exist.");
+                    Toast.makeText(WatchmanFacilityBookingActivity.this, "User details not found or missing society code", Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -90,19 +94,39 @@ public class WatchmanFacilityBookingActivity extends AppCompatActivity {
         });
     }
 
-
     private void fetchBookings(String societyCode) {
-        societyRef.child(societyCode).child("bookings").addValueEventListener(new ValueEventListener() {
+        DatabaseReference bookingsRef = societyRef.child(societyCode).child("facility_bookings");
+
+        bookingsRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 bookingList.clear();
-                for (DataSnapshot bookingSnapshot : snapshot.getChildren()) {
-                    FacilityBooking booking = bookingSnapshot.getValue(FacilityBooking.class);
-                    if (booking != null) {
-                        bookingList.add(booking);
+
+                // 🔁 Get today's date string in "yyyy-MM-dd" format
+                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                        .format(Calendar.getInstance().getTime());
+
+                for (DataSnapshot amenitySnapshot : snapshot.getChildren()) {
+                    for (DataSnapshot dateSnapshot : amenitySnapshot.getChildren()) {
+                        String bookingDate = dateSnapshot.getKey(); // e.g. "2025-04-18"
+                        boolean isToday = bookingDate != null && bookingDate.equals(today);
+
+                        if (!showTodayOnly || isToday) {
+                            for (DataSnapshot bookingSnapshot : dateSnapshot.getChildren()) {
+                                FacilityBooking booking = bookingSnapshot.getValue(FacilityBooking.class);
+                                if (booking != null) {
+                                    bookingList.add(booking);
+                                }
+                            }
+                        }
                     }
                 }
+
                 adapter.notifyDataSetChanged();
+
+                if (bookingList.isEmpty()) {
+                    Toast.makeText(WatchmanFacilityBookingActivity.this, "No bookings found.", Toast.LENGTH_SHORT).show();
+                }
             }
 
             @Override

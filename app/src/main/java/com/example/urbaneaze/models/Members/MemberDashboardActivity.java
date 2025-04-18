@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import com.example.urbaneaze.R;
+import com.example.urbaneaze.models.Admin.AdminMembersFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MemberDashboardActivity extends AppCompatActivity {
@@ -30,8 +31,8 @@ public class MemberDashboardActivity extends AppCompatActivity {
 
                 if (item.getItemId() == R.id.nav_home) {
                     selectedFragment = new MemberHomeFragment();
-                } else if (item.getItemId() == R.id.nav_visitors) {
-                    selectedFragment = new MemberVisitorFragment(); // Use Fragment
+                } else if (item.getItemId() == R.id.nav_members) {
+                    selectedFragment = new AdminMembersFragment(); // Use Fragment
                 } else if (item.getItemId() == R.id.nav_announcements) {
                     selectedFragment = new MemberAnnouncementFragment(); // Use Fragment
                 } else if (item.getItemId() == R.id.nav_profile) {

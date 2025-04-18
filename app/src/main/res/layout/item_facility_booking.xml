@@ -2,34 +2,55 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="12dp"
     android:background="@android:color/white"
-    android:layout_marginBottom="10dp"
-    android:elevation="3dp">
-
-    <TextView
-        android:id="@+id/txtBookedBy"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="User: "
-        android:textStyle="bold"
-        android:textColor="@android:color/black" />
-
-    <TextView
-        android:id="@+id/txtBookedDate"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Date: " />
-
-    <TextView
-        android:id="@+id/txtBookedTimeSlot"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Time: " />
+    android:padding="16dp"
+    android:layout_margin="8dp"
+    android:elevation="4dp">
 
     <TextView
         android:id="@+id/txtBookedAmenities"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Amenities: " />
+        android:text="🏋️ Amenity: Gym"
+        android:textColor="#212121"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:layout_marginBottom="6dp" />
+
+    <TextView
+        android:id="@+id/txtBookedDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="📅 Date: "
+        android:textColor="#424242"
+        android:textSize="14sp"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:id="@+id/txtBookedTimeSlot"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="⏰ Time: "
+        android:textColor="#424242"
+        android:textSize="14sp"
+        android:layout_marginBottom="4dp" />
+
+    <TextView
+        android:id="@+id/txtBookedBy"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="👤 Booked by: "
+        android:textColor="#424242"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/btnCancelBooking"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Cancel Booking"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#D32F2F"
+        android:layout_marginTop="8dp"
+        android:padding="8dp"
+        android:visibility="gone" />
 </LinearLayout>

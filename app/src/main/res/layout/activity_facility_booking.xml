@@ -1,54 +1,83 @@
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/layoutFacilityBooking"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="16dp"
+    android:background="#F5F5F5">
 
-    <com.kizitonwose.calendar.view.CalendarView
+    <!-- 🗓️ CalendarView styled -->
+    <CalendarView
         android:id="@+id/calendarView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        app:cv_dayViewResource="@layout/calendar_day" />
+        android:layout_marginBottom="16dp"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bg_card"
+        android:focusedMonthDateColor="#000000"
+        android:selectedWeekBackgroundColor="#C8E6C9"
+        android:unfocusedMonthDateColor="#9E9E9E"
+        android:weekSeparatorLineColor="#E0E0E0" />
 
+    <!-- 🏋️ Styled Spinner -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Select Amenity"
+        android:textStyle="bold"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="6dp"
+        android:textColor="#333"
+        android:textSize="14sp" />
 
     <Spinner
         android:id="@+id/spinnerAmenities"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        android:minHeight="48dp" />
+        android:layout_height="48dp"
+        android:background="@drawable/bg_spinner"
+        android:padding="10dp"
+        android:layout_marginBottom="16dp"
+        android:spinnerMode="dropdown" />
 
+    <!-- ⏰ Time Slot Header -->
     <TextView
         android:id="@+id/textAvailableSlots"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Available Time Slots"
         android:textStyle="bold"
-        android:layout_marginBottom="6dp" />
+        android:textSize="16sp"
+        android:textColor="#212121"
+        android:layout_marginBottom="8dp" />
 
+    <!-- 📅 Time Slots RecyclerView -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerTimeSlots"
         android:layout_width="match_parent"
-        android:layout_height="70dp"
-        android:orientation="horizontal"
-        android:layout_marginBottom="12dp"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="4dp"
         android:scrollbars="horizontal" />
 
+    <!-- ✅ Book Button -->
     <Button
         android:id="@+id/btnFacilityBook"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Book Slot"
+        android:textAllCaps="false"
+        android:textColor="@android:color/white"
+        android:backgroundTint="#4CAF50"
+        android:layout_marginTop="12dp"
         android:layout_marginBottom="8dp" />
 
+    <!-- ❌ Cancel Button -->
     <Button
         android:id="@+id/btnCancelBooking"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Cancel My Booking" />
-
+        android:text="Cancel My Booking"
+        android:layout_marginBottom="20dp"
+        android:textAllCaps="false"
+        android:textColor="@android:color/white"
+        android:backgroundTint="#F44336" />
 </LinearLayout>

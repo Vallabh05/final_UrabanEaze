@@ -127,7 +127,6 @@
         <service android:name=".models.Common.VisitorPopupService" />
         <receiver android:name=".models.Common.VisitorStatusReceiver" />
 
-
         <!-- Admin Login -->
         <activity
             android:name=".models.Admin.AdminLoginActivity"
@@ -138,6 +137,9 @@
 
         <activity android:name=".models.Admin.ViewComplaintsActivity"
             android:exported="true" />
+
+        <activity android:name=".models.Common.UserBookingsActivity" />
+
 
 
         <receiver android:name=".models.Common.VisitorResponseReceiver" />

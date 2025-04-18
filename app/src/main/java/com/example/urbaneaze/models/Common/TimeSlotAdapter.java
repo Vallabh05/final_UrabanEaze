@@ -1,129 +1,101 @@
 package com.example.urbaneaze.models.Common;
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.content.Context;
+import android.graphics.Color;
+import android.view.*;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.urbaneaze.R;
-import com.google.firebase.auth.FirebaseAuth;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSlotViewHolder> {
+public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.ViewHolder> {
 
-    private final List<TimeSlot> timeSlots;
-    private final OnSlotSelectedListener listener;
-    private final String currentUserId;
-    private int selectedPosition = -1;
+    private final Context context;
+    private final List<String> timeSlots;
+    private List<String> selectedSlots = new ArrayList<>();
+    private List<String> bookedSlots = new ArrayList<>();
+    private final OnSlotClickListener listener;
 
-    public TimeSlotAdapter(List<TimeSlot> timeSlots, OnSlotSelectedListener listener) {
-        this.timeSlots = timeSlots;
+    public interface OnSlotClickListener {
+        void onSlotClick(String slot);
+    }
+
+    public TimeSlotAdapter(Context context,
+                           List<String> timeSlots,
+                           OnSlotClickListener listener) {
+        this.context = context;
+        this.timeSlots = timeSlots != null ? timeSlots : new ArrayList<>();
         this.listener = listener;
-        this.currentUserId = FirebaseAuth.getInstance().getUid(); // Get current user ID
+    }
+
+    public void setDisabledSlots(List<String> newBooked) {
+        bookedSlots = newBooked != null ? new ArrayList<>(newBooked) : new ArrayList<>();
+        notifyDataSetChanged();
+    }
+
+    public void setSelectedSlots(List<String> newSelected) {
+        selectedSlots = newSelected != null ? new ArrayList<>(newSelected) : new ArrayList<>();
+        notifyDataSetChanged();
     }
 
     @NonNull
     @Override
-    public TimeSlotViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_slot, parent, false);
-        return new TimeSlotViewHolder(view);
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(context)
+                .inflate(R.layout.item_slot, parent, false);
+        return new ViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull TimeSlotViewHolder holder, int position) {
-        TimeSlot slot = timeSlots.get(position);
-        String timeRange = formatHour(slot.getStartHour()) + " - " + formatHour(slot.getEndHour());
-        holder.timeText.setText(timeRange);
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        String slot = timeSlots.get(position);
+        holder.timeText.setText(slot);
 
-        boolean isMine = slot.isBooked() && currentUserId != null && currentUserId.equals(slot.getUserId());
+        boolean isBooked = bookedSlots.contains(slot);
+        boolean isSelected = selectedSlots.contains(slot);
 
-        if (slot.isBooked()) {
-            if (isMine) {
-                // Booked by current user — allow selection
-                holder.itemView.setEnabled(true);
-
-                if (selectedPosition == position) {
-                    holder.itemView.setBackgroundResource(R.drawable.bg_slot_selected);
-                    holder.timeText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.white));
-                } else {
-                    holder.itemView.setBackgroundResource(R.drawable.bg_slot_mine); // Custom bg for own booking
-                    holder.timeText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.black));
-                }
-
-                holder.itemView.setOnClickListener(v -> {
-                    int adapterPosition = holder.getAdapterPosition();
-                    if (adapterPosition == RecyclerView.NO_POSITION) return;
-
-                    int previousSelected = selectedPosition;
-                    selectedPosition = adapterPosition;
-
-                    notifyItemChanged(previousSelected);
-                    notifyItemChanged(selectedPosition);
-
-                    TimeSlot selectedSlot = timeSlots.get(adapterPosition);
-                    listener.onSlotSelected(selectedSlot.getStartHour(), selectedSlot.getEndHour());
-                });
-            } else {
-                // Booked by others — disable
-                holder.itemView.setEnabled(false);
-                holder.itemView.setBackgroundResource(R.drawable.bg_slot_booked);
-                holder.timeText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.darker_gray));
-            }
+        if (isBooked) {
+            holder.itemView.setEnabled(false);
+            holder.itemView.setAlpha(0.5f);
+            holder.timeText.setBackgroundResource(R.drawable.bg_slot_booked);
+            holder.timeText.setTextColor(Color.DKGRAY);
+            holder.itemView.setOnClickListener(null);
         } else {
-            // Available
             holder.itemView.setEnabled(true);
-            if (selectedPosition == position) {
-                holder.itemView.setBackgroundResource(R.drawable.bg_slot_selected);
-                holder.timeText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.white));
+            holder.itemView.setAlpha(1f);
+
+            if (isSelected) {
+                holder.timeText.setBackgroundResource(R.drawable.bg_slot_selected);
+                holder.timeText.setTextColor(Color.WHITE);
             } else {
-                holder.itemView.setBackgroundResource(R.drawable.bg_slot_available);
-                holder.timeText.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.black));
+                holder.timeText.setBackgroundResource(R.drawable.bg_slot_available);
+                holder.timeText.setTextColor(Color.BLACK);
             }
 
             holder.itemView.setOnClickListener(v -> {
-                int adapterPosition = holder.getAdapterPosition();
-                if (adapterPosition == RecyclerView.NO_POSITION) return;
-
-                int previousSelected = selectedPosition;
-                selectedPosition = adapterPosition;
-
-                notifyItemChanged(previousSelected);
-                notifyItemChanged(selectedPosition);
-
-                TimeSlot selectedSlot = timeSlots.get(adapterPosition);
-                listener.onSlotSelected(selectedSlot.getStartHour(), selectedSlot.getEndHour());
+                if (listener != null) {
+                    listener.onSlotClick(slot);
+                }
             });
         }
     }
 
     @Override
     public int getItemCount() {
-        return timeSlots.size();
+        return timeSlots != null ? timeSlots.size() : 0;
     }
 
-    static class TimeSlotViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView timeText;
 
-        public TimeSlotViewHolder(@NonNull View itemView) {
+        public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            timeText = itemView.findViewById(R.id.tvSlotTime);
+            timeText = itemView.findViewById(R.id.timeSlotText);
         }
-    }
-
-    public interface OnSlotSelectedListener {
-        void onSlotSelected(int startHour, int endHour);
-    }
-
-    // Helper: Format hour to AM/PM
-    private String formatHour(int hour) {
-        if (hour == 0) return "12 AM";
-        if (hour == 12) return "12 PM";
-        if (hour < 12) return hour + " AM";
-        return (hour - 12) + " PM";
     }
 }

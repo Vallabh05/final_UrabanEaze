@@ -14,7 +14,7 @@ import com.google.firebase.database.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-public class ViewFacilityBookingsActivity extends AppCompatActivity {
+public class ViewFacilityBookingsActivity extends AppCompatActivity implements FacilityBookingAdapter.OnCancelRequestListener {
 
     private RecyclerView recyclerView;
     private FacilityBookingAdapter adapter;
@@ -24,9 +24,9 @@ public class ViewFacilityBookingsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(com.example.urbaneaze.R.layout.activity_view_facility_bookings);
+        setContentView(R.layout.activity_view_facility_bookings);
 
-        // ✅ Optional toolbar back button
+        // ✅ Toolbar back button
         if (getSupportActionBar() != null) {
             getSupportActionBar().setTitle("Facility Bookings");
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
@@ -34,7 +34,9 @@ public class ViewFacilityBookingsActivity extends AppCompatActivity {
 
         recyclerView = findViewById(R.id.facilityBookingsRecyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new FacilityBookingAdapter(this, bookingList);
+
+        // Pass the listener (this)
+        adapter = new FacilityBookingAdapter(this, bookingList, this);
         recyclerView.setAdapter(adapter);
 
         bookingRef = FirebaseDatabase.getInstance().getReference("facility_bookings");
@@ -45,7 +47,7 @@ public class ViewFacilityBookingsActivity extends AppCompatActivity {
     // ✅ Handle back arrow from toolbar
     @Override
     public boolean onSupportNavigateUp() {
-        finish(); // Go back to dashboard
+        finish();
         return true;
     }
 
@@ -79,5 +81,23 @@ public class ViewFacilityBookingsActivity extends AppCompatActivity {
                 Toast.makeText(ViewFacilityBookingsActivity.this, "Failed to load bookings.", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    // ✅ This is the required method from the OnCancelRequestListener interface
+    @Override
+    public void onCancelRequested(FacilityBooking booking) {
+        if (booking != null && booking.getId() != null) {
+            DatabaseReference ref = FirebaseDatabase.getInstance()
+                    .getReference("facility_bookings")
+                    .child(booking.getId());
+
+            ref.removeValue().addOnSuccessListener(unused -> {
+                Toast.makeText(this, "Booking cancelled", Toast.LENGTH_SHORT).show();
+                bookingList.remove(booking);
+                adapter.notifyDataSetChanged();
+            }).addOnFailureListener(e -> {
+                Toast.makeText(this, "Failed to cancel booking", Toast.LENGTH_SHORT).show();
+            });
+        }
     }
 }

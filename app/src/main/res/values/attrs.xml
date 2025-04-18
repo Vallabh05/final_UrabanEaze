@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="DashboardCard">
+        <attr name="cardIconSrc" format="reference" />
+        <attr name="cardIconTint" format="color" />
+        <attr name="cardTitle" format="string" />
+    </declare-styleable>
+</resources>

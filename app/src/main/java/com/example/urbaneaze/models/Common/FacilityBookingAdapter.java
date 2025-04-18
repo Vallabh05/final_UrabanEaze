@@ -2,16 +2,17 @@ package com.example.urbaneaze.models.Common;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.urbaneaze.R;
+import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,10 +21,18 @@ public class FacilityBookingAdapter extends RecyclerView.Adapter<FacilityBooking
 
     private final Context context;
     private List<FacilityBooking> bookingList;
+    private final String currentUserId;
+    private final OnCancelRequestListener cancelListener;
 
-    public FacilityBookingAdapter(Context context, List<FacilityBooking> bookingList) {
+    public interface OnCancelRequestListener {
+        void onCancelRequested(FacilityBooking booking);
+    }
+
+    public FacilityBookingAdapter(Context context, List<FacilityBooking> bookingList, OnCancelRequestListener listener) {
         this.context = context;
         this.bookingList = bookingList != null ? bookingList : new ArrayList<>();
+        this.cancelListener = listener;
+        this.currentUserId = FirebaseAuth.getInstance().getUid();
     }
 
     @NonNull
@@ -39,15 +48,21 @@ public class FacilityBookingAdapter extends RecyclerView.Adapter<FacilityBooking
         FacilityBooking booking = bookingList.get(position);
 
         holder.txtBookedBy.setText("User: " + safe(booking.getUserName()));
-        holder.txtBookingDate.setText("Date: " + safe(booking.getSelectedDate()));
-        holder.txtBookingTime.setText("Time: " + safe(booking.getSelectedTime()));
+        holder.txtBookingDate.setText("Date: " + safe(booking.getDate()));
+        holder.txtBookingTime.setText("Time: " + formatTime(booking.getStartTime(), booking.getEndTime()));
+        holder.txtBookedAmenities.setText("Amenity: " + safe(booking.getAmenity()));
 
-        List<String> amenities = booking.getSelectedAmenities();
-        if (amenities != null && !amenities.isEmpty()) {
-            holder.txtBookedAmenities.setText("Amenities: " + TextUtils.join(", ", amenities));
+        if (cancelListener != null && booking.getUserId() != null && booking.getUserId().equals(currentUserId)) {
+            holder.btnCancel.setVisibility(View.VISIBLE);
+            holder.btnCancel.setOnClickListener(v -> cancelListener.onCancelRequested(booking));
         } else {
-            holder.txtBookedAmenities.setText("Amenities: None");
+            holder.btnCancel.setVisibility(View.GONE);
         }
+
+        // Disable click on card itself
+        holder.itemView.setOnClickListener(null);
+        holder.itemView.setEnabled(false);
+        holder.itemView.setAlpha(1f);
     }
 
     @Override
@@ -64,8 +79,13 @@ public class FacilityBookingAdapter extends RecyclerView.Adapter<FacilityBooking
         return value != null ? value : "N/A";
     }
 
+    private String formatTime(int start, int end) {
+        return String.format("%02d:00 - %02d:00", start, end);
+    }
+
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView txtBookedBy, txtBookingDate, txtBookingTime, txtBookedAmenities;
+        Button btnCancel;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -73,6 +93,7 @@ public class FacilityBookingAdapter extends RecyclerView.Adapter<FacilityBooking
             txtBookingDate = itemView.findViewById(R.id.txtBookedDate);
             txtBookingTime = itemView.findViewById(R.id.txtBookedTimeSlot);
             txtBookedAmenities = itemView.findViewById(R.id.txtBookedAmenities);
+            btnCancel = itemView.findViewById(R.id.btnCancelBooking);
         }
     }
 }

@@ -12,9 +12,9 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.Toast;
 
+import androidx.cardview.widget.CardView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
@@ -40,25 +40,25 @@ public class WatchmenHomeFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_watchmen_home, container, false);
 
-        Button btnFacilityBooking = view.findViewById(R.id.btnFacilityBooking);
-        Button btnShowCarLogs = view.findViewById(R.id.btnShowCarLogs);
-        Button btnCarLogs = view.findViewById(R.id.btnCarLogs);
+        CardView cardFacilityBooking = view.findViewById(R.id.cardFacilityBooking);
+        CardView cardShowCarLogs = view.findViewById(R.id.cardShowCarLogs);
+        CardView cardCarLogs = view.findViewById(R.id.cardCarLogs);
 
         if (!hasStartedService) {
             fetchSocietyCodeAndStartService();
         }
 
-        btnFacilityBooking.setOnClickListener(v -> {
+        cardFacilityBooking.setOnClickListener(v -> {
             Intent intent = new Intent(getActivity(), WatchmanFacilityBookingActivity.class);
             startActivity(intent);
         });
 
-        btnShowCarLogs.setOnClickListener(v -> {
+        cardShowCarLogs.setOnClickListener(v -> {
             Intent intent = new Intent(getActivity(), CarLogsActivity.class);
             startActivity(intent);
         });
 
-        btnCarLogs.setOnClickListener(v -> {
+        cardCarLogs.setOnClickListener(v -> {
             Intent intent = new Intent(getActivity(), CarEntryActivity.class);
             startActivity(intent);
         });

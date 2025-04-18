@@ -3,20 +3,66 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="16dp"
+    android:background="#FAFAFA">
 
+    <!-- Title -->
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Facility Bookings"
-        android:textSize="20sp"
+        android:textSize="22sp"
         android:textStyle="bold"
-        android:layout_gravity="center"
-        android:paddingBottom="10dp"/>
+        android:textColor="#212121"
+        android:gravity="center"
+        android:paddingBottom="12dp"
+        android:layout_marginTop="40dp"/>
 
+    <!-- Toggle Filter Switch -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical|end"
+        android:padding="12dp"
+        android:background="@android:color/white"
+        android:elevation="2dp"
+        android:layout_marginBottom="12dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginHorizontal="2dp"
+        android:paddingHorizontal="16dp"
+        android:backgroundTint="#FFFFFF"
+        android:clipToPadding="false"
+        android:layout_gravity="center_horizontal"
+        android:layoutDirection="ltr"
+        android:baselineAligned="false">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Show only today's bookings"
+            android:textSize="16sp"
+            android:textColor="#555555"
+            android:layout_marginEnd="25dp" />
+
+        <Switch
+            android:id="@+id/switchTodayOnly"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:thumbTint="@android:color/holo_blue_light"
+            android:layout_marginEnd="45dp"
+            android:trackTint="#D0D0D0" />
+    </LinearLayout>
+
+    <!-- Booking List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewBookings"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:scrollbars="vertical"/>
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp"
+        android:scrollbars="vertical"
+        android:background="@android:color/white"
+        android:elevation="1dp" />
 </LinearLayout>
