@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="@color/white">
+    android:background="@drawable/urban_gradient">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -54,14 +54,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:orientation="vertical"
-                    android:gravity="center">
+                    android:gravity="center"
+
+                    >
 
                     <ImageButton
                         android:id="@+id/approveMembersButton"
                         android:layout_width="64dp"
                         android:layout_height="64dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/ic_launcher_foreground"
+                        android:src="@drawable/ic_approve_members"
                         app:tint="@color/blue" />
 
                     <TextView
@@ -92,7 +94,7 @@
                         android:layout_width="64dp"
                         android:layout_height="64dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/ic_launcher_foreground"
+                        android:src="@drawable/ic_complaints"
                         app:tint="@color/red" />
 
                     <TextView
@@ -132,7 +134,7 @@
                         android:layout_width="64dp"
                         android:layout_height="64dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/ic_launcher_foreground"
+                        android:src="@drawable/ic_book_facility"
                         app:tint="@color/green" />
 
                     <TextView
@@ -163,7 +165,7 @@
                         android:layout_width="64dp"
                         android:layout_height="64dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/ic_launcher_foreground"
+                        android:src="@drawable/ic_announcement"
                         app:tint="@color/orange" />
 
                     <TextView
@@ -204,7 +206,7 @@
                         android:layout_width="64dp"
                         android:layout_height="64dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/ic_launcher_foreground"
+                        android:src="@drawable/ic_manage_payments"
                         app:tint="@color/purple_500" />
 
                     <TextView
@@ -236,7 +238,7 @@
                         android:layout_width="64dp"
                         android:layout_height="64dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/ic_launcher_foreground"
+                        android:src="@drawable/ic_payments_history"
                         app:tint="@color/red" />
 
                     <TextView
@@ -276,13 +278,13 @@
                     android:layout_width="64dp"
                     android:layout_height="64dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/ic_launcher_foreground"
+                    android:src="@drawable/ic_view_bookings"
                     app:tint="@color/purple_500" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="View Bookings"
+                    android:text="view bookings"
                     android:textSize="14sp"
                     android:textColor="@color/black"
                     android:paddingTop="8dp" />
@@ -307,13 +309,13 @@
                     android:layout_width="64dp"
                     android:layout_height="64dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/ic_launcher_foreground"
+                    android:src="@drawable/ic_car_logs"
                     app:tint="@color/purple_500" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="View Bookings"
+                    android:text="show car logs"
                     android:textSize="14sp"
                     android:textColor="@color/black"
                     android:paddingTop="8dp" />

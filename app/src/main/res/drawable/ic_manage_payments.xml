@@ -1,4 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
-<ic_manage_payments xmlns:android="http://schemas.android.com/apk/res/android">
-
-</ic_manage_payments>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#673AB7"
+        android:pathData="M12,1C5.93,1 1,5.93 1,12s4.93,11 11,11 11,-4.93 11,-11S18.07,1 12,1zm1,17.93c-2.83,-0.48 -5,-2.94 -5,-5.93h2a3,3 0,0 0,3 3v2.93zM17.93,13H15a3,3 0,0 0,-3 -3V8.07c2.83,0.48 5,2.94 5,5.93z" />
+</vector>
