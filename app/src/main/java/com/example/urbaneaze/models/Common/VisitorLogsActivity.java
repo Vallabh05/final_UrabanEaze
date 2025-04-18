@@ -26,6 +26,8 @@ public class VisitorLogsActivity extends AppCompatActivity {
     private VisitorLogAdapter adapter;
     private List<VisitorRequest> visitorLogs = new ArrayList<>();
     private String societyCode;
+    private String userRole;
+    private String userFlat;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,9 +37,11 @@ public class VisitorLogsActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.logsRecyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        // Get societyCode from SharedPreferences
+        // Get user info from SharedPreferences
         SharedPreferences sharedPreferences = getSharedPreferences("UserSession", Context.MODE_PRIVATE);
         societyCode = sharedPreferences.getString("societyCode", "");
+        userRole = sharedPreferences.getString("role", "");
+        userFlat = sharedPreferences.getString("flatNumber", "");
 
         // Initialize adapter
         adapter = new VisitorLogAdapter(this, visitorLogs);
@@ -56,25 +60,25 @@ public class VisitorLogsActivity extends AppCompatActivity {
         DatabaseReference ref = FirebaseDatabase.getInstance().getReference()
                 .child("societies").child(societyCode).child("visitorLogs");
 
-        // Fetch visitor logs data from Firebase
         ref.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 visitorLogs.clear();
 
-                // Ensure the data structure is correct
                 if (snapshot.exists()) {
                     for (DataSnapshot snap : snapshot.getChildren()) {
                         VisitorRequest visitor = snap.getValue(VisitorRequest.class);
                         if (visitor != null) {
-                            visitorLogs.add(visitor);
+                            if ("watchman".equals(userRole) ||
+                                    (userFlat != null && userFlat.equals(visitor.getFlat()))) {
+                                visitorLogs.add(visitor);
+                            }
                         }
                     }
                 } else {
                     Log.w("VisitorLogsActivity", "No logs found for this society.");
                 }
 
-                // Notify adapter after updating the data
                 adapter.notifyDataSetChanged();
             }
 

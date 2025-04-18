@@ -9,20 +9,24 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
-
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.cardview.widget.CardView;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-
 import com.example.urbaneaze.R;
+import com.example.urbaneaze.models.Common.VisitorLogsActivity;
+import com.example.urbaneaze.models.Common.VisitorRequest;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.*;
 
+import java.util.HashSet;
 import java.util.Set;
 
 public class WatchmenHomeFragment extends Fragment {
@@ -30,10 +34,10 @@ public class WatchmenHomeFragment extends Fragment {
     private String societyCode;
     private boolean hasStartedService = false;
     private static final int REQUEST_BLUETOOTH_PERMISSION = 1001;
+    private DatabaseReference visitorRequestRef;
+    private final Set<String> shownVisitorIds = new HashSet<>();
 
-    public WatchmenHomeFragment() {
-        // Required empty public constructor
-    }
+    public WatchmenHomeFragment() {}
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -43,6 +47,12 @@ public class WatchmenHomeFragment extends Fragment {
         CardView cardFacilityBooking = view.findViewById(R.id.cardFacilityBooking);
         CardView cardShowCarLogs = view.findViewById(R.id.cardShowCarLogs);
         CardView cardCarLogs = view.findViewById(R.id.cardCarLogs);
+        CardView visitorLogsCard = view.findViewById(R.id.cardViewVisitorLogs);
+
+        visitorLogsCard.setOnClickListener(v -> {
+            Intent intent = new Intent(getActivity(), VisitorLogsActivity.class);
+            startActivity(intent);
+        });
 
         if (!hasStartedService) {
             fetchSocietyCodeAndStartService();
@@ -62,6 +72,10 @@ public class WatchmenHomeFragment extends Fragment {
             Intent intent = new Intent(getActivity(), CarEntryActivity.class);
             startActivity(intent);
         });
+
+        // 🔔 Listen for approved visitor requests
+        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        listenForApprovedVisitors(userId);
 
         return view;
     }
@@ -120,5 +134,58 @@ public class WatchmenHomeFragment extends Fragment {
                 Toast.makeText(getContext(), "Failed to fetch societyCode", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void listenForApprovedVisitors(String watchmanId) {
+        DatabaseReference userRef = FirebaseDatabase.getInstance().getReference("Users").child(watchmanId);
+        userRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                societyCode = snapshot.child("societyCode").getValue(String.class);
+                if (societyCode == null || societyCode.isEmpty()) return;
+
+                visitorRequestRef = FirebaseDatabase.getInstance().getReference()
+                        .child("societies").child(societyCode).child("visitorLogs");
+
+                visitorRequestRef.orderByChild("watchmanId").equalTo(watchmanId)
+                        .addValueEventListener(new ValueEventListener() {
+                            @Override
+                            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                                for (DataSnapshot snap : snapshot.getChildren()) {
+                                    String requestId = snap.getKey();
+                                    if (requestId == null || shownVisitorIds.contains(requestId)) continue;
+
+                                    VisitorRequest request = snap.getValue(VisitorRequest.class);
+                                    if (request != null && "approved".equalsIgnoreCase(request.getStatus())) {
+                                        showApprovalAlert(request.getName(), request.getFlat());
+                                        shownVisitorIds.add(requestId);
+                                    }
+                                }
+                            }
+
+                            @Override
+                            public void onCancelled(@NonNull DatabaseError error) {
+                                Toast.makeText(getContext(), "Failed to listen for visitor approvals", Toast.LENGTH_SHORT).show();
+                            }
+                        });
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
+    }
+
+    private void showApprovalAlert(String visitorName, String flatNumber) {
+        Log.d("VisitorApproval", "Attempting to show alert... isAdded=" + isAdded());
+
+        if (isAdded() && getContext() != null) {
+            new AlertDialog.Builder(getContext())
+                    .setTitle("Visitor Approved")
+                    .setMessage("Visitor \"" + visitorName + "\" for flat " + flatNumber + " has been approved.")
+                    .setPositiveButton("OK", (dialog, which) -> dialog.dismiss())
+                    .show();
+        } else {
+            Log.w("VisitorApproval", "Fragment not attached. Skipping alert.");
+        }
     }
 }

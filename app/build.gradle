@@ -81,6 +81,7 @@ dependencies {
 
     // ⚠️ Optional: ThreetenABP kept if used elsewhere (but not needed with desugaring)
     implementation 'com.jakewharton.threetenabp:threetenabp:1.4.5'
+    implementation 'androidx.appcompat:appcompat:1.6.1' // or latest version
 
 
 

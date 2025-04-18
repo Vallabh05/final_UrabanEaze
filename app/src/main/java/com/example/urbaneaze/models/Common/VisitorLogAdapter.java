@@ -73,15 +73,15 @@ public class VisitorLogAdapter extends RecyclerView.Adapter<VisitorLogAdapter.Vi
 
     private String formatTimestamp(String timestamp) {
         try {
-            long ts = Long.parseLong(timestamp);
-            if (String.valueOf(ts).length() == 10) {
-                ts *= 1000; // convert seconds to milliseconds
-            }
-            Date date = new Date(ts);
-            return new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(date);
+            SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+            Date date = inputFormat.parse(timestamp);
+            SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault());
+            return outputFormat.format(date);
         } catch (Exception e) {
+            e.printStackTrace();
             return "Invalid date";
         }
     }
+
 
 }
