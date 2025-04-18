@@ -6,7 +6,7 @@
     android:id="@+id/dashboardSelectionLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@drawable/urban_gradient"
     tools:context=".models.Login.DashboardSelectionActivity">
 
     <!-- 🏢 App Logo / Mascot -->
@@ -15,9 +15,9 @@
         android:layout_width="120dp"
         android:layout_height="120dp"
         android:layout_marginTop="60dp"
-        android:src="@drawable/ic_society"
+        android:src="@drawable/ic_urban_logo"
         android:contentDescription="App Mascot"
-        app:tint="@color/primary"
+
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -43,7 +43,7 @@
         android:layout_height="wrap_content"
         android:text="Choose how you want to begin"
         android:textSize="16sp"
-        android:textColor="@color/gray"
+        android:textColor="@color/colorPrimary"
         android:layout_marginTop="4dp"
         app:layout_constraintTop_toBottomOf="@id/titleText"
         app:layout_constraintStart_toStartOf="parent"
@@ -111,16 +111,18 @@
 
     <!-- 🚪 Logout -->
     <com.google.android.material.button.MaterialButton
+        app:icon="@drawable/ic_logout_2"
+        app:iconPadding="12dp"
         android:id="@+id/logoutButton"
+        android:backgroundTint="@color/red"
         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="Logout"
         android:textAllCaps="false"
-        app:icon="@drawable/ic_password"
-        app:iconPadding="12dp"
-        android:textColor="@color/red"
-        app:strokeColor="@color/red"
+
+        android:textColor="@color/white"
+
         app:cornerRadius="16dp"
         android:layout_marginTop="20dp"
         app:layout_constraintTop_toBottomOf="@id/loginButton"

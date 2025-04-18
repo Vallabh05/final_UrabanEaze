@@ -7,7 +7,7 @@
     <color name="primary">#6200EE</color>
     <color name="primaryDark">#3700B3</color>
     <color name="primaryColor">#6200EE</color>
-    <color name="backgroundLight">#EEEEEE</color>
+
     <color name="background">#F5F5F5</color>
 
     <color name="red">#F44336</color>
@@ -20,6 +20,15 @@
     <color name="orange">#FF9800</color>
     <color name="lightGray">#D3D3D3</color>
     <color name="dark_gray">#555555</color>
+
+
+    <color name="colorPrimary">#004AAD</color>
+    <color name="colorPrimaryDark">#00318E</color>
+    <color name="colorAccent">#FFC107</color>
+    <color name="backgroundLight">#F9FAFB</color>
+    <color name="buttonColor">#FFC107</color>
+    <color name="buttonText">#000000</color>
+
     <!-- You can change this to any shade of gray -->
 
 </resources>
