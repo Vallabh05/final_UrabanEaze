@@ -23,10 +23,10 @@ import java.util.List;
 
 public class VisitorAdapter extends RecyclerView.Adapter<VisitorAdapter.VisitorViewHolder> {
 
-    private List<VisitorRequest> visitorList;
-    private String societyCode;
-    private Context context;
-    private VisitorRequestListener listener;
+    private final List<VisitorRequest> visitorList;
+    private final String societyCode;
+    private final Context context;
+    private final VisitorRequestListener listener;
 
     public interface VisitorRequestListener {
         void removeVisitorFromList(VisitorRequest visitor);
@@ -37,8 +37,6 @@ public class VisitorAdapter extends RecyclerView.Adapter<VisitorAdapter.VisitorV
         this.visitorList = visitorList;
         this.listener = listener;
 
-
-        // Retrieve societyCode from SharedPreferences
         SharedPreferences sharedPreferences = context.getSharedPreferences("UserSession", Context.MODE_PRIVATE);
         societyCode = sharedPreferences.getString("societyCode", "");
     }
@@ -53,16 +51,13 @@ public class VisitorAdapter extends RecyclerView.Adapter<VisitorAdapter.VisitorV
     @Override
     public void onBindViewHolder(@NonNull VisitorViewHolder holder, int position) {
         VisitorRequest visitor = visitorList.get(position);
-        // Log values during binding
-        Log.d("VisitorAdapter", "Name: " + visitor.getName() + ", Phone: " + visitor.getPhone());
-
 
         holder.visitorName.setText(visitor.getName());
         holder.visitorPhone.setText(visitor.getPhone());
         holder.purpose.setText(visitor.getPurpose());
         holder.flatNumber.setText("Flat: " + visitor.getFlat());
 
-        Glide.with(holder.itemView.getContext()).load(visitor.getImageUrl()).into(holder.visitorImage);
+        Glide.with(context).load(visitor.getImageUrl()).into(holder.visitorImage);
 
         holder.approveButton.setOnClickListener(v -> updateRequestStatus(visitor, "approved"));
         holder.rejectButton.setOnClickListener(v -> updateRequestStatus(visitor, "rejected"));
@@ -98,7 +93,7 @@ public class VisitorAdapter extends RecyclerView.Adapter<VisitorAdapter.VisitorV
 
         String visitorKey = visitor.getRequestId();
         if (visitorKey == null || visitorKey.isEmpty()) {
-            Log.e("VisitorAdapter", "VisitorRequest requestId is null or empty. Cannot update status.");
+            Log.e("VisitorAdapter", "VisitorRequest requestId is null or empty.");
             Toast.makeText(context, "Error: Visitor ID missing.", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -108,24 +103,24 @@ public class VisitorAdapter extends RecyclerView.Adapter<VisitorAdapter.VisitorV
                 .child("status").setValue(status)
                 .addOnSuccessListener(aVoid -> {
                     if ("approved".equals(status)) {
+                        // Add timestamp before logging
+                        long now = System.currentTimeMillis();
                         visitor.setStatus(status);
-                        Log.d("Visitor Adapter","Visitor key : " + visitorKey);
-                        // Move to visitorLogs
+                        visitor.setTimestamp(now); // ✅ for filtering
+                        visitor.setRequestId(visitorKey); // ✅ needed for future references
+
                         ref.child("societies").child(societyCode).child("visitorLogs").child(visitorKey)
                                 .setValue(visitor)
                                 .addOnSuccessListener(aVoid2 -> {
-                                    // Remove from visitorRequests
                                     ref.child("societies").child(societyCode).child("visitorRequests").child(visitorKey)
                                             .removeValue()
                                             .addOnSuccessListener(aVoid3 -> {
-                                                // Remove from list and notify
                                                 listener.removeVisitorFromList(visitor);
                                                 Toast.makeText(context, "Visitor approved and logged.", Toast.LENGTH_SHORT).show();
-                                                Log.d("VisitorAdapter", "Visitor Approved: " + visitor.getName()
-                                                        + ", Phone: " + visitor.getPhone() + ", Flat: " + visitor.getFlat());
+                                                Log.d("VisitorAdapter", "Visitor logged: " + visitor.getName());
                                             })
                                             .addOnFailureListener(e -> {
-                                                Log.e("VisitorAdapter", "Failed to remove visitor request from database", e);
+                                                Log.e("VisitorAdapter", "Failed to remove visitor request", e);
                                                 Toast.makeText(context, "Failed to remove visitor request.", Toast.LENGTH_SHORT).show();
                                             });
                                 })
@@ -134,11 +129,8 @@ public class VisitorAdapter extends RecyclerView.Adapter<VisitorAdapter.VisitorV
                                     Toast.makeText(context, "Failed to log approved visitor.", Toast.LENGTH_SHORT).show();
                                 });
                     } else if ("rejected".equals(status)) {
-                        // Remove from list & UI only
                         listener.removeVisitorFromList(visitor);
                         Toast.makeText(context, "Visitor rejected.", Toast.LENGTH_SHORT).show();
-                        Log.d("VisitorAdapter", "Visitor Rejected: " + visitor.getName()
-                                + ", Phone: " + visitor.getPhone() + ", Flat: " + visitor.getFlat());
                     }
                 })
                 .addOnFailureListener(e -> {
@@ -146,9 +138,4 @@ public class VisitorAdapter extends RecyclerView.Adapter<VisitorAdapter.VisitorV
                     Toast.makeText(context, "Failed to update visitor status.", Toast.LENGTH_SHORT).show();
                 });
     }
-
-
-
-
-
 }

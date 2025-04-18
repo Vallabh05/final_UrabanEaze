@@ -43,12 +43,12 @@ public class VisitorLogAdapter extends RecyclerView.Adapter<VisitorLogAdapter.Vi
         holder.visitorPurpose.setText("Purpose: " + visitor.getPurpose());
         holder.status.setText("Status: " + visitor.getStatus());
 
-        String formattedTime = formatTimestamp(visitor.getTimestamp());
+        String formattedTime = formatTimestamp(visitor.getTimestamp()); // Now expects long
         holder.dateTime.setText(formattedTime);
 
         Glide.with(context)
                 .load(visitor.getImageUrl())
-                .placeholder(R.drawable.placeholder_user) // fallback image
+                .placeholder(R.drawable.placeholder_user)
                 .into(holder.visitorImage);
     }
 
@@ -71,17 +71,14 @@ public class VisitorLogAdapter extends RecyclerView.Adapter<VisitorLogAdapter.Vi
         }
     }
 
-    private String formatTimestamp(String timestamp) {
+    // ✅ Updated to support long timestamp
+    private String formatTimestamp(long timestampMillis) {
         try {
-            SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-            Date date = inputFormat.parse(timestamp);
             SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault());
-            return outputFormat.format(date);
+            return outputFormat.format(new Date(timestampMillis));
         } catch (Exception e) {
             e.printStackTrace();
             return "Invalid date";
         }
     }
-
-
 }
