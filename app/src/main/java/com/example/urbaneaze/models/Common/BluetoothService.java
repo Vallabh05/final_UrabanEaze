@@ -30,6 +30,7 @@ public class BluetoothService extends Service {
     private static final UUID MY_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"); // RFCOMM SPP UUID
 
     private BluetoothAdapter bluetoothAdapter;
+    private boolean isConnected = false;
 
     @Override
     public void onCreate() {
@@ -42,7 +43,6 @@ public class BluetoothService extends Service {
             return;
         }
 
-        // Request permissions if needed (Android 6.0+)
         if (!checkBluetoothPermissions()) {
             Log.e(TAG, "Bluetooth permission not granted.");
             stopSelf();
@@ -60,63 +60,58 @@ public class BluetoothService extends Service {
                 // for ActivityCompat#requestPermissions for more details.
                 return;
             }
-            bluetoothAdapter.enable(); // Enable Bluetooth if it's off
+            bluetoothAdapter.enable();
         }
 
-        // Register for device discovery events
+        // Start discovery and register receiver
         IntentFilter filter = new IntentFilter(BluetoothDevice.ACTION_FOUND);
         registerReceiver(bluetoothReceiver, filter);
+
+        bluetoothAdapter.startDiscovery();
     }
 
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
-        return null; // We don't need binding
+        return null;
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
-        unregisterReceiver(bluetoothReceiver); // Unregister receiver when service is stopped
+        try {
+            unregisterReceiver(bluetoothReceiver);
+        } catch (IllegalArgumentException e) {
+            Log.e(TAG, "Receiver not registered", e);
+        }
     }
 
     private boolean checkBluetoothPermissions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            // Check if the ACCESS_FINE_LOCATION permission is granted (required for Bluetooth scanning on Android 6.0+)
-            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION)
-                    != PackageManager.PERMISSION_GRANTED) {
-                // Send a broadcast to request permissions in Activity
-                sendPermissionRequestBroadcast();
-                return false;
-            }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            sendPermissionRequestBroadcast();
+            return false;
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // Check for Bluetooth permissions (needed from Android 10 and above)
-            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.BLUETOOTH_SCAN)
-                    != PackageManager.PERMISSION_GRANTED) {
-                sendPermissionRequestBroadcast();
-                return false;
-            }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
+            sendPermissionRequestBroadcast();
+            return false;
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // For Android 12 and above, request Bluetooth permissions
-            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.BLUETOOTH_CONNECT)
-                    != PackageManager.PERMISSION_GRANTED ||
-                    ContextCompat.checkSelfPermission(this, android.Manifest.permission.BLUETOOTH_ADMIN)
-                            != PackageManager.PERMISSION_GRANTED) {
-                sendPermissionRequestBroadcast();
-                return false;
-            }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED ||
+                        ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_ADMIN) != PackageManager.PERMISSION_GRANTED)) {
+            sendPermissionRequestBroadcast();
+            return false;
         }
 
-        return true; // Permissions are granted
+        return true;
     }
 
     private void sendPermissionRequestBroadcast() {
         Intent intent = new Intent("REQUEST_BLUETOOTH_PERMISSION");
-        sendBroadcast(intent);  // Send broadcast to Activity
+        sendBroadcast(intent);
     }
 
     private final BroadcastReceiver bluetoothReceiver = new BroadcastReceiver() {
@@ -127,19 +122,13 @@ public class BluetoothService extends Service {
             if (BluetoothDevice.ACTION_FOUND.equals(action)) {
                 BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
 
-                // Check if the device is your HC-05 module based on MAC address or name
                 if (ActivityCompat.checkSelfPermission(BluetoothService.this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                    // TODO: Consider calling
-                    //    ActivityCompat#requestPermissions
-                    // here to request the missing permissions, and then overriding
-                    //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-                    //                                          int[] grantResults)
-                    // to handle the case where the user grants the permission. See the documentation
-                    // for ActivityCompat#requestPermissions for more details.
                     return;
                 }
-                if (device != null && device.getName() != null && device.getName().equals("HC-05")) {
-                    // Connect to the Bluetooth device (HC-05)
+
+                if (device != null && device.getName() != null && device.getName().equals("HC-05") && !isConnected) {
+                    isConnected = true;
+                    bluetoothAdapter.cancelDiscovery(); // Stop discovery once HC-05 is found
                     connectToDevice(device);
                 }
             }
@@ -147,47 +136,51 @@ public class BluetoothService extends Service {
     };
 
     private void connectToDevice(BluetoothDevice device) {
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    // Create an RFCOMM socket to the device
-                    if (ActivityCompat.checkSelfPermission(BluetoothService.this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                        // TODO: Consider calling
-                        //    ActivityCompat#requestPermissions
-                        // here to request the missing permissions, and then overriding
-                        //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-                        //                                          int[] grantResults)
-                        // to handle the case where the user grants the permission. See the documentation
-                        // for ActivityCompat#requestPermissions for more details.
-                        return;
-                    }
-                    BluetoothSocket socket = device.createRfcommSocketToServiceRecord(MY_UUID); // MY_UUID is a unique UUID for the connection
-                    socket.connect(); // Establish the connection
-
-                    // Start reading from the Bluetooth stream
-                    InputStream inputStream = socket.getInputStream();
-                    BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
-                    String line;
-
-                    // Read the data from the Bluetooth connection (RFID tag)
-                    while ((line = reader.readLine()) != null) {
-                        if (line.contains("RFID_TAG:")) {  // Make sure you match the format of the data from your Arduino
-                            String rfidTag = line.replace("RFID_TAG:", "").trim();
-                            Log.d(TAG, "RFID tag detected: " + rfidTag);
-
-                            // Broadcast the RFID tag to other components
-                            Intent rfidIntent = new Intent("RFID_TAG_RECEIVED");
-                            rfidIntent.putExtra("rfid_tag", rfidTag);
-                            sendBroadcast(rfidIntent); // Send the RFID tag via broadcast
-                        }
-                    }
-
-                    socket.close(); // Close the socket when done
-                } catch (IOException e) {
-                    Log.e(TAG, "Bluetooth connection failed", e);
+        new Thread(() -> {
+            BluetoothSocket socket = null;
+            try {
+                if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                    Log.e(TAG, "Bluetooth permission not granted.");
+                    return;
                 }
+
+                Log.d(TAG, "Attempting to connect to HC-05...");
+                socket = device.createRfcommSocketToServiceRecord(MY_UUID);
+                socket.connect();
+
+                Log.d(TAG, "Connected to HC-05.");
+
+                InputStream inputStream = socket.getInputStream();
+                BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
+                String line;
+
+                while ((line = reader.readLine()) != null) {
+                    Log.d(TAG, "Received line: " + line);  // Log the line received from HC-05
+
+                    if (line.contains("RFID_TAG:")) {
+                        String rfidTag = line.replace("RFID_TAG:", "").trim();
+                        Log.d(TAG, "RFID tag detected: " + rfidTag);
+
+                        // Send RFID tag broadcast
+                        Intent rfidIntent = new Intent("RFID_TAG_RECEIVED");
+                        rfidIntent.putExtra("rfid_tag", rfidTag);
+                        sendBroadcast(rfidIntent);
+
+                        break; // Optional: exit after one tag read
+                    }
+                }
+
+            } catch (IOException e) {
+                Log.e(TAG, "Bluetooth connection failed", e);
+            } finally {
+                try {
+                    if (socket != null) socket.close();
+                } catch (IOException e) {
+                    Log.e(TAG, "Error closing Bluetooth socket", e);
+                }
+                stopSelf(); // Stop service after done
             }
         }).start();
     }
+
 }

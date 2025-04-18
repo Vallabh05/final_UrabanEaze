@@ -4,11 +4,11 @@ public class CarEntry {
     private String rfidTag;
     private String carNumber;
     private String ownerName;
-    private long timestamp;
+    private String timestamp;
 
     public CarEntry() {} // Needed for Firebase
 
-    public CarEntry(String rfidTag, String carNumber, String ownerName, long timestamp) {
+    public CarEntry(String rfidTag, String carNumber, String ownerName, String timestamp) {
         this.rfidTag = rfidTag;
         this.carNumber = carNumber;
         this.ownerName = ownerName;
@@ -18,5 +18,5 @@ public class CarEntry {
     public String getRfidTag() { return rfidTag; }
     public String getCarNumber() { return carNumber; }
     public String getOwnerName() { return ownerName; }
-    public long getTimestamp() { return timestamp; }
+    public String getTimestamp() { return timestamp; }
 }

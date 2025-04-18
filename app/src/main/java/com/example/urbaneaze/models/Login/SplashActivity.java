@@ -130,13 +130,6 @@ public class SplashActivity extends Activity {
         });
     }
 
-    private void saveSocietyCodeToPrefs(String societyCode) {
-        SharedPreferences prefs = getSharedPreferences("UserSession", MODE_PRIVATE);
-        SharedPreferences.Editor editor = prefs.edit();
-        editor.putString("societyCode", societyCode);
-        editor.apply();
-    }
-
     private void navigateToDashboard(Class<?> activityClass) {
         Intent intent = new Intent(SplashActivity.this, activityClass);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

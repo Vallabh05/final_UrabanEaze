@@ -104,7 +104,7 @@ public class FlatCarLogsActivity extends AppCompatActivity {
     }
 
     private void fetchLogsForCars(List<String> carNumbers) {
-        db.collection("CarLogs").document(societyName).collection("Logs")
+        db.collection("").document(societyName).collection("Logs")
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {

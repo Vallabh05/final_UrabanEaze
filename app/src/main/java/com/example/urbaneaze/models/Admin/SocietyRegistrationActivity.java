@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.*;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,6 +27,7 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
     private ListView amenitiesListView;
     private ArrayAdapter<String> amenitiesAdapter;
     private List<String> amenitiesList = new ArrayList<>();
+    private EditText flatNumberField;
 
     private FirebaseAuth mAuth;
     private DatabaseReference databaseReference;
@@ -95,6 +97,8 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
         amenitiesSpinner = findViewById(com.example.urbaneaze.R.id.amenitiesSpinner);
         amenitiesListView = findViewById(com.example.urbaneaze.R.id.amenitiesListView);
         addAmenityButton = findViewById(R.id.addAmenityButton);
+        flatNumberField = findViewById(R.id.flatNumber);
+
 
         String[] amenitiesOptions = {
                 "Gym", "Swimming Pool", "Clubhouse", "Playground", "Security",
@@ -121,8 +125,11 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, amenitiesOptions);
         amenitiesSpinner.setAdapter(spinnerAdapter);
 
+
         amenitiesAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, amenitiesList);
         amenitiesListView.setAdapter(amenitiesAdapter);
+        setListViewHeightBasedOnChildren(amenitiesListView);
+
 
         addAmenityButton.setOnClickListener(v -> {
             String selectedAmenity = amenitiesSpinner.getSelectedItem().toString();
@@ -138,6 +145,25 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
         societyCodeField.setText(generatedSocietyCode);
         registerSocietyButton.setOnClickListener(v -> registerSociety(generatedSocietyCode));
     }
+    public static void setListViewHeightBasedOnChildren(ListView listView) {
+        ListAdapter listAdapter = listView.getAdapter();
+        if (listAdapter == null) {
+            return;
+        }
+
+        int totalHeight = 0;
+        for (int i = 0; i < listAdapter.getCount(); i++) {
+            View listItem = listAdapter.getView(i, null, listView);
+            listItem.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            totalHeight += listItem.getMeasuredHeight();
+        }
+
+        ViewGroup.LayoutParams params = listView.getLayoutParams();
+        params.height = totalHeight + (listView.getDividerHeight() * (listAdapter.getCount() - 1));
+        listView.setLayoutParams(params);
+        listView.requestLayout();
+    }
+
 
     private String generateSocietyCode() {
         String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -150,11 +176,12 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
         return prefix.toString() + number;
     }
 
-    private void updateUserRole(String userId, String societyCode) {
+    private void updateUserRole(String userId, String societyCode, String flatNumber) {
         DatabaseReference userRef = databaseReference.child("Users").child(userId);
         HashMap<String, Object> userData = new HashMap<>();
         userData.put("role", "admin");  // Set user as Admin
         userData.put("societyCode", societyCode);
+        userData.put("flatNumber", flatNumber);
 
         userRef.updateChildren(userData).addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
@@ -177,13 +204,16 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
         String numOfFlats = numOfFlatsField.getText().toString().trim();
         String contactPerson = contactPersonField.getText().toString();
         String contactNumber = contactNumberField.getText().toString();
+        String flatNumber = flatNumberField.getText().toString().trim();
 
-        if (TextUtils.isEmpty(societyName) || TextUtils.isEmpty(address) || TextUtils.isEmpty(numOfFlats)) {
+        if (TextUtils.isEmpty(societyName) || TextUtils.isEmpty(address) || TextUtils.isEmpty(numOfFlats)
+                || TextUtils.isEmpty(flatNumber)) {
             Toast.makeText(this, "Please fill all fields!", Toast.LENGTH_SHORT).show();
             return;
         }
 
         progressBar.setVisibility(View.VISIBLE);
+
         HashMap<String, Object> societyData = new HashMap<>();
         societyData.put("societyName", societyName);
         societyData.put("address", address);
@@ -198,10 +228,40 @@ public class SocietyRegistrationActivity extends AppCompatActivity {
         societyRef.setValue(societyData).addOnCompleteListener(task -> {
             progressBar.setVisibility(View.GONE);
             if (task.isSuccessful()) {
-                updateUserRole(userId, societyCode);
+
+                // ✅ Add admin to members with flatNumber
+                HashMap<String, Object> memberData = new HashMap<>();
+                memberData.put("role", "admin");
+                memberData.put("username", contactPerson);
+                memberData.put("flatNumber", flatNumber);
+
+                databaseReference.child("societies")
+                        .child(societyCode)
+                        .child("members")
+                        .child(userId)
+                        .setValue(memberData)
+                        .addOnCompleteListener(memberTask -> {
+                            if (memberTask.isSuccessful()) {
+
+                                // ✅ Add flat owner entry
+                                databaseReference.child("societies")
+                                        .child(societyCode)
+                                        .child("flats")
+                                        .child(flatNumber)
+                                        .setValue(contactPerson);
+
+                                // ✅ Update user role + societyCode
+                                updateUserRole(userId, societyCode, flatNumber);
+                            } else {
+                                Toast.makeText(this, "Failed to add admin to members!", Toast.LENGTH_SHORT).show();
+                            }
+                        });
+
             } else {
                 Toast.makeText(this, "Failed to register society!", Toast.LENGTH_SHORT).show();
             }
         });
     }
+
+
 }
