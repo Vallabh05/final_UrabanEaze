@@ -73,6 +73,7 @@ public class MemberHomeFragment extends Fragment {
             welcomeText.setText("Welcome, User");
         }
 
+
         // 💡 Button actions
         btnShowCarLogs.setOnClickListener(v -> startActivity(new Intent(requireContext(), FlatCarLogsActivity.class)));
         bookings.setOnClickListener(v -> startActivity(new Intent(requireContext(), UserBookingsActivity.class)));
