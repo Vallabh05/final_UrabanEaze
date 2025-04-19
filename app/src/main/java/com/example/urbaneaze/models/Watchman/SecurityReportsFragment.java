@@ -26,9 +26,8 @@ public class SecurityReportsFragment extends Fragment {
 
     private static final String TAG = "SecurityReportsFragment";
 
-    private EditText reportDescription;
+    private EditText reportTitle, reportDescription;
     private Button submitReportButton;
-    private DatabaseReference databaseRef;
     private FirebaseAuth mAuth;
 
     public SecurityReportsFragment() {
@@ -47,9 +46,9 @@ public class SecurityReportsFragment extends Fragment {
 
         // Initialize Firebase
         mAuth = FirebaseAuth.getInstance();
-        databaseRef = FirebaseDatabase.getInstance().getReference("security_reports");
 
         // Initialize UI elements
+        reportTitle = view.findViewById(R.id.reportTitle);
         reportDescription = view.findViewById(R.id.reportDescription);
         submitReportButton = view.findViewById(R.id.submitReportButton);
 
@@ -58,46 +57,95 @@ public class SecurityReportsFragment extends Fragment {
     }
 
     private void submitSecurityReport() {
+        String title = reportTitle.getText().toString().trim();
         String description = reportDescription.getText().toString().trim();
+
+        if (title.isEmpty()) {
+            Toast.makeText(requireContext(), "Please enter a title", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         if (description.isEmpty()) {
             Toast.makeText(requireContext(), "Please enter a report description", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String reportId = databaseRef.push().getKey();
-        String userId = mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getUid() : "Unknown User";
+        String userId = mAuth.getCurrentUser() != null ? mAuth.getCurrentUser().getUid() : null;
 
-        String timestamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date());
+        if (userId == null) {
+            Toast.makeText(requireContext(), "User not authenticated", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-        SecurityReport report = new SecurityReport(reportId, userId, description, timestamp);
+        DatabaseReference userRef = FirebaseDatabase.getInstance().getReference("Users").child(userId);
 
-        databaseRef.child(reportId).setValue(report)
-                .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(requireContext(), "Report submitted successfully", Toast.LENGTH_SHORT).show();
-                    reportDescription.setText(""); // Clear input field
-                })
-                .addOnFailureListener(e -> {
-                    Log.e(TAG, "Error submitting report", e);
-                    Toast.makeText(requireContext(), "Failed to submit report", Toast.LENGTH_SHORT).show();
-                });
+        userRef.get().addOnSuccessListener(snapshot -> {
+            if (snapshot.exists()) {
+                String societyCode = snapshot.child("societyCode").getValue(String.class);
+                if (societyCode == null || societyCode.isEmpty()) {
+                    Toast.makeText(requireContext(), "Society code not found", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                String timestamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date());
+                String reportId = FirebaseDatabase.getInstance()
+                        .getReference("societies")
+                        .child(societyCode)
+                        .child("security_reports")
+                        .push()
+                        .getKey();
+
+                SecurityReport report = new SecurityReport(reportId, userId, title, description, timestamp);
+
+                FirebaseDatabase.getInstance()
+                        .getReference("societies")
+                        .child(societyCode)
+                        .child("security_reports")
+                        .child(reportId)
+                        .setValue(report)
+                        .addOnSuccessListener(aVoid -> {
+                            Toast.makeText(requireContext(), "Report submitted successfully", Toast.LENGTH_SHORT).show();
+                            reportTitle.setText("");
+                            reportDescription.setText("");
+                        })
+                        .addOnFailureListener(e -> {
+                            Log.e(TAG, "Error submitting report", e);
+                            Toast.makeText(requireContext(), "Failed to submit report", Toast.LENGTH_SHORT).show();
+                        });
+
+            } else {
+                Toast.makeText(requireContext(), "User data not found", Toast.LENGTH_SHORT).show();
+            }
+        }).addOnFailureListener(e -> {
+            Log.e(TAG, "Failed to fetch user data", e);
+            Toast.makeText(requireContext(), "Something went wrong", Toast.LENGTH_SHORT).show();
+        });
     }
 
+    // Updated model class with title
     public static class SecurityReport {
         public String reportId;
         public String userId;
+        public String title;
         public String description;
-        public String timestamp;
+        public String date;
 
         public SecurityReport() {
             // Default constructor required for Firebase
         }
 
-        public SecurityReport(String reportId, String userId, String description, String timestamp) {
+        public SecurityReport(String reportId, String userId, String title, String description, String date) {
             this.reportId = reportId;
             this.userId = userId;
+            this.title = title;
             this.description = description;
-            this.timestamp = timestamp;
+            this.date = date;
         }
+
+        public String getReportId() { return reportId; }
+        public String getUserId() { return userId; }
+        public String getTitle() { return title; }
+        public String getDescription() { return description; }
+        public String getDate() { return date; }
     }
 }

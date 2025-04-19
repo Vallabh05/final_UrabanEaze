@@ -78,6 +78,13 @@
             ImageButton postAnnouncementButton = view.findViewById(R.id.postAnnouncementButton);
             ImageButton managePaymentsButton = view.findViewById(R.id.managePaymentsButton);
             ImageButton btnAdminPaymentHistory = view.findViewById(R.id.btnAdminPaymentHistory);
+            ImageButton btnViewSecurityReports = view.findViewById(R.id.btnViewSecurityReports);
+
+            btnViewSecurityReports.setOnClickListener(v -> {
+                Intent intent = new Intent(getActivity(), AdminSecurityReportsActivity.class);
+                startActivity(intent);
+            });
+
 
             viewComplaintsButton.setOnClickListener(v -> {
                 Intent intent = new Intent(getActivity(), ViewComplaintsActivity.class); // You need to create this activity

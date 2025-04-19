@@ -138,6 +138,9 @@
         <activity android:name=".models.Admin.ViewComplaintsActivity"
             android:exported="true" />
 
+        <activity android:name=".models.Admin.AdminSecurityReportsActivity" />
+
+
         <activity android:name=".models.Common.UserBookingsActivity" />
 
 

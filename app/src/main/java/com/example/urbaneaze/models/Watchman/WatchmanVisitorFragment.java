@@ -382,20 +382,27 @@ public class WatchmanVisitorFragment extends Fragment {
     }
 
     private void showStyledToast(String message, boolean approved) {
-        Toast toast = Toast.makeText(getContext(), message, Toast.LENGTH_SHORT);
+        LayoutInflater inflater = getLayoutInflater();
+        View layout = inflater.inflate(R.layout.custom_toast, null);
 
-        View view = toast.getView();
-        if (view != null) {
-            view.setBackgroundResource(approved ? R.drawable.toast_background_approved : R.drawable.toast_background_rejected);
-            TextView text = view.findViewById(android.R.id.message);
-            if (text != null) {
-                text.setTextColor(android.graphics.Color.WHITE);
-                text.setTextSize(16);
-            }
-        }
+        TextView toastText = layout.findViewById(R.id.toastMessage);
+        ImageView toastIcon = layout.findViewById(R.id.toastIcon);
 
-        toast.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 250);
+        toastText.setText(message);
+        toastIcon.setImageResource(approved ? R.drawable.ic_check_circle : R.drawable.ic_close_circle);
+        toastIcon.setColorFilter(approved ? Color.parseColor("#4CAF50") : Color.parseColor("#F44336"));
+
+        Toast toast = new Toast(requireContext());
+        toast.setDuration(Toast.LENGTH_LONG); // better for longer messages
+        toast.setView(layout);
+
+        int marginBottomPx = (int) (50 * getResources().getDisplayMetrics().density);
+        toast.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, marginBottomPx);
+
         toast.show();
     }
+
+
+
 
 }

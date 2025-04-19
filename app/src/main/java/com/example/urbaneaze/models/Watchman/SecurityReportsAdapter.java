@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,6 +15,8 @@ import com.example.urbaneaze.R;
 import java.util.ArrayList;
 
 public class SecurityReportsAdapter extends ArrayAdapter<SecurityReport> {
+    private EditText reportTitle;
+
 
     public SecurityReportsAdapter(Context context, ArrayList<SecurityReport> reports) {
         super(context, 0, reports);

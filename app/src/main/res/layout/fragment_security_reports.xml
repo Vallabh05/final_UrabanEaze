@@ -12,8 +12,19 @@
         android:textSize="22sp"
         android:textStyle="bold"
         android:layout_gravity="center"
-        android:paddingBottom="16dp"/>
+        android:paddingBottom="16dp" />
 
+    <!-- Title Input -->
+    <EditText
+        android:id="@+id/reportTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter report title"
+        android:layout_marginBottom="12dp"
+        android:inputType="textCapSentences" />
+
+
+    <!-- Description Input -->
     <EditText
         android:id="@+id/reportDescription"
         android:layout_width="match_parent"
@@ -22,8 +33,9 @@
         android:background="@android:drawable/editbox_background"
         android:gravity="top"
         android:padding="8dp"
-        android:inputType="textMultiLine"/>
+        android:inputType="textMultiLine" />
 
+    <!-- Submit Button -->
     <Button
         android:id="@+id/submitReportButton"
         android:layout_width="match_parent"
@@ -31,6 +43,6 @@
         android:text="Submit Report"
         android:layout_marginTop="16dp"
         android:backgroundTint="@color/purple_500"
-        android:textColor="@android:color/white"/>
+        android:textColor="@android:color/white" />
 
 </LinearLayout>

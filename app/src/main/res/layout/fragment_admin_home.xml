@@ -43,6 +43,7 @@
             android:gravity="center"
             android:layout_marginBottom="12dp">
 
+            <!-- Approve Members -->
             <androidx.cardview.widget.CardView
                 android:layout_width="120dp"
                 android:layout_height="140dp"
@@ -54,9 +55,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:orientation="vertical"
-                    android:gravity="center"
-
-                    >
+                    android:gravity="center">
 
                     <ImageButton
                         android:id="@+id/approveMembersButton"
@@ -76,6 +75,7 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
+            <!-- Complaints -->
             <androidx.cardview.widget.CardView
                 android:layout_width="120dp"
                 android:layout_height="140dp"
@@ -116,6 +116,7 @@
             android:gravity="center"
             android:layout_marginBottom="12dp">
 
+            <!-- Book Facility -->
             <androidx.cardview.widget.CardView
                 android:layout_width="120dp"
                 android:layout_height="140dp"
@@ -147,6 +148,7 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
+            <!-- Post Announcement -->
             <androidx.cardview.widget.CardView
                 android:layout_width="120dp"
                 android:layout_height="140dp"
@@ -252,78 +254,120 @@
             </androidx.cardview.widget.CardView>
         </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:layout_marginBottom="12dp">
+        <!-- Row 4 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="12dp">
 
-        <!-- View Bookings -->
-        <androidx.cardview.widget.CardView
-            android:layout_width="120dp"
-            android:layout_height="140dp"
-            android:layout_margin="8dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="6dp">
+            <!-- View Bookings -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="120dp"
+                android:layout_height="140dp"
+                android:layout_margin="8dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:gravity="center">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="center">
 
-                <ImageButton
-                    android:id="@+id/btnViewFacilities"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/ic_view_bookings"
-                    app:tint="@color/purple_500" />
+                    <ImageButton
+                        android:id="@+id/btnViewFacilities"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_view_bookings"
+                        app:tint="@color/purple_500" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="view bookings"
-                    android:textSize="14sp"
-                    android:textColor="@color/black"
-                    android:paddingTop="8dp" />
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
-        <!-- View Bookings -->
-        <androidx.cardview.widget.CardView
-            android:layout_width="120dp"
-            android:layout_height="140dp"
-            android:layout_margin="8dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="6dp">
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="View Bookings"
+                        android:textSize="14sp"
+                        android:textColor="@color/black"
+                        android:paddingTop="8dp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:gravity="center">
+            <!-- Car Logs -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="120dp"
+                android:layout_height="140dp"
+                android:layout_margin="8dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp">
 
-                <ImageButton
-                    android:id="@+id/btnShowCarLogs"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/ic_car_logs"
-                    app:tint="@color/purple_500" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="center">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="show car logs"
-                    android:textSize="14sp"
-                    android:textColor="@color/black"
-                    android:paddingTop="8dp" />
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
-    </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/btnShowCarLogs"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_car_logs"
+                        app:tint="@color/purple_500" />
 
-        <!-- RecyclerView (Join Requests) -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Car Logs"
+                        android:textSize="14sp"
+                        android:textColor="@color/black"
+                        android:paddingTop="8dp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+        </LinearLayout>
+
+        <!-- Row 5 - Security Reports -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginBottom="12dp">
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="120dp"
+                android:layout_height="140dp"
+                android:layout_margin="8dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="center">
+
+                    <ImageButton
+                        android:id="@+id/btnViewSecurityReports"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/reports"
+                        app:tint="@color/teal_700" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Security Reports"
+                        android:textSize="14sp"
+                        android:textColor="@color/black"
+                        android:paddingTop="8dp" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+        </LinearLayout>
+
+        <!-- Join Requests RecyclerView -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/joinRequestsRecyclerView"
             android:layout_width="match_parent"
@@ -354,6 +398,5 @@
                 android:layout_marginStart="16dp"
                 android:text="Reject Selected" />
         </LinearLayout>
-
     </LinearLayout>
 </ScrollView>
