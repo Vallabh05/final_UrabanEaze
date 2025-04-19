@@ -23,7 +23,9 @@
     import com.example.urbaneaze.models.Common.FakePaymentActivity;
     import com.example.urbaneaze.models.Common.FlatCarLogsActivity;
     import com.example.urbaneaze.models.Common.PaymentHistoryActivity;
+    import com.example.urbaneaze.models.Common.VendorListActivity;
     import com.example.urbaneaze.models.Common.ViewFacilityBookingsActivity;
+    import com.example.urbaneaze.models.Common.VisitorRequestsFragment;
     import com.google.firebase.auth.FirebaseAuth;
     import com.google.firebase.database.DataSnapshot;
     import com.google.firebase.database.DatabaseError;
@@ -38,11 +40,9 @@
 
     public class AdminHomeFragment extends Fragment {
         private DatabaseReference databaseRef;
-        private TextView societyName;
+        private TextView societyName,societyCodeText;
         private String adminSocietyCode;
-        private ImageButton btnBook,btnViewFacilities,btnShowCarLogs;
-        private final List<JoinRequest> joinRequests = new ArrayList<>();
-        private JoinRequestAdapter adapter;
+        private ImageButton btnBook,btnViewFacilities,btnShowCarLogs,btnAddVendor;
         private FirebaseAuth mAuth;
 
         @Nullable
@@ -50,32 +50,24 @@
         public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
             View view = inflater.inflate(R.layout.fragment_admin_home, container, false);
 
-            // Initialize views
-            RecyclerView joinRequestsRecyclerView = view.findViewById(R.id.joinRequestsRecyclerView);
-            joinRequestsRecyclerView.setContentDescription("List of join requests"); // Added this line
 
-            Button approveSelectedButton = view.findViewById(R.id.approveSelectedButton);
-            Button rejectSelectedButton = view.findViewById(R.id.rejectSelectedButton);
             societyName = view.findViewById(R.id.societyNameText);
+            societyCodeText = view.findViewById(R.id.societyCodeText);
             btnBook = view.findViewById(R.id.btnAdminBook);
             btnViewFacilities=view.findViewById(R.id.btnViewFacilities);
             btnShowCarLogs=view.findViewById(R.id.btnShowCarLogs);
+            btnAddVendor = view.findViewById(R.id.btnAddVendor);
             // Initialize Firebase
             mAuth = FirebaseAuth.getInstance();
             databaseRef = FirebaseDatabase.getInstance().getReference();
 
-            // Setup RecyclerView
-            joinRequestsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-            adapter = new JoinRequestAdapter(joinRequests);
-            joinRequestsRecyclerView.setAdapter(adapter);
-
             fetchAdminSocietyCode();
 
-            approveSelectedButton.setOnClickListener(v -> updateSelectedRequests("approved"));
-            rejectSelectedButton.setOnClickListener(v -> updateSelectedRequests("rejected"));
+
+
 
             ImageButton viewComplaintsButton = view.findViewById(R.id.viewComplaintsButton);
-            ImageButton postAnnouncementButton = view.findViewById(R.id.postAnnouncementButton);
+            ImageButton btnVendors = view.findViewById(R.id.btnVendors);
             ImageButton managePaymentsButton = view.findViewById(R.id.managePaymentsButton);
             ImageButton btnAdminPaymentHistory = view.findViewById(R.id.btnAdminPaymentHistory);
             ImageButton btnViewSecurityReports = view.findViewById(R.id.btnViewSecurityReports);
@@ -84,6 +76,10 @@
                 Intent intent = new Intent(getActivity(), AdminSecurityReportsActivity.class);
                 startActivity(intent);
             });
+
+            requireActivity().getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.visitorRequestContainer, new VisitorRequestsFragment())
+                    .commit();
 
 
             viewComplaintsButton.setOnClickListener(v -> {
@@ -96,12 +92,9 @@
                 startActivity(intent);
             });
 
-            postAnnouncementButton.setOnClickListener(v -> {
-                requireActivity().getSupportFragmentManager()
-                        .beginTransaction()
-                        .replace(R.id.frame_container, new AdminAnnouncementFragment()) // Use correct FrameLayout ID
-                        .addToBackStack(null)
-                        .commit();
+            btnAddVendor.setOnClickListener(v -> {
+                Intent intent = new Intent(getActivity(), AddVendorActivity.class); // You need to create this activity
+                startActivity(intent);
             });
 
 
@@ -112,6 +105,11 @@
 
             btnAdminPaymentHistory.setOnClickListener(v -> {
                 Intent intent = new Intent(getActivity(), PaymentHistoryActivity.class); // You need to create this activity
+                startActivity(intent);
+            });
+
+            btnVendors.setOnClickListener(v -> {
+                Intent intent = new Intent(getActivity(), VendorListActivity.class); // You need to create this activity
                 startActivity(intent);
             });
 
@@ -138,7 +136,7 @@
                             if (snapshot.exists() && snapshot.child("societyCode").exists()) {
                                 adminSocietyCode = snapshot.child("societyCode").getValue(String.class);
                                 fetchSocietyName(adminSocietyCode);
-                                fetchJoinRequests();
+                                societyCodeText.setText("Society code : "+ adminSocietyCode);
                             } else {
                                 Toast.makeText(getContext(), "Society code not found for admin", Toast.LENGTH_SHORT).show();
                             }
@@ -164,113 +162,8 @@
                     .addOnFailureListener(error -> Toast.makeText(getContext(), "Error fetching society name", Toast.LENGTH_SHORT).show());
         }
 
-        @SuppressLint("NotifyDataSetChanged")
-        private void fetchJoinRequests() {
-            if (adminSocietyCode == null || adminSocietyCode.isEmpty()) {
-                Log.e("AdminDashboard", "fetchJoinRequests: adminSocietyCode is null or empty");
-                return;
-            }
-
-            databaseRef.child("joinRequests").get().addOnSuccessListener(snapshot -> {
-                joinRequests.clear();
-                List<JoinRequest> tempRequests = new ArrayList<>();
-
-                if (!snapshot.exists()) {
-                    Log.d("AdminDashboard", "No join requests found in the database.");
-                    Toast.makeText(getContext(), "No join requests found", Toast.LENGTH_SHORT).show();
-                    adapter.notifyDataSetChanged();
-                    return;
-                }
-
-                for (DataSnapshot requestSnapshot : snapshot.getChildren()) {
-                    JoinRequest request = requestSnapshot.getValue(JoinRequest.class);
-
-                    if (request != null && "pending".equalsIgnoreCase(request.getStatus()) &&
-                            adminSocietyCode.equals(request.getSocietyCode())) {
-
-                        request.setRequestId(requestSnapshot.getKey());
-                        tempRequests.add(request);
-                    }
-                }
-
-                if (tempRequests.isEmpty()) {
-                    Toast.makeText(getContext(), "No pending requests for your society", Toast.LENGTH_SHORT).show();
-                } else {
-                    fetchUsernames(tempRequests);
-                }
-
-            }).addOnFailureListener(e -> {
-                Log.e("AdminDashboard", "Error loading requests: " + e.getMessage());
-                Toast.makeText(getContext(), "Failed to load requests", Toast.LENGTH_SHORT).show();
-            });
-        }
-
-        @SuppressLint("NotifyDataSetChanged")
-        private void fetchUsernames(List<JoinRequest> requests) {
-            final int[] completed = {0};
-
-            for (JoinRequest request : requests) {
-                databaseRef.child("Users").child(request.getUserId()).child("name")
-                        .get()
-                        .addOnSuccessListener(snapshot -> {
-                            if (snapshot.exists()) {
-                                request.setUserName(snapshot.getValue(String.class));
-                            } else {
-                                request.setUserName("Unknown");
-                            }
-
-                            completed[0]++;
-                            if (completed[0] == requests.size()) {
-                                joinRequests.clear();
-                                joinRequests.addAll(requests);
-                                adapter.notifyDataSetChanged();
-                                Log.d("AdminDashboard", "Usernames fetched and adapter updated.");
-                            }
-                        })
-                        .addOnFailureListener(e -> {
-                            Log.e("AdminDashboard", "Error fetching username: " + e.getMessage());
-                            completed[0]++;
-                            if (completed[0] == requests.size()) {
-                                joinRequests.clear();
-                                joinRequests.addAll(requests);
-                                adapter.notifyDataSetChanged();
-                            }
-                        });
-            }
-        }
 
 
 
-        @SuppressLint("NotifyDataSetChanged")
-        private void updateSelectedRequests(String newStatus) {
-            List<JoinRequest> selectedRequests = adapter.getSelectedRequests();
-            if (selectedRequests.isEmpty()) {
-                Toast.makeText(getContext(), "No requests selected", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            for (JoinRequest request : selectedRequests) {
-                String userId = request.getUserId();
-                String societyId = request.getSocietyCode();
-
-                DatabaseReference societyMembersRef = databaseRef.child("societies").child(societyId).child("members").child(userId);
-                DatabaseReference joinRequestRef = databaseRef.child("joinRequests").child(request.getRequestId());
-
-                Map<String, Object> memberData = new HashMap<>();
-                memberData.put("username", request.getUserName());
-                memberData.put("role", "member");
-
-                if ("approved".equals(newStatus)) {
-                    societyMembersRef.setValue(memberData);
-                    joinRequestRef.removeValue();
-                } else if ("rejected".equals(newStatus)) {
-                    joinRequestRef.removeValue();
-                }
-            }
-
-            joinRequests.removeAll(selectedRequests);
-            adapter.notifyDataSetChanged();
-            Toast.makeText(getContext(), "Requests " + newStatus, Toast.LENGTH_SHORT).show();
-        }
 
     }

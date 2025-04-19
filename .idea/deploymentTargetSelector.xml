@@ -15,12 +15,17 @@
           <targets>
             <Target type="DEFAULT_BOOT">
               <handle>
-                <DeviceId pluginId="PhysicalDevice" identifier="serial=96419522620033D" />
+                <DeviceId pluginId="PhysicalDevice" identifier="serial=RZCW61JBJXA" />
               </handle>
             </Target>
             <Target type="DEFAULT_BOOT">
               <handle>
-                <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\VALLABH CHIKHALE\.android\avd\Pixel.avd" />
+                <DeviceId pluginId="PhysicalDevice" identifier="serial=R9ZT407VNBT" />
+              </handle>
+            </Target>
+            <Target type="DEFAULT_BOOT">
+              <handle>
+                <DeviceId pluginId="PhysicalDevice" identifier="serial=RZCXA04W3EP" />
               </handle>
             </Target>
           </targets>

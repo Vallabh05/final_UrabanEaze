@@ -1,6 +1,8 @@
 package com.example.urbaneaze.models.Members;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,6 +23,7 @@ import com.example.urbaneaze.models.Common.FlatCarLogsActivity;
 import com.example.urbaneaze.models.Common.PaymentHistoryActivity;
 import com.example.urbaneaze.models.Common.ProfileActivity;
 import com.example.urbaneaze.models.Common.UserBookingsActivity;
+import com.example.urbaneaze.models.Common.VendorListActivity;
 import com.example.urbaneaze.models.Common.ViewFacilityBookingsActivity;
 import com.example.urbaneaze.models.Common.VisitorLogsActivity;
 import com.example.urbaneaze.models.Common.VisitorPopupService;
@@ -32,9 +35,10 @@ import com.google.firebase.auth.FirebaseUser;
 public class MemberHomeFragment extends Fragment {
 
     FirebaseAuth auth;
-    TextView welcomeText;
-    ImageButton bookings, btnBookFacility, btnPayments, btnProfile, btnLogout,btnViewVisitorLogs, btnShowCarLogs;
+    TextView welcomeText,societyCodeText;
+    ImageButton bookings, btnBookFacility, btnPayments, btnProfile, btnLogout,btnViewVisitorLogs, btnShowCarLogs,btnVendors;
     ImageButton btnPaymentHistory;
+    private String societyCode;
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -45,8 +49,12 @@ public class MemberHomeFragment extends Fragment {
 
         // ✅ Start popup listener
         requireContext().startService(new Intent(requireContext(), VisitorPopupService.class));
+        // Fetch society code from shared preferences
+        SharedPreferences sharedPreferences = requireActivity().getSharedPreferences("UserSession", getContext().MODE_PRIVATE);
+        societyCode = sharedPreferences.getString("societyCode", "");
 
         welcomeText = view.findViewById(R.id.welcomeText);
+        societyCodeText = view.findViewById(R.id.societyCodeText);
         bookings = view.findViewById(R.id.bookings);
         btnBookFacility = view.findViewById(R.id.btnBookFacility);
         btnPayments = view.findViewById(R.id.btnPayments); // 🆕
@@ -55,8 +63,12 @@ public class MemberHomeFragment extends Fragment {
         btnShowCarLogs = view.findViewById(R.id.btnShowCarLogs);
         btnPaymentHistory=view.findViewById(R.id.btnPaymentHistory);
         btnViewVisitorLogs = view.findViewById(R.id.btnViewVisitorLogs);
+        btnVendors=view.findViewById(R.id.btnVendors);
+
+
         if (user != null && user.getDisplayName() != null) {
             welcomeText.setText("Welcome, " + user.getDisplayName());
+            societyCodeText.setText("Society code : "+societyCode);
         } else {
             welcomeText.setText("Welcome, User");
         }
@@ -84,6 +96,19 @@ public class MemberHomeFragment extends Fragment {
             requireActivity().finish();
         });
 
+        btnViewVisitorLogs.setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), FlatCarLogsActivity.class); // You need to create this activity
+            startActivity(intent);
+        });
+
+        btnVendors.setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), VendorListActivity.class); // You need to create this activity
+            startActivity(intent);
+        });
+
+
         return view;
     }
+
+
 }

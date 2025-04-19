@@ -84,6 +84,10 @@
             android:name=".models.Admin.SocietyRegistrationActivity"
             android:exported="true" />
         <activity
+            android:name=".models.Admin.AddVendorActivity"
+            android:exported="true" />
+
+        <activity
             android:name=".models.Login.JoinSocietyActivity"
             android:exported="true" />
 
@@ -99,6 +103,9 @@
         <!-- Member Dashboard -->
         <activity
             android:name=".models.Common.AnnouncementsActivity"
+            android:exported="true" />
+        <activity
+            android:name=".models.Common.VendorListActivity"
             android:exported="true" />
         <activity
             android:name=".models.Common.ViewFacilityBookingsActivity"

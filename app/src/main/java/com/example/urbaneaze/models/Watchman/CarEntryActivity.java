@@ -276,7 +276,7 @@ public class CarEntryActivity extends AppCompatActivity implements CarEntryServi
             return;
         }
 
-        rootRef.child("CarRFIDTags").child(societyCode).child(rfid).removeValue()
+        rootRef.child("societies").child(societyCode).child("CarRFIDTags").child(rfid).removeValue()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
                         Toast.makeText(this, "Tag removed", Toast.LENGTH_SHORT).show();

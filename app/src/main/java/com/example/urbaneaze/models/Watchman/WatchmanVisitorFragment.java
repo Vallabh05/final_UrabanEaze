@@ -295,9 +295,15 @@ public class WatchmanVisitorFragment extends Fragment {
             return;
         }
 
-        // Assign the RFID tag and upload the visitor image only if the tag assignment is successful
-        assignTagAndUploadImage(rfid);
+        if (!hasCar) {
+            // Directly upload visitor request without assigning RFID
+            uploadVisitorImage();
+        } else {
+            // Proceed with assigning RFID tag and then uploading image
+            assignTagAndUploadImage(rfid);
+        }
     }
+
 
     private void assignTagAndUploadImage(String rfid) {
         String carNumber = etCarNumber.getText().toString().trim().toUpperCase(); // ensure uppercase for matching
