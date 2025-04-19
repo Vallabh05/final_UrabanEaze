@@ -64,6 +64,7 @@ public class WatchmenHomeFragment extends Fragment {
 
         cardShowCarLogs.setOnClickListener(v -> {
             Intent intent = new Intent(getActivity(), CarLogsActivity.class);
+            intent.putExtra("societyCode", societyCode);
             startActivity(intent);
         });
 

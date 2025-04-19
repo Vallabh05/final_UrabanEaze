@@ -4,18 +4,24 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Patterns;
+import android.view.View;
 import android.widget.*;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+
 import com.example.urbaneaze.R;
 import com.google.firebase.auth.*;
 import com.google.firebase.database.*;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    private EditText nameField, emailField, phoneField, passwordField, confirmPasswordField;
+    private EditText nameField, emailField, phoneField, passwordField, confirmPasswordField, carField;
     private RadioGroup occupancyToggle;
+    private CheckBox carAvailableCheckbox;
+    private LinearLayout carNumberContainer;
     private Button registerButton;
+
     private FirebaseAuth mAuth;
     private DatabaseReference databaseReference;
 
@@ -34,9 +40,21 @@ public class RegisterActivity extends AppCompatActivity {
         phoneField = findViewById(R.id.phoneField);
         passwordField = findViewById(R.id.passwordField);
         confirmPasswordField = findViewById(R.id.confirmPasswordField);
+        carField = findViewById(R.id.carField);
         occupancyToggle = findViewById(R.id.occupancyToggle);
+        carAvailableCheckbox = findViewById(R.id.carAvailableCheckbox);
+        carNumberContainer = findViewById(R.id.carNumberContainer);
         registerButton = findViewById(R.id.registerButton);
 
+        // Hide car field initially
+        carNumberContainer.setVisibility(View.GONE);
+
+        // Toggle car field visibility
+        carAvailableCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            carNumberContainer.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+        });
+
+        // Handle registration
         registerButton.setOnClickListener(v -> registerUser());
     }
 
@@ -47,10 +65,20 @@ public class RegisterActivity extends AppCompatActivity {
         String password = passwordField.getText().toString().trim();
         String confirmPassword = confirmPasswordField.getText().toString().trim();
 
-        // Input validation
+        // Handle car input
+        String car = carAvailableCheckbox.isChecked()
+                ? carField.getText().toString().trim().toUpperCase()
+                : "NA"; // if not available, store "NA"
+
+        // Input validations
         if (TextUtils.isEmpty(name) || TextUtils.isEmpty(email) || TextUtils.isEmpty(phone)
                 || TextUtils.isEmpty(password) || TextUtils.isEmpty(confirmPassword)) {
             Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (carAvailableCheckbox.isChecked() && TextUtils.isEmpty(car)) {
+            Toast.makeText(this, "Please enter your car number", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -69,11 +97,21 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
+        // Validate car number only if checkbox is checked
+        if (carAvailableCheckbox.isChecked()) {
+            String carPattern = "^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{4}$";
+            if (!car.matches(carPattern)) {
+                Toast.makeText(this, "Enter a valid car number (e.g., MH12AB1234)", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+
         int selectedId = occupancyToggle.getCheckedRadioButtonId();
         if (selectedId == -1) {
             Toast.makeText(this, "Please select Owner or Tenant", Toast.LENGTH_SHORT).show();
             return;
         }
+
         String occupancy = ((RadioButton) findViewById(selectedId)).getText().toString();
 
         // Register user using Firebase Auth
@@ -82,15 +120,14 @@ public class RegisterActivity extends AppCompatActivity {
                     if (task.isSuccessful()) {
                         FirebaseUser firebaseUser = mAuth.getCurrentUser();
                         if (firebaseUser != null) {
-                            // Update display name
                             UserProfileChangeRequest profileUpdate = new UserProfileChangeRequest.Builder()
                                     .setDisplayName(name)
                                     .build();
                             firebaseUser.updateProfile(profileUpdate);
 
-                            // Store user in Realtime Database
                             String userId = firebaseUser.getUid();
-                            User newUser = new User(name, email, phone, occupancy);
+                            User newUser = new User(name, email, phone, occupancy, car);
+
                             databaseReference.child(userId).setValue(newUser)
                                     .addOnSuccessListener(unused -> {
                                         Toast.makeText(this, "Registered successfully!", Toast.LENGTH_SHORT).show();
@@ -107,15 +144,16 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     public static class User {
-        public String name, email, phone, occupancy;
+        public String name, email, phone, occupancy, car;
 
         public User() {} // Needed for Firebase
 
-        public User(String name, String email, String phone, String occupancy) {
+        public User(String name, String email, String phone, String occupancy, String car) {
             this.name = name;
             this.email = email;
             this.phone = phone;
             this.occupancy = occupancy;
+            this.car = car;
         }
     }
 }

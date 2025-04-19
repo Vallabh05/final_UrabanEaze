@@ -10,7 +10,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.urbaneaze.R;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class CarLogAdapter extends RecyclerView.Adapter<CarLogAdapter.ViewHolder> {
     private List<CarLogModel> carLogs;
@@ -20,13 +23,13 @@ public class CarLogAdapter extends RecyclerView.Adapter<CarLogAdapter.ViewHolder
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvCarNumber, tvEntryType, tvTimestamp;
+        TextView tvCarNumber, tvOwner, tvTimestamp;
 
         public ViewHolder(View itemView) {
             super(itemView);
             tvCarNumber = itemView.findViewById(R.id.tvCarNumber);
-            tvEntryType = itemView.findViewById(R.id.tvEntryType);
             tvTimestamp = itemView.findViewById(R.id.tvTimestamp);
+            tvOwner = itemView.findViewById(R.id.tvOwner);
         }
     }
 
@@ -42,12 +45,24 @@ public class CarLogAdapter extends RecyclerView.Adapter<CarLogAdapter.ViewHolder
     public void onBindViewHolder(@NonNull CarLogAdapter.ViewHolder holder, int position) {
         CarLogModel log = carLogs.get(position);
         holder.tvCarNumber.setText("Car: " + log.getCarNumber());
-        holder.tvEntryType.setText("Type: " + log.getEntryType());
-        holder.tvTimestamp.setText("Time: " + log.getTimestamp());
+        holder.tvOwner.setText("Owner : " +log.getOwnerName());
+        holder.tvTimestamp.setText(formatTimestamp(log.getTimestamp()));
     }
 
     @Override
     public int getItemCount() {
         return carLogs.size();
     }
+
+    private String formatTimestamp(String timestamp) {
+        try {
+            long timeMillis = Long.parseLong(timestamp);
+            SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault());
+            Date resultDate = new Date(timeMillis);
+            return sdf.format(resultDate);
+        } catch (Exception e) {
+            return "Invalid date";
+        }
+    }
+
 }

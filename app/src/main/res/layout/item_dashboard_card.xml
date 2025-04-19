@@ -22,7 +22,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:scaleType="centerInside"
             android:src="@drawable/ic_launcher_foreground"
-            android:tint="@color/blue" />
+            app:tint="@color/blue" />
 
         <TextView
             android:id="@+id/txtDashboardTitle"

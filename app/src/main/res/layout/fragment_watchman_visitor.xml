@@ -32,7 +32,7 @@
     <Switch
         android:id="@+id/guestHasCarSwitch"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="48dp"
         android:text="Guest has a car"
         android:visibility="gone"
         android:layout_marginTop="10dp" />
@@ -42,6 +42,15 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="Enter RFID Tag"
+        android:visibility="gone"
+        android:inputType="text"
+        android:layout_marginTop="10dp" />
+
+    <EditText
+        android:id="@+id/etCarNumber"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Car Number"
         android:visibility="gone"
         android:inputType="text"
         android:layout_marginTop="10dp" />
@@ -81,13 +90,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Upload Image" />
-
-    <Button
-        android:id="@+id/scanRFIDButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Scan RFID" />
 
     <Button
         android:id="@+id/requestEntryButton"

@@ -15,6 +15,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.IBinder;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -41,15 +42,17 @@ import okhttp3.*;
 
 public class WatchmanVisitorFragment extends Fragment {
 
+    private CarEntryService.MyServiceInterface myService;
+    private boolean isBound = false;
+    private String currentRfid = "";
     private static final String TAG = "WatchmanVisitor";
-    private EditText visitorName, visitorPhone, customPurpose;
+    private EditText visitorName, visitorPhone, customPurpose,etCarNumber;
     private TextView visitorFlatTextView;
     private Spinner visitorPurpose;
-    private Button uploadImageButton, requestEntryButton, scanRFIDButton;
+    private Button uploadImageButton, requestEntryButton;
     private Uri imageUri;
     private ProgressDialog progressDialog;
     private ImageView imagePreview;
-
     private FirebaseAuth mAuth;
     private DatabaseReference databaseRef;
     private String societyCode, watchmanId;
@@ -63,6 +66,62 @@ public class WatchmanVisitorFragment extends Fragment {
     private DatabaseReference visitorLogRef;
     private ChildEventListener visitorLogListener;
     private final Set<String> shownVisitorIds = new HashSet<>();
+    private CarEntryActivity hostingActivity;
+    private final DatabaseReference rootRef = FirebaseDatabase.getInstance().getReference();
+
+
+    private final ServiceConnection connection = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            myService = (CarEntryService.MyServiceInterface) service;
+            isBound = true;
+
+            // Optional: Get current RFID
+            currentRfid = myService.getRfid();
+            updateUI(currentRfid); // Display initial value
+
+            // Register listener for RFID changes
+            myService.registerRfidChangeListener(rfidChangeListener);
+        }
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            isBound = false;
+            myService = null;
+        }
+    };
+
+    private final CarEntryService.RfidChangeListener rfidChangeListener = new CarEntryService.RfidChangeListener() {
+        @Override
+        public void onRfidChanged(String newRfid) {
+            requireActivity().runOnUiThread(() -> {
+                currentRfid = newRfid;
+                updateUI(newRfid);
+            });
+        }
+    };
+    @Override
+    public void onStart() {
+        super.onStart();
+        Intent intent = new Intent(requireContext(), CarEntryService.class);
+        requireActivity().bindService(intent, connection, Context.BIND_AUTO_CREATE);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        if (isBound && myService != null) {
+            myService.unregisterRfidChangeListener(rfidChangeListener);
+            requireActivity().unbindService(connection);
+            isBound = false;
+        }
+    }
+
+    private void updateUI(String rfid) {
+        rfidTagField.setText(rfid);
+        // Update your TextView or any UI component with the new RFID value
+        Log.d("YourFragment", "RFID Updated: " + rfid);
+    }
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -76,6 +135,18 @@ public class WatchmanVisitorFragment extends Fragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        attachVisitorLogListener();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        detachVisitorLogListener();
+    }
+
+        @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_watchman_visitor, container, false);
 
@@ -88,8 +159,8 @@ public class WatchmanVisitorFragment extends Fragment {
         requestEntryButton = view.findViewById(R.id.requestEntryButton);
         guestHasCarSwitch = view.findViewById(R.id.guestHasCarSwitch);
         rfidTagField = view.findViewById(R.id.rfidTagField);
-        scanRFIDButton = view.findViewById(R.id.scanRFIDButton);
         imagePreview = view.findViewById(R.id.imagePreview);
+        etCarNumber = view.findViewById(R.id.etCarNumber);
 
         guestHasCarSwitch.setVisibility(View.GONE);
         rfidTagField.setVisibility(View.GONE);
@@ -119,37 +190,18 @@ public class WatchmanVisitorFragment extends Fragment {
 
         guestHasCarSwitch.setOnCheckedChangeListener((b, checked) -> {
             rfidTagField.setVisibility(checked ? View.VISIBLE : View.GONE);
+            etCarNumber.setVisibility(checked ? View.VISIBLE : View.GONE);
+
         });
 
         uploadImageButton.setOnClickListener(v -> selectImage());
         requestEntryButton.setOnClickListener(v -> validateAndSubmitRequest());
-        scanRFIDButton.setOnClickListener(v -> startBluetoothScan());
         visitorFlatTextView.setOnClickListener(v -> showFlatSelectionDialog());
 
         fetchFlatNumbers();
         return view;
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        IntentFilter filter = new IntentFilter("RFID_TAG_RECEIVED");
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            requireContext().registerReceiver(rfidReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            ContextCompat.registerReceiver(requireContext(), rfidReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
-        }
-
-        attachVisitorLogListener();
-    }
-
-    @Override
-    public void onPause() {
-        super.onPause();
-        requireContext().unregisterReceiver(rfidReceiver);
-        detachVisitorLogListener();
-    }
 
     private void selectImage() {
         Intent intent = new Intent(Intent.ACTION_PICK, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
@@ -165,21 +217,6 @@ public class WatchmanVisitorFragment extends Fragment {
             imagePreview.setImageURI(imageUri);
         }
     }
-
-    private void startBluetoothScan() {
-        Intent bluetoothIntent = new Intent(requireContext(), BluetoothService.class);
-        requireContext().startService(bluetoothIntent);
-    }
-
-    private final BroadcastReceiver rfidReceiver = new BroadcastReceiver() {
-        @Override public void onReceive(Context context, Intent intent) {
-            if ("RFID_TAG_RECEIVED".equals(intent.getAction())) {
-                selectedRFIDTag = intent.getStringExtra("rfid_tag");
-                rfidTagField.setText(selectedRFIDTag);
-                Toast.makeText(getContext(), "RFID Tag Scanned: " + selectedRFIDTag, Toast.LENGTH_SHORT).show();
-            }
-        }
-    };
 
     private void fetchFlatNumbers() {
         databaseRef.child("Users")
@@ -200,6 +237,9 @@ public class WatchmanVisitorFragment extends Fragment {
                     @Override public void onCancelled(@NonNull DatabaseError error) {}
                 });
     }
+
+
+
 
     private void showFlatSelectionDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
@@ -245,13 +285,58 @@ public class WatchmanVisitorFragment extends Fragment {
             return;
         }
 
+        if (purpose.equals("Other") && customPurposeText.isEmpty()) {
+            Toast.makeText(getContext(), "Please specify a custom purpose", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         if (imageUri == null) {
             Toast.makeText(getContext(), "Please select an image", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        uploadVisitorImage();
+        // Assign the RFID tag and upload the visitor image only if the tag assignment is successful
+        assignTagAndUploadImage(rfid);
     }
+
+    private void assignTagAndUploadImage(String rfid) {
+        String carNumber = etCarNumber.getText().toString().trim().toUpperCase(); // ensure uppercase for matching
+
+        if (rfid.isEmpty() || carNumber.isEmpty()) {
+            Toast.makeText(requireContext(), "RFID and Car Number are required", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        DatabaseReference tagRef = rootRef.child("societies").child(societyCode).child("CarRFIDTags").child(rfid);
+        tagRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot tagSnap) {
+                if (tagSnap.exists()) {
+                    Toast.makeText(requireContext(), "RFID already assigned to a car", Toast.LENGTH_SHORT).show();
+                } else {
+                    // Directly assign the RFID tag with car number
+                    Map<String, Object> data = new HashMap<>();
+                    data.put("carNumber", carNumber);
+                    data.put("ownerName", ""); // Optionally set a placeholder or remove if unnecessary
+
+                    tagRef.setValue(data).addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            Toast.makeText(requireContext(), "Tag assigned successfully", Toast.LENGTH_SHORT).show();
+                            uploadVisitorImage(); // Call this only if RFID assignment is successful
+                        } else {
+                            Toast.makeText(requireContext(), "Failed to assign tag", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+            }
+
+            @Override
+            public void onCancelled(DatabaseError error) {
+                Toast.makeText(requireContext(), "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
 
     private void uploadVisitorImage() {
         progressDialog = new ProgressDialog(getContext());
