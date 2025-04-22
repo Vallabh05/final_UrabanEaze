@@ -1,34 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:padding="20dp"
-    android:orientation="vertical"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@android:color/white"
+    android:padding="24dp"
+    android:fillViewport="true">
 
-    <EditText
-        android:id="@+id/edtVendorName"
-        android:hint="Vendor Name"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
 
-    <EditText
-        android:id="@+id/edtVendorPhone"
-        android:hint="Phone Number"
-        android:inputType="phone"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        <!-- Modern single card for the form -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="6dp"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
+            android:backgroundTint="@android:color/white"
+            android:padding="20dp">
 
-    <EditText
-        android:id="@+id/edtOccupation"
-        android:hint="Occupation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginStart="5dp"
+                android:layout_marginEnd="5dp"
+                android:layout_marginBottom="5dp"
+                >
 
-    <Button
-        android:id="@+id/btnSaveVendor"
-        android:text="Save Vendor"
-        android:layout_marginTop="20dp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
-</LinearLayout>
+                <!-- Heading -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Add Vendor"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textColor="#333333"
+                    android:gravity="center"
+                    android:layout_marginBottom="20dp" />
+
+                <!-- Vendor Name -->
+                <EditText
+                    android:id="@+id/edtVendorName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Vendor Name"
+                    android:textSize="16sp"
+                    android:padding="12dp"
+                    android:background="@drawable/edit_text_background"
+                    android:inputType="textPersonName"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Phone Number -->
+                <EditText
+                    android:id="@+id/edtVendorPhone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Phone Number"
+                    android:textSize="16sp"
+                    android:padding="12dp"
+                    android:background="@drawable/edit_text_background"
+                    android:inputType="phone"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Occupation -->
+                <EditText
+                    android:id="@+id/edtOccupation"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Occupation"
+                    android:textSize="16sp"
+                    android:padding="12dp"
+                    android:background="@drawable/edit_text_background"
+                    android:inputType="text"
+                    android:layout_marginBottom="20dp" />
+
+                <!-- Save Button -->
+                <Button
+                    android:id="@+id/btnSaveVendor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Save Vendor"
+                    android:textStyle="bold"
+                    android:textColor="@android:color/white"
+                    android:backgroundTint="@color/purple_500"
+                    android:paddingVertical="14dp"
+                    android:elevation="3dp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+    </LinearLayout>
+</ScrollView>
