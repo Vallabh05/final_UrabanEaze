@@ -84,6 +84,10 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1' // or latest version
 
 
+    implementation 'com.airbnb.android:lottie:6.4.0'
+    implementation "com.airbnb.android:lottie-compose:6.1.0"
+
+
 
     // ✅ Testing
     testImplementation libs.junit
