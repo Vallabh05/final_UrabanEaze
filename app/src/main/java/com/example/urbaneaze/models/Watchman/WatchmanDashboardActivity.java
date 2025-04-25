@@ -19,6 +19,7 @@ import com.example.urbaneaze.R;
 import com.example.urbaneaze.models.Login.LoginActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class WatchmanDashboardActivity extends AppCompatActivity {
 
@@ -33,14 +34,14 @@ public class WatchmanDashboardActivity extends AppCompatActivity {
         setContentView(R.layout.activity_watchman_dashboard);
 
         mAuth = FirebaseAuth.getInstance();
+        FirebaseUser user = mAuth.getCurrentUser();
 
         welcomeText = findViewById(R.id.welcomeText);
         bottomNavigationView = findViewById(R.id.bottomNavigationView);
 
-        // Get logged-in user's email from SharedPreferences
-        SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
-        String userEmail = sharedPreferences.getString("userEmail", "User");
-        welcomeText.setText("Welcome, " + userEmail);
+        
+        
+        welcomeText.setText("Welcome, " + user.getDisplayName());
 
         checkPermissionsAndStartService();
 

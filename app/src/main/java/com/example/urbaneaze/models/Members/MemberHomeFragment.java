@@ -103,11 +103,6 @@ public class MemberHomeFragment extends Fragment {
             requireActivity().finish();
         });
 
-        btnViewVisitorLogs.setOnClickListener(v -> {
-            Intent intent = new Intent(requireContext(), FlatCarLogsActivity.class);
-            startActivity(intent);
-        });
-
         btnVendors.setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), VendorListActivity.class);
             startActivity(intent);

@@ -3,7 +3,7 @@ package com.example.urbaneaze.models.Common;
 public class Payment {
     private String amount;
     private String type;
-    private String date;
+    private String timestamp;
 
     public Payment() {
     }
@@ -11,7 +11,7 @@ public class Payment {
     public Payment(String amount, String type, String date) {
         this.amount = amount;
         this.type = type;
-        this.date = date;
+        this.timestamp = date;
     }
 
     public String getAmount() {
@@ -30,11 +30,11 @@ public class Payment {
         this.type = type;
     }
 
-    public String getDate() {
-        return date;
+    public String getTimestamp() {
+        return timestamp; // Firebase needs this
     }
 
-    public void setDate(String date) {
-        this.date = date;
+    public void setTimestamp(String timestamp) { // Firebase needs this
+        this.timestamp = timestamp;
     }
 }

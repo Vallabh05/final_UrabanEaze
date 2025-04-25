@@ -1,5 +1,7 @@
 package com.example.urbaneaze.models.Common;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -19,6 +21,7 @@ import java.util.List;
 public class PaymentHistoryActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
+    private String societyCode;
     private PaymentHistoryAdapter adapter;
     private List<Payment> paymentList;
     private DatabaseReference paymentRef;
@@ -37,8 +40,12 @@ public class PaymentHistoryActivity extends AppCompatActivity {
 
         currentUser = FirebaseAuth.getInstance().getCurrentUser();
 
+        // Fetch society code from shared preferences
+        SharedPreferences sharedPreferences = getSharedPreferences("UserSession", Context.MODE_PRIVATE);
+        societyCode = sharedPreferences.getString("societyCode", "");
+
         if (currentUser != null) {
-            paymentRef = FirebaseDatabase.getInstance().getReference("payments").child(currentUser.getUid());
+            paymentRef = FirebaseDatabase.getInstance().getReference("societies").child(societyCode).child("payments");
             fetchPayments();
         }
     }

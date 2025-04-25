@@ -34,7 +34,7 @@ public class PaymentHistoryAdapter extends RecyclerView.Adapter<PaymentHistoryAd
         Payment payment = paymentList.get(position);
         holder.txtType.setText("Type: " + payment.getType());
         holder.txtAmount.setText("Amount: ₹" + payment.getAmount());
-        holder.txtDate.setText("Date: " + payment.getDate());
+        holder.txtDate.setText("Date: " + payment.getTimestamp());
     }
 
     @Override

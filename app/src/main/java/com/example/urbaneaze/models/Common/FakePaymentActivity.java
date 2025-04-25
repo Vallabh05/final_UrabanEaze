@@ -1,5 +1,7 @@
 package com.example.urbaneaze.models.Common;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.*;
@@ -18,7 +20,7 @@ public class FakePaymentActivity extends AppCompatActivity {
     private Spinner paymentTypeSpinner;
     private EditText paymentAmountInput, paymentNoteInput;
     private Button btnMakePayment;
-
+    private String societyCode;
     private FirebaseAuth mAuth;
     private FirebaseUser currentUser;
     private DatabaseReference paymentsRef;
@@ -36,10 +38,15 @@ public class FakePaymentActivity extends AppCompatActivity {
 
         mAuth = FirebaseAuth.getInstance();
         currentUser = mAuth.getCurrentUser();
-        paymentsRef = FirebaseDatabase.getInstance().getReference("payments");
+
+        // Fetch society code from shared preferences
+        SharedPreferences sharedPreferences = getSharedPreferences("UserSession", Context.MODE_PRIVATE);
+        societyCode = sharedPreferences.getString("societyCode", "");
+
+        paymentsRef = FirebaseDatabase.getInstance().getReference("societies").child(societyCode).child("payments");
 
         // Assuming the user's society ID is stored in their user data
-        userSocietyRef = FirebaseDatabase.getInstance().getReference("users").child(currentUser.getUid()).child("societyId");
+        userSocietyRef = FirebaseDatabase.getInstance().getReference("Users").child(currentUser.getUid()).child("societyCode");
 
         setupPaymentTypes();
 
@@ -85,7 +92,7 @@ public class FakePaymentActivity extends AppCompatActivity {
 
                     // Save the payment under the society ID
                     if (paymentId != null) {
-                        paymentsRef.child(societyId).child(paymentId).setValue(paymentData)
+                        paymentsRef.child(paymentId).setValue(paymentData)
                                 .addOnSuccessListener(unused -> {
                                     Toast.makeText(this, "Payment recorded successfully", Toast.LENGTH_SHORT).show();
                                     finish(); // go back to dashboard

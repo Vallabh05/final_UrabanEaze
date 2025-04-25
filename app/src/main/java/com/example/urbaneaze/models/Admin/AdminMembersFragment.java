@@ -1,6 +1,9 @@
 package com.example.urbaneaze.models.Admin;
 
+import static android.content.Context.MODE_PRIVATE;
+
 import android.annotation.SuppressLint;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -62,11 +65,26 @@ public class AdminMembersFragment extends Fragment {
         joinRequestsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         membersRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
+        SharedPreferences sharedPreferences = requireActivity().getSharedPreferences("UserSession", MODE_PRIVATE);
+
+        String societyCode = sharedPreferences.getString("societyCode", null);
+        String role = sharedPreferences.getString("role", null);
+
+        if (societyCode != null && role != null) {
+            // Use societyCode and role here
+            Log.d("SharedPrefs", "Society Code: " + societyCode + ", Role: " + role);
+        } else {
+            // Handle case when data is missing
+            Toast.makeText(getContext(), "User session info not found", Toast.LENGTH_SHORT).show();
+        }
+
+
         requestAdapter = new JoinRequestAdapter(joinRequests);
-        membersAdapter = new MemberAdapter(membersList);
+        membersAdapter = new MemberAdapter(getContext(), membersList, role, societyCode);
 
         joinRequestsRecyclerView.setAdapter(requestAdapter);
         membersRecyclerView.setAdapter(membersAdapter);
+
 
         fetchAdminSocietyCode();
 
@@ -150,7 +168,10 @@ public class AdminMembersFragment extends Fragment {
                         }
 
                         membersLayout.setVisibility(View.VISIBLE);
-                        membersAdapter.notifyDataSetChanged();
+                        if (membersAdapter != null) {
+                            membersAdapter.notifyDataSetChanged();
+                        }
+
                     }
 
                     @Override

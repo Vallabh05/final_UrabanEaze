@@ -34,6 +34,19 @@
         private String selectedAmenity;
         private String currentUserId;
         private String societyCode;
+        private final Set<String> bookableAmenities = new HashSet<>(Arrays.asList(
+                "Gym", "Swimming Pool", "Clubhouse", "Community Hall", "Yoga Room",
+                "Spa", "Indoor Games Room", "Outdoor Sports Facilities", "Tennis Court",
+                "Basketball Court", "Badminton Court", "Library", "Movie Theater",
+                "Kid's Play Area", "Senior Citizen Zone", "Amphitheater", "Business Center",
+                "Conference Room", "Co-working Space", "Lounge", "Guest Rooms",
+                "Banquet Hall", "Private Cinema", "Sky Lounge", "Infinity Pool",
+                "Jacuzzi", "Sauna", "Steam Room", "Meditation Room", "Workshop Room",
+                "Adventure Park", "Cricket Pitch", "Golf Putting Green", "Mini Golf Course",
+                "Climbing Wall", "Virtual Gaming Zone", "Gaming Arcade", "Music Room",
+                "Dance Studio", "Art Studio", "Reading Room", "Community Kitchen",
+                "Private Dining Area"
+        ));
 
         private DatabaseReference bookingRef;
         private ValueEventListener bookingListener;
@@ -115,7 +128,7 @@
                     amenityList.clear();
                     for (DataSnapshot snap : snapshot.getChildren()) {
                         String amenity = snap.getValue(String.class);
-                        if (amenity != null) {
+                        if (amenity != null && bookableAmenities.contains(amenity)) {
                             amenityList.add(amenity);
                         }
                     }
@@ -140,7 +153,7 @@
                             public void onNothingSelected(AdapterView<?> parent) {}
                         });
                     } else {
-                        Toast.makeText(FacilityBookingActivity.this, "No amenities found", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(FacilityBookingActivity.this, "No bookable amenities found", Toast.LENGTH_SHORT).show();
                     }
                 }
 
@@ -150,6 +163,7 @@
                 }
             });
         }
+
 
         private void initTimeSlots() {
             for (int i = 6; i <= 22; i++) {

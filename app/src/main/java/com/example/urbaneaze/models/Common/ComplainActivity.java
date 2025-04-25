@@ -110,7 +110,7 @@ public class ComplainActivity extends AppCompatActivity {
                         View card = getLayoutInflater().inflate(R.layout.item_complaint, complaintContainer, false);
 
                         ((TextView) card.findViewById(R.id.textViewComplainUsername)).setText(postedName);
-                        ((TextView) card.findViewById(R.id.textViewComplainFlat)).setText("Flat No: " + flat);
+                        ((TextView) card.findViewById(R.id.textViewComplainFlat)).setText(" Flat No: " + flat);
                         ((TextView) card.findViewById(R.id.textViewComplainTimestamp)).setText(timestamp);
                         ((TextView) card.findViewById(R.id.textViewComplainTitle)).setText(title);
                         ((TextView) card.findViewById(R.id.textViewComplainMessage)).setText(message);
