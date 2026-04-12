@@ -1,69 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  UrbanEaze Obsidian — Announcement Item Card
+  Dark card · Priority-colored left border · White title · Category chip
+-->
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Card.Elevated"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_margin="8dp"
-    android:elevation="4dp"
-    android:backgroundTint="@android:color/white"
-    app:cardCornerRadius="10dp">
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginBottom="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:orientation="horizontal">
 
-        <!-- Announcement Text -->
-        <TextView
-            android:id="@+id/announcementTextView"
+        <!-- Color accent left border -->
+        <View
+            android:id="@+id/priorityBar"
+            android:layout_width="4dp"
+            android:layout_height="match_parent"
+            android:background="@color/primary_blue" />
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Announcement text"
-            android:textSize="16sp"
-            android:textColor="@android:color/black"
-            android:paddingBottom="4dp"/>
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <!-- Timestamp -->
-        <TextView
-            android:id="@+id/announcementTimestampView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Timestamp"
-            android:textSize="12sp"
-            android:textColor="#666"
-            android:paddingBottom="8dp"/>
+            <!-- Top row: Category chip + Date -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="8dp">
 
-        <!-- Image preview -->
-        <ImageView
-            android:id="@+id/fileImagePreview"
-            android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:visibility="gone"
-            android:scaleType="centerCrop"
-            android:contentDescription="Announcement file preview image"
-            android:layout_marginBottom="12dp"/>
+                <TextView
+                    android:id="@+id/categoryChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/action_chip_bg"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="General"
+                    android:textColor="@color/primary_blue_light"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"
+                    android:letterSpacing="0.06" />
 
-        <!-- PDF download button -->
-        <Button
-            android:id="@+id/downloadPdfButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Download PDF"
-            android:visibility="gone"
-            android:layout_gravity="center_horizontal"
-            android:backgroundTint="@color/purple_500"
-            android:textColor="@android:color/white"
-            android:layout_marginBottom="8dp"/>
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
 
-        <!-- Delete button -->
-        <Button
-            android:id="@+id/deleteButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Delete"
-            android:layout_gravity="center_horizontal"
-            android:backgroundTint="@android:color/holo_red_light"
-            android:textColor="@android:color/white"/>
+                <TextView
+                    android:id="@+id/dateText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Today"
+                    android:textColor="@color/text_hint"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+            <!-- Announcement title -->
+            <TextView
+                android:id="@+id/titleText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Announcement Title"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="6dp" />
+
+            <!-- Body preview -->
+            <TextView
+                android:id="@+id/bodyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Announcement body preview text here..."
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:lineSpacingMultiplier="1.4" />
+
+            <!-- Posted by -->
+            <TextView
+                android:id="@+id/postedByText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Posted by Admin"
+                android:textColor="@color/text_hint"
+                android:textSize="12sp" />
+
+        </LinearLayout>
     </LinearLayout>
+
 </androidx.cardview.widget.CardView>

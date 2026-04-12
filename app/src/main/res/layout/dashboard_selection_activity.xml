@@ -1,133 +1,334 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<!--
+  UrbanEaze Obsidian — Dashboard / Role Selection
+  Two large gradient role cards — Swiggy-style split choice
+-->
+<androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/dashboardSelectionLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/urban_gradient"
-    tools:context=".models.Login.DashboardSelectionActivity">
+    android:background="@color/surface_dim">
 
-    <!-- 🏢 App Logo / Mascot -->
-    <ImageView
-        android:id="@+id/appMascot"
-        android:layout_width="120dp"
-        android:layout_height="120dp"
-        android:layout_marginTop="60dp"
-        android:src="@drawable/ic_urban_logo"
-        android:contentDescription="App Mascot"
+    <!-- Dark hero header -->
+    <LinearLayout
+        android:id="@+id/dashHeader"
+        android:layout_width="match_parent"
+        android:layout_height="180dp"
+        android:orientation="vertical"
+        android:background="@drawable/brand_gradient"
+        android:gravity="bottom"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp">
 
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/ic_urban_logo"
+            android:contentDescription="UrbanEaze"
+            android:scaleType="centerInside"
+            android:layout_marginBottom="10dp" />
 
-    <!-- ✨ Title -->
-    <TextView
-        android:id="@+id/titleText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Welcome to UrbanEaze"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:textColor="@color/black"
-        android:layout_marginTop="16dp"
-        app:layout_constraintTop_toBottomOf="@id/appMascot"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Welcome to UrbanEaze"
+            android:textColor="#FFFFFF"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-black"
+            android:letterSpacing="-0.01" />
 
-    <!-- 📝 Subtitle -->
-    <TextView
-        android:id="@+id/subText"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Choose how you want to begin"
-        android:textSize="16sp"
-        android:textColor="@color/colorPrimary"
-        android:layout_marginTop="4dp"
-        app:layout_constraintTop_toBottomOf="@id/titleText"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="How will you use the app?"
+            android:textColor="#96BAD5"
+            android:textSize="14sp" />
 
-    <!-- 🚪 Join Society -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/joinSocietyButton"
-        style="@style/Widget.MaterialComponents.Button"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="Join Existing Society"
-        android:textAllCaps="false"
-        app:icon="@drawable/ic_person"
-        app:iconPadding="12dp"
-        app:iconTint="@color/white"
-        android:textColor="@android:color/white"
-        android:backgroundTint="@color/primary"
-        app:cornerRadius="16dp"
-        android:layout_marginTop="24dp"
-        app:layout_constraintTop_toBottomOf="@id/subText"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginHorizontal="32dp" />
+    </LinearLayout>
 
-    <!-- 🏢 Create Society -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/createSocietyButton"
-        style="@style/Widget.MaterialComponents.Button"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="Create New Society"
-        android:textAllCaps="false"
-        app:icon="@drawable/ic_society"
-        app:iconPadding="12dp"
-        app:iconTint="@color/white"
-        android:textColor="@android:color/white"
-        android:backgroundTint="@color/blue"
-        app:cornerRadius="16dp"
-        android:layout_marginTop="16dp"
-        app:layout_constraintTop_toBottomOf="@id/joinSocietyButton"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginHorizontal="32dp" />
+    <!-- Scrollable content -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingTop="180dp"
+        android:overScrollMode="never"
+        android:fillViewport="true">
 
-    <!-- 🔐 Login -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/loginButton"
-        style="@style/Widget.MaterialComponents.Button"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="Login"
-        android:textAllCaps="false"
-        app:icon="@drawable/ic_email"
-        app:iconPadding="12dp"
-        app:iconTint="@color/white"
-        android:textColor="@android:color/white"
-        android:backgroundTint="@color/green"
-        app:cornerRadius="16dp"
-        android:layout_marginTop="16dp"
-        app:layout_constraintTop_toBottomOf="@id/createSocietyButton"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginHorizontal="32dp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
 
-    <!-- 🚪 Logout -->
-    <com.google.android.material.button.MaterialButton
-        app:icon="@drawable/ic_logout_2"
-        app:iconPadding="12dp"
-        android:id="@+id/logoutButton"
-        android:backgroundTint="@color/red"
-        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="Logout"
-        android:textAllCaps="false"
+            <!-- ── Card 1: Society Admin (Coral gradient) ── -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/adminCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:cardBackgroundColor="@color/surface_base">
 
-        android:textColor="@color/white"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="24dp"
+                    android:foreground="?attr/selectableItemBackground">
 
-        app:cornerRadius="16dp"
-        android:layout_marginTop="20dp"
-        app:layout_constraintTop_toBottomOf="@id/loginButton"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginHorizontal="32dp" />
+                    <!-- Icon row with gradient background -->
+                    <LinearLayout
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/tile_gradient_coral"
+                        android:gravity="center"
+                        android:layout_marginBottom="16dp">
+                        <ImageView
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:src="@drawable/ic_society"
+                            app:tint="@color/white"
+                            android:scaleType="centerInside" />
+                    </LinearLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+                    <!-- Label chip -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="REGISTER SOCIETY"
+                        android:textColor="@color/coral_light"
+                        android:textSize="11sp"
+                        android:letterSpacing="0.12"
+                        android:textAllCaps="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginBottom="8dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Society Admin"
+                        android:textColor="@color/text_primary"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-medium" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginBottom="16dp"
+                        android:text="Register and manage your entire society. Full control over members, facilities, and security."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp"
+                        android:lineSpacingMultiplier="1.4" />
+
+                    <!-- Feature pills row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="20dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Full Control"
+                            android:textColor="@color/coral_light"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:background="@drawable/tile_gradient_coral"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="All Reports"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:background="@color/surface_high"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Approvals"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:background="@color/surface_high"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp" />
+
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/registerSocietyButton"
+                        style="@style/Button.Coral"
+                        android:text="Register My Society →"
+                        android:textAllCaps="false" />
+
+                    <!-- Legacy alias for DashboardSelectionActivity.java -->
+                    <Button
+                        android:id="@+id/createSocietyButton"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- ── Card 2: Join Society (Blue gradient) ── -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/joinCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="28dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="8dp"
+                app:cardBackgroundColor="@color/surface_base">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="24dp"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <!-- Icon -->
+                    <LinearLayout
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/tile_gradient_blue"
+                        android:gravity="center"
+                        android:layout_marginBottom="16dp">
+                        <ImageView
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:src="@drawable/ic_person"
+                            app:tint="@color/white"
+                            android:scaleType="centerInside" />
+                    </LinearLayout>
+
+                    <!-- Label chip -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="JOIN A SOCIETY"
+                        android:textColor="@color/primary_blue_light"
+                        android:textSize="11sp"
+                        android:letterSpacing="0.12"
+                        android:textAllCaps="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginBottom="8dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Member or Watchman"
+                        android:textColor="@color/text_primary"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-medium" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:layout_marginBottom="16dp"
+                        android:text="Join an existing society using a code. Book facilities, approve visitors, and stay connected."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp"
+                        android:lineSpacingMultiplier="1.4" />
+
+                    <!-- Feature pills row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="20dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Book Facility"
+                            android:textColor="@color/primary_blue_light"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:background="@drawable/tile_gradient_blue"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Visitor Alerts"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:background="@color/surface_high"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Payments"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:background="@color/surface_high"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="5dp" />
+
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/joinSocietyButton"
+                        style="@style/Button.Primary"
+                        android:text="Enter Society Code →"
+                        android:textAllCaps="false" />
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Bottom help + version -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <Button
+                    style="@style/Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Need help?"
+                    android:textAllCaps="false"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="UrbanEaze v2.0"
+                    android:textColor="@color/text_hint"
+                    android:textSize="11sp"
+                    android:layout_marginTop="4dp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

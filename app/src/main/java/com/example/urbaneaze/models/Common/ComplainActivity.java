@@ -46,11 +46,18 @@ public class ComplainActivity extends AppCompatActivity {
         btnPostComplain = findViewById(R.id.btnPostComplain);
         complaintContainer = findViewById(R.id.complaintContainer);
 
-        // Fetch shared preferences
-        SharedPreferences prefs = getSharedPreferences("UserPrefs", MODE_PRIVATE);
-        name = prefs.getString("name", "Unknown");
-        flatNumber = prefs.getString("flatNumber", "Unknown");
-        societyCode = prefs.getString("societyCode", "");
+        // ✅ BUG-16 fix: read from UserPrefs first; fall back to UserSession (the authoritative store)
+        SharedPreferences userPrefs = getSharedPreferences("UserPrefs", MODE_PRIVATE);
+        SharedPreferences userSession = getSharedPreferences("UserSession", MODE_PRIVATE);
+
+        name = userPrefs.getString("name", "");
+        if (name.isEmpty()) name = userSession.getString("name", "Unknown");
+
+        flatNumber = userPrefs.getString("flatNumber", "");
+        if (flatNumber.isEmpty()) flatNumber = userSession.getString("flatNumber", "Unknown");
+
+        societyCode = userPrefs.getString("societyCode", "");
+        if (societyCode.isEmpty()) societyCode = userSession.getString("societyCode", "");
 
         // Firebase reference
         complaintsRef = FirebaseDatabase.getInstance().getReference()

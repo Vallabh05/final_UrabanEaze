@@ -1,46 +1,226 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- ═══════════════════════════════════════════════════════
+         UrbanEaze Obsidian — Style Library
+         Dark Premium | Neumorphic Depth | Gradient CTAs
+         ═══════════════════════════════════════════════════════ -->
 
-    <style name="Button.Modern">
+    <!-- ── Buttons ──────────────────────────────────────────── -->
+
+    <!-- Primary CTA: Electric Blue→Purple gradient, pill-shaped, white ExtraBold -->
+    <style name="Button.Primary" parent="Widget.MaterialComponents.Button">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@drawable/button_primary</item>
-        <item name="android:textColor">@android:color/white</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:background">@drawable/btn_gradient_primary</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:padding">12dp</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="cornerRadius">28dp</item>
+        <item name="android:elevation">8dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="rippleColor">@color/ripple_blue</item>
     </style>
 
-    <!-- Base App Theme -->
-    <style name="Theme.UrbanEaze" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Customize your theme here -->
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryVariant">@color/blue</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/green</item>
-        <item name="colorOnSecondary">@color/white</item>
-        <item name="android:windowBackground">@color/white</item>
-        <item name="android:textColor">@color/black</item>
-        <item name="android:buttonStyle">@style/Widget.MaterialComponents.Button</item>
+    <!-- Coral CTA: For urgent/payment actions -->
+    <style name="Button.Coral" parent="Widget.MaterialComponents.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:background">@drawable/btn_gradient_coral</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">28dp</item>
+        <item name="android:elevation">8dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="rippleColor">@color/ripple_coral</item>
+    </style>
+
+    <!-- Outline / Ghost: for secondary actions -->
+    <style name="Button.Outline" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:textColor">@color/primary_blue_light</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="strokeColor">@color/primary_blue</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="cornerRadius">28dp</item>
+        <item name="rippleColor">@color/ripple_blue</item>
+    </style>
+
+    <!-- Text-only link button -->
+    <style name="Button.Text" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:textColor">@color/coral_light</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="rippleColor">@color/ripple_coral</item>
+    </style>
+
+    <!-- Small action chip (for filter tabs, chips) -->
+    <style name="Button.Chip" parent="Widget.MaterialComponents.Button">
+        <item name="android:layout_height">36dp</item>
+        <item name="android:backgroundTint">@color/surface_high</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- Chip Active state -->
+    <style name="Button.Chip.Active" parent="Button.Chip">
+        <item name="android:backgroundTint">@color/primary_blue</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <!-- Legacy compat aliases -->
+    <style name="Button.Modern" parent="Button.Primary" />
+    <style name="Button" parent="Button.Primary" />
+
+    <!-- ── Text Fields ───────────────────────────────────────── -->
+
+    <!-- Neumorphic inset dark text input -->
+    <style name="TextInput.Rounded" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="boxBackgroundColor">@color/bg_input</item>
+        <item name="boxStrokeColor">@color/input_stroke</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="hintTextColor">@color/text_hint</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+        <item name="startIconTint">@color/text_hint</item>
+        <item name="endIconTint">@color/text_hint</item>
+    </style>
+
+    <!-- ── Cards ─────────────────────────────────────────────── -->
+
+    <!-- Standard neumorphic dark card -->
+    <style name="Card.Elevated" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardBackgroundColor">@color/surface_base</item>
+        <item name="rippleColor">@color/ripple_blue</item>
+    </style>
+
+    <!-- Flat bordered card -->
+    <style name="Card.Flat" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardBackgroundColor">@color/surface_base</item>
+        <item name="strokeColor">@color/card_stroke</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- Large action tile (2-col grid cards like Swiggy categories) -->
+    <style name="Card.Action" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">4dp</item>
+        <item name="cardBackgroundColor">@color/surface_mid</item>
+        <item name="rippleColor">@color/ripple_blue</item>
+    </style>
+
+    <!-- ── Typography ────────────────────────────────────────── -->
+
+    <style name="Text.Display" parent="TextAppearance.MaterialComponents.Headline4">
+        <item name="android:textSize">32sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:fontFamily">sans-serif-black</item>
+    </style>
+
+    <style name="Text.Headline" parent="TextAppearance.MaterialComponents.Headline5">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Text.Title" parent="TextAppearance.MaterialComponents.Subtitle1">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="Text.Body" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+    </style>
+
+    <style name="Text.Caption" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_hint</item>
+    </style>
+
+    <!-- Uppercase label for section headers — letter-spaced -->
+    <style name="Text.SectionHeader" parent="TextAppearance.MaterialComponents.Subtitle2">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.12</item>
+    </style>
+
+    <style name="Text.OnBrand" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="Text.Blue" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textColor">@color/primary_blue_light</item>
+    </style>
+
+    <style name="Text.Coral" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textColor">@color/coral_light</item>
     </style>
 
     <style name="CustomDateText" parent="TextAppearance.MaterialComponents.Body1">
-        <item name="android:textColor">@color/black</item>
+        <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Button">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@drawable/button_primary</item>
-        <item name="android:textColor">@android:color/white</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:padding">12dp</item>
+    <!-- ── Bottom Navigation ──────────────────────────────── -->
+
+    <style name="BottomNav.Obsidian" parent="Widget.MaterialComponents.BottomNavigationView">
+        <item name="backgroundTint">@color/glass_bg</item>
+        <item name="itemTextColor">@color/nav_unselected</item>
+        <item name="itemIconTint">@color/nav_unselected</item>
+        <item name="elevation">16dp</item>
     </style>
 
+    <!-- ── Status Pill Styles ─────────────────────────────── -->
 
+    <style name="StatusPill">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 
+    <style name="StatusPill.Pending" parent="StatusPill">
+        <item name="android:background">@drawable/pill_amber</item>
+        <item name="android:textColor">@color/warning</item>
+    </style>
+
+    <style name="StatusPill.Approved" parent="StatusPill">
+        <item name="android:background">@drawable/pill_green</item>
+        <item name="android:textColor">@color/success</item>
+    </style>
+
+    <style name="StatusPill.Rejected" parent="StatusPill">
+        <item name="android:background">@drawable/pill_red</item>
+        <item name="android:textColor">@color/error</item>
+    </style>
 
 </resources>
+

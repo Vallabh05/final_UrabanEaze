@@ -6,7 +6,6 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -24,7 +23,6 @@ import com.google.firebase.auth.FirebaseUser;
 public class WatchmanDashboardActivity extends AppCompatActivity {
 
     private static final int REQUEST_BT_PERMISSIONS = 100;
-    private TextView welcomeText;
     private BottomNavigationView bottomNavigationView;
     private FirebaseAuth mAuth;
 
@@ -34,14 +32,7 @@ public class WatchmanDashboardActivity extends AppCompatActivity {
         setContentView(R.layout.activity_watchman_dashboard);
 
         mAuth = FirebaseAuth.getInstance();
-        FirebaseUser user = mAuth.getCurrentUser();
-
-        welcomeText = findViewById(R.id.welcomeText);
         bottomNavigationView = findViewById(R.id.bottomNavigationView);
-
-        
-        
-        welcomeText.setText("Welcome, " + user.getDisplayName());
 
         checkPermissionsAndStartService();
 
@@ -75,11 +66,6 @@ public class WatchmanDashboardActivity extends AppCompatActivity {
             return true;
         });
 
-        // Logout when long pressing the welcome text
-        welcomeText.setOnLongClickListener(view -> {
-            logoutUser();
-            return true;
-        });
     }
 
     private void checkPermissionsAndStartService() {

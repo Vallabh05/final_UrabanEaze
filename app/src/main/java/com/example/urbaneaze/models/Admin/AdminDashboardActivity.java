@@ -54,29 +54,27 @@ public class AdminDashboardActivity extends AppCompatActivity {
                     .commit();
         }
 
-        bottomNavigationView.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-                Fragment selectedFragment = null;
+        // ✅ BUG-22 fix: use non-deprecated setOnItemSelectedListener
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            Fragment selectedFragment = null;
 
-                if (item.getItemId() == R.id.nav_home) {
-                    selectedFragment = new AdminHomeFragment();
-                } else if (item.getItemId() == R.id.nav_announcements) {
-                    selectedFragment = new AdminAnnouncementFragment();
-                } else if (item.getItemId() == R.id.nav_members) {
-                    selectedFragment = new AdminMembersFragment();
-                } else if (item.getItemId() == R.id.nav_profile) {
-                    selectedFragment = new AdminProfileFragment();
-                }
-
-                if (selectedFragment != null) {
-                    getSupportFragmentManager().beginTransaction()
-                            .replace(R.id.frame_container, selectedFragment)
-                            .commit();
-                    return true;
-                }
-                return false;
+            if (item.getItemId() == R.id.nav_home) {
+                selectedFragment = new AdminHomeFragment();
+            } else if (item.getItemId() == R.id.nav_announcements) {
+                selectedFragment = new AdminAnnouncementFragment();
+            } else if (item.getItemId() == R.id.nav_members) {
+                selectedFragment = new AdminMembersFragment();
+            } else if (item.getItemId() == R.id.nav_profile) {
+                selectedFragment = new AdminProfileFragment();
             }
+
+            if (selectedFragment != null) {
+                getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.frame_container, selectedFragment)
+                        .commit();
+                return true;
+            }
+            return false;
         });
 
     }

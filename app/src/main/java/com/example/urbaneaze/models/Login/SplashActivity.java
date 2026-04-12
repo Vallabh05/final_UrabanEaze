@@ -6,8 +6,10 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
-import android.view.animation.AlphaAnimation;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 
@@ -31,13 +33,16 @@ public class SplashActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
 
+        // Animate logo with scale+fade pulse, then slide up the rest of the content
         ImageView logo = findViewById(R.id.logo);
+        LinearLayout content = findViewById(R.id.splashContent);
 
-        // Simple fade-in animation
-        AlphaAnimation fadeIn = new AlphaAnimation(0f, 1f);
-        fadeIn.setDuration(1200);
-        fadeIn.setFillAfter(true);
-        logo.startAnimation(fadeIn);
+        Animation scalePulse = AnimationUtils.loadAnimation(this, R.anim.scale_pulse);
+        logo.startAnimation(scalePulse);
+
+        Animation slideUp = AnimationUtils.loadAnimation(this, R.anim.slide_up);
+        slideUp.setStartOffset(200);
+        content.startAnimation(slideUp);
 
         mAuth = FirebaseAuth.getInstance();
         databaseRef = FirebaseDatabase.getInstance().getReference();
@@ -58,7 +63,8 @@ public class SplashActivity extends Activity {
     }
 
     private void checkUserRole(String userId) {
-        databaseRef.child("users").child(userId).child("role")
+        // ✅ BUG-07 fix: normalize to "Users" (capital U) — matches RegisterActivity write path
+        databaseRef.child("Users").child(userId).child("role")
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {

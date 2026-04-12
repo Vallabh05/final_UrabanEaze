@@ -1,11 +1,13 @@
 package com.example.urbaneaze.models.Members;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
+import android.widget.Button;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,22 +19,27 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class MemberProfileFragment extends Fragment {
 
-    private FirebaseAuth auth;
-    private ImageButton btnLogout;
-
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        // Inflate the fragment layout and store it in a View object
         View view = inflater.inflate(R.layout.fragment_member_profile, container, false);
 
-        // Initialize Firebase Auth
-        auth = FirebaseAuth.getInstance();
+        SharedPreferences session = requireActivity().getSharedPreferences("UserSession", 0);
+        String name = session.getString("name", "Member");
+        String flat = session.getString("flatNumber", "");
 
-        // Find the logout button and set up click listener
-        btnLogout = view.findViewById(R.id.btnLogout);
+        TextView tvName = view.findViewById(R.id.tvProfileName);
+        TextView tvFlat = view.findViewById(R.id.tvProfileFlat);
+        TextView tvInitial = view.findViewById(R.id.tvProfileInitial);
+
+        tvName.setText(name);
+        tvFlat.setText(flat.isEmpty() ? "" : "Flat " + flat);
+        tvInitial.setText(name.isEmpty() ? "?" : String.valueOf(name.charAt(0)).toUpperCase());
+
+        Button btnLogout = view.findViewById(R.id.btnLogout);
         btnLogout.setOnClickListener(v -> {
-            auth.signOut();
+            FirebaseAuth.getInstance().signOut();
+            requireActivity().getSharedPreferences("UserSession", 0).edit().clear().apply();
             startActivity(new Intent(requireContext(), LogRegInterface.class));
             requireActivity().finish();
         });

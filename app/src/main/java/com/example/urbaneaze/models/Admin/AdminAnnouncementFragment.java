@@ -1,6 +1,6 @@
 package com.example.urbaneaze.models.Admin;
 
-import android.app.ProgressDialog;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
@@ -14,9 +14,12 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -32,6 +35,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.AbstractMap;
@@ -66,9 +70,27 @@ public class AdminAnnouncementFragment extends Fragment {
     private DatabaseReference databaseRef;
     private String societyCode;
 
+    // ⚠️ BUG-12: These constants should NOT be in source code.
+    // TODO: Move to local.properties + BuildConfig before any public release.
+    // Steps: add supabaseUrl=... + supabaseKey=... to local.properties,
+    // then in build.gradle: buildConfigField "String", "SUPABASE_KEY", supabaseKey
     public static final String SUPABASE_URL = "https://emioewngkmxbnylxsaob.supabase.co";
     public static final String SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtaW9ld25na214Ym55bHhzYW9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI4NDg5NDEsImV4cCI6MjA1ODQyNDk0MX0.qpOpdFxuc-RU0bmDnwGloEjlOTknjCVIaMZv_5lRB_Q";
     public static final String SUPABASE_BUCKET = "urbaneaze";
+    // ✅ BUG-24 fix: singleton OkHttpClient — one instance reused across all uploads
+    private static final OkHttpClient HTTP_CLIENT = new OkHttpClient();
+
+    // ✅ BUG-06 fix: ActivityResultLauncher replaces deprecated startActivityForResult
+    private final ActivityResultLauncher<String> filePickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) {
+                    fileUri = uri;
+                    if (isAdded() && getContext() != null) {
+                        Toast.makeText(getContext(),
+                                "File selected: " + getFileName(uri), Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -79,8 +101,9 @@ public class AdminAnnouncementFragment extends Fragment {
         SharedPreferences sharedPreferences = requireActivity().getSharedPreferences("UserSession", getContext().MODE_PRIVATE);
         societyCode = sharedPreferences.getString("societyCode", "");
 
+        // ✅ BUG-11 fix: only fetch from Firebase if not already in prefs
         if (societyCode == null || societyCode.isEmpty()) {
-            fetchSocietyCodeFromFirebase();
+            fetchSocietyCodeFromFirebase(); // loadAnnouncements called inside after societyCode is set
         }
     }
 
@@ -97,8 +120,11 @@ public class AdminAnnouncementFragment extends Fragment {
 
                     if (adminId != null && adminId.equals(currentUser.getUid())) {
                         societyCode = societyCodeTemp;
-                        SharedPreferences sharedPreferences = requireActivity().getSharedPreferences("UserSession", getContext().MODE_PRIVATE);
+                        SharedPreferences sharedPreferences = requireActivity()
+                                .getSharedPreferences("UserSession", getContext().MODE_PRIVATE);
                         sharedPreferences.edit().putString("societyCode", societyCode).apply();
+                        // ✅ BUG-11 fix: load announcements only AFTER societyCode is confirmed
+                        loadAnnouncements();
                         return;
                     }
                 }
@@ -124,27 +150,27 @@ public class AdminAnnouncementFragment extends Fragment {
         adapter = new AnnouncementAdapter();
         announcementRecyclerView.setAdapter(adapter);
 
-        uploadFileButton.setOnClickListener(v -> selectFile());
+        uploadFileButton.setOnClickListener(v -> filePickerLauncher.launch("*/*"));
         postAnnouncementButton.setOnClickListener(v -> postAnnouncement());
 
-        loadAnnouncements();
+        // ✅ BUG-11 fix: only load if societyCode is already available;  
+        // if not, fetchSocietyCodeFromFirebase() (called in onCreate) will call it
+        if (societyCode != null && !societyCode.isEmpty()) {
+            loadAnnouncements();
+        }
 
         return view;
     }
 
     private void selectFile() {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("*/*");
-        startActivityForResult(intent, PICK_FILE_REQUEST);
+        // Legacy method kept for reference — now using filePickerLauncher above
+        filePickerLauncher.launch("*/*");
     }
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_FILE_REQUEST && resultCode == getActivity().RESULT_OK && data != null) {
-            fileUri = data.getData();
-            Toast.makeText(getContext(), "File selected: " + getFileName(fileUri), Toast.LENGTH_SHORT).show();
-        }
+        // Legacy — no longer used since ActivityResultLauncher handles file picking
     }
 
     private void postAnnouncement() {
@@ -162,26 +188,34 @@ public class AdminAnnouncementFragment extends Fragment {
     }
 
     private void uploadFileToSupabase(String text) {
-        ProgressDialog progressDialog = new ProgressDialog(getContext());
-        progressDialog.setMessage("Uploading file...");
+        // ✅ BUG-05 fix: AlertDialog with ProgressBar replaces deprecated ProgressDialog
+        AlertDialog progressDialog = new AlertDialog.Builder(requireContext())
+                .setMessage("Uploading file...")
+                .setCancelable(false)
+                .setView(new ProgressBar(requireContext()))
+                .create();
         progressDialog.show();
 
         String originalName = getFileName(fileUri);
         String extension = originalName.contains(".") ? originalName.substring(originalName.lastIndexOf(".")) : "";
         String fileName = UUID.randomUUID().toString() + extension;
         String filePath = "Announcements/" + societyCode + "/" + fileName;
-
-        // ✅ CORRECT SUPABASE UPLOAD URL
         String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + SUPABASE_BUCKET + "/" + filePath;
 
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
+                // ✅ BUG-09 fix: reliable stream reading via loop
                 InputStream inputStream = requireActivity().getContentResolver().openInputStream(fileUri);
-                byte[] fileBytes = new byte[inputStream.available()];
-                inputStream.read(fileBytes);
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                byte[] buffer = new byte[4096];
+                int bytesRead;
+                while ((bytesRead = inputStream.read(buffer)) != -1) {
+                    baos.write(buffer, 0, bytesRead);
+                }
                 inputStream.close();
+                byte[] fileBytes = baos.toByteArray();
 
-                OkHttpClient client = new OkHttpClient();
+                // ✅ BUG-24 fix: reuse singleton instead of creating a new instance per upload
                 RequestBody requestBody = RequestBody.create(fileBytes, MediaType.parse("application/octet-stream"));
                 Request request = new Request.Builder()
                         .url(uploadUrl)
@@ -191,30 +225,37 @@ public class AdminAnnouncementFragment extends Fragment {
                         .put(requestBody)
                         .build();
 
-                Response response = client.newCall(request).execute();
+                Response response = HTTP_CLIENT.newCall(request).execute();
 
                 if (response.isSuccessful()) {
                     String fileUrl = SUPABASE_URL + "/storage/v1/object/public/" + SUPABASE_BUCKET + "/" + filePath;
                     Log.d(TAG, "File uploaded: " + fileUrl);
-                    requireActivity().runOnUiThread(() -> {
-                        saveAnnouncementToFirebase(text, fileUrl);
-                        progressDialog.dismiss();
-                    });
+                    // ✅ BUG-10 fix: isAdded() guard before requireActivity()
+                    if (isAdded()) {
+                        requireActivity().runOnUiThread(() -> {
+                            saveAnnouncementToFirebase(text, fileUrl);
+                            if (progressDialog.isShowing()) progressDialog.dismiss();
+                        });
+                    }
                 } else {
                     String error = response.body() != null ? response.body().string() : "No response body";
                     Log.e(TAG, "Upload failed: " + error);
-                    requireActivity().runOnUiThread(() -> {
-                        Toast.makeText(getContext(), "Upload failed: " + error, Toast.LENGTH_LONG).show();
-                        progressDialog.dismiss();
-                    });
+                    if (isAdded()) {
+                        requireActivity().runOnUiThread(() -> {
+                            Toast.makeText(getContext(), "Upload failed: " + error, Toast.LENGTH_LONG).show();
+                            if (progressDialog.isShowing()) progressDialog.dismiss();
+                        });
+                    }
                 }
 
             } catch (Exception e) {
                 Log.e(TAG, "Upload error", e);
-                requireActivity().runOnUiThread(() -> {
-                    Toast.makeText(getContext(), "Upload failed", Toast.LENGTH_SHORT).show();
-                    progressDialog.dismiss();
-                });
+                if (isAdded()) {
+                    requireActivity().runOnUiThread(() -> {
+                        Toast.makeText(getContext(), "Upload failed", Toast.LENGTH_SHORT).show();
+                        if (progressDialog.isShowing()) progressDialog.dismiss();
+                    });
+                }
             }
         });
     }

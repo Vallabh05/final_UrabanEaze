@@ -32,6 +32,8 @@ public class VisitorPopupService extends Service {
     private final Set<String> notifiedIds = new HashSet<>();
     private static final String CHANNEL_ID = "visitor_channel";
     private String currentFlat = "";
+    // ✅ BUG-08 fix: store societyCode so it can be passed to VisitorStatusReceiver via intents
+    private String societyCode = "";
     private static final String TAG = "VisitorPopupService";
 
     @Override
@@ -41,13 +43,13 @@ public class VisitorPopupService extends Service {
 
         SharedPreferences sharedPreferences = getSharedPreferences("UserSession", MODE_PRIVATE);
 
-        String societyCode = sharedPreferences.getString("societyCode", null);
+        societyCode = sharedPreferences.getString("societyCode", "");
         String userId = sharedPreferences.getString("userId", null);
         if (userId != null) {
             Log.d(TAG, "Retrieved userId: " + userId);
 
             DatabaseReference userRef = FirebaseDatabase.getInstance()
-                    .getReference("Users") // <-- adjust this path if needed
+                    .getReference("Users")
                     .child(userId);
 
             userRef.addListenerForSingleValueEvent(new ValueEventListener() {
@@ -56,11 +58,13 @@ public class VisitorPopupService extends Service {
                     currentFlat = String.valueOf(snapshot.child("flatNumber").getValue());
                     Log.d(TAG, "Fetched flat number from DB: " + currentFlat);
 
-                    if (!currentFlat.isEmpty()) {
-                        visitorRef = FirebaseDatabase.getInstance().getReference().child("societies").child(societyCode).child("visitorRequests");
+                    if (!currentFlat.isEmpty() && !societyCode.isEmpty()) {
+                        // ✅ BUG-08 fix: listen to visitorLogs — the node watchman actually writes to
+                        visitorRef = FirebaseDatabase.getInstance().getReference()
+                                .child("societies").child(societyCode).child("visitorLogs");
                         listenForVisitorEntries();
                     } else {
-                        Log.e(TAG, "Flat number is empty or not found for user.");
+                        Log.e(TAG, "Flat number or societyCode missing.");
                     }
                 }
 
@@ -90,8 +94,9 @@ public class VisitorPopupService extends Service {
 
                     if ("Pending".equals(status) && !notifiedIds.contains(id) && currentFlat.equals(flatNumber)) {
                         notifiedIds.add(id);
-                        String visitorName = String.valueOf(entry.child("visitorName").getValue());
-                        String time = String.valueOf(entry.child("timestamp").getValue());
+                        // ✅ BUG-08 fix: VisitorRequest model field is "name" not "visitorName"
+                        String visitorName = String.valueOf(entry.child("name").getValue());
+                        String time = String.valueOf(entry.child("timestampString").getValue());
 
                         Log.d(TAG, "New visitor notification: " + visitorName + " at Flat: " + flatNumber + " Time: " + time);
 
@@ -128,14 +133,17 @@ public class VisitorPopupService extends Service {
 
         NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
+        // ✅ BUG-08 fix: pass societyCode so VisitorStatusReceiver resolves the correct DB path
         Intent approveIntent = new Intent(this, VisitorStatusReceiver.class);
         approveIntent.putExtra("entryId", entryId);
         approveIntent.putExtra("status", "approved");
+        approveIntent.putExtra("societyCode", societyCode);
         PendingIntent approvePending = PendingIntent.getBroadcast(this, entryId.hashCode(), approveIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Intent denyIntent = new Intent(this, VisitorStatusReceiver.class);
         denyIntent.putExtra("entryId", entryId);
         denyIntent.putExtra("status", "denied");
+        denyIntent.putExtra("societyCode", societyCode);
         PendingIntent denyPending = PendingIntent.getBroadcast(this, entryId.hashCode() + 1, denyIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Intent callIntent = new Intent(Intent.ACTION_DIAL);

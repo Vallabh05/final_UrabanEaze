@@ -1,9 +1,67 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+
+    <!-- UrbanEaze Obsidian — Material 3 Dark Theme (default) -->
     <style name="Base.Theme.UrbanEaze" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- Primary: Electric Blue -->
+        <item name="colorPrimary">@color/primary_blue</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/primary_blue</item>
+        <item name="colorOnPrimaryContainer">@color/primary_blue_dim</item>
+        <!-- Secondary: Muted blue for secondary text/icons -->
+        <item name="colorSecondary">@color/text_secondary</item>
+        <item name="colorOnSecondary">@color/surface_lowest</item>
+        <!-- Tertiary: Coral accent -->
+        <item name="colorTertiary">@color/coral</item>
+        <item name="colorOnTertiary">@color/white</item>
+        <item name="colorTertiaryContainer">@color/coral_dark</item>
+        <!-- Surfaces -->
+        <item name="colorSurface">@color/surface_base</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/surface_high</item>
+        <item name="colorOnSurfaceVariant">@color/text_muted</item>
+        <!-- Background -->
+        <item name="android:colorBackground">@color/bg_page</item>
+        <item name="android:windowBackground">@color/bg_page</item>
+        <!-- Error -->
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/white</item>
+        <!-- Status / Nav bars -->
+        <item name="android:statusBarColor">@color/surface_lowest</item>
+        <item name="android:navigationBarColor">@color/surface_dim</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <!-- Text -->
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+        <!-- Bottom navigation -->
+        <item name="bottomNavigationStyle">@style/BottomNav.Obsidian</item>
     </style>
 
+    <style name="Theme.UrbanEaze" parent="Base.Theme.UrbanEaze" />
+
+    <!-- Splash Screen — full brand immersion -->
+    <style name="Theme.UrbanEaze.Splash" parent="Base.Theme.UrbanEaze">
+        <item name="android:windowBackground">@drawable/brand_gradient</item>
+        <item name="android:statusBarColor">@color/surface_lowest</item>
+        <item name="android:navigationBarColor">@color/surface_lowest</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
+    </style>
+
+    <!-- Auth screens (Login / Register) -->
+    <style name="Theme.UrbanEaze.Auth" parent="Base.Theme.UrbanEaze">
+        <item name="android:statusBarColor">@color/surface_lowest</item>
+        <item name="android:navigationBarColor">@color/surface_dim</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
+    </style>
+
+    <!-- Dashboard screens -->
+    <style name="Theme.UrbanEaze.Dashboard" parent="Base.Theme.UrbanEaze">
+        <item name="android:statusBarColor">@color/surface_lowest</item>
+        <item name="android:navigationBarColor">@color/surface_dim</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
+    </style>
 
 </resources>

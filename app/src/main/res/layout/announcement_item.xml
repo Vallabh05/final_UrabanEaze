@@ -1,63 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+<!--
+  UrbanEaze Obsidian — Announcement Item Card
+  Includes all legacy IDs used by AdminAnnouncementFragment adapter
+-->
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Card.Elevated"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="12dp"
-    android:padding="16dp"
-    card_view:cardCornerRadius="12dp"
-    card_view:cardElevation="4dp">
+    android:layout_margin="12dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp">
 
+        <!-- Title (primary) -->
         <TextView
             android:id="@+id/announcementText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="8dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="4dp"
             android:text="Announcement text here"
-            android:textColor="#000000"
+            android:textColor="@color/text_primary"
             android:textSize="16sp"
             android:textStyle="bold" />
 
-        <!-- Add the timestamp TextView below the announcementText -->
+        <!-- Timestamp (primary) -->
         <TextView
             android:id="@+id/timestampText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="4dp"
             android:text="Timestamp"
-            android:textColor="#757575"
-            android:textSize="14sp" />
+            android:textColor="@color/text_hint"
+            android:textSize="13sp" />
 
+        <!-- Legacy timestamp alias -->
+        <TextView
+            android:id="@+id/announcementTimestampView"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
+
+        <!-- Image preview (primary) -->
         <ImageView
             android:id="@+id/announcementImage"
             android:layout_width="match_parent"
             android:layout_height="200dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="8dp"
             android:adjustViewBounds="true"
             android:scaleType="centerCrop"
             android:src="@drawable/ic_file_placeholder"
             android:visibility="gone" />
 
+        <!-- Legacy image preview alias -->
+        <ImageView
+            android:id="@+id/fileImagePreview"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
+
+        <!-- PDF button (primary) -->
         <ImageButton
             android:id="@+id/pdfButton"
             android:layout_width="match_parent"
             android:layout_height="60dp"
             android:layout_gravity="end"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="4dp"
             android:background="@null"
             android:contentDescription="PDF Download"
-            android:padding="4dp"
             android:src="@drawable/download"
             android:visibility="gone" />
+
+        <!-- Legacy download PDF button alias -->
+        <ImageButton
+            android:id="@+id/downloadPdfButton"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@null"
+            android:visibility="gone" />
+
+        <!-- Delete button -->
+        <Button
+            android:id="@+id/deleteButton"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
+
     </LinearLayout>
+
 </androidx.cardview.widget.CardView>

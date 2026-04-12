@@ -1,74 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  UrbanEaze Obsidian — Vendor Card Item
+  Dark card · Gradient icon · Vendor name + service chip
+-->
 <androidx.cardview.widget.CardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Card.Elevated"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="10dp"
-    android:padding="16dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="6dp"
-    android:backgroundTint="@android:color/white">
+    android:layout_marginBottom="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="10dp">
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:gravity="center_vertical"
+        android:foreground="?attr/selectableItemBackground">
 
-        <!-- Vendor Name -->
-        <TextView
-            android:id="@+id/tvVendorName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Vendor Name"
-            android:textStyle="bold"
-            android:textSize="18sp"
-            android:textColor="#222222"
-            android:layout_marginBottom="6dp"/>
-
-        <!-- Phone -->
-        <TextView
-            android:id="@+id/tvVendorPhone"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Phone: 9876543210"
-            android:textSize="14sp"
-            android:textColor="#555555"
-            android:layout_marginBottom="4dp"/>
-
-        <!-- Occupation + Contact Button Row -->
+        <!-- Vendor icon gradient container -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/tile_gradient_purple"
+            android:gravity="center"
+            android:layout_marginEnd="14dp">
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@drawable/ic_vendors"
+                app:tint="@color/white"
+                android:scaleType="centerInside" />
+        </LinearLayout>
+
+        <!-- Vendor info -->
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginTop="6dp">
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tvVendorOccupation"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Occupation: Electrician"
-                android:textSize="14sp"
-                android:textColor="#555555"/>
-
-            <Button
-                android:id="@+id/btnContactVendor"
+                android:id="@+id/vendorNameText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Contact Now"
-                android:textStyle="bold"
-                android:textColor="@android:color/white"
-                android:backgroundTint="@color/purple_500"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="6dp"
-                android:elevation="2dp"/>
+                android:text="Vendor Name"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="5dp">
+
+                <TextView
+                    android:id="@+id/serviceChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/action_chip_bg"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="3dp"
+                    android:text="Plumber"
+                    android:textColor="@color/purple_light"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:layout_marginEnd="8dp" />
+
+                <TextView
+                    android:id="@+id/vendorContactText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+91 00000 00000"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
         </LinearLayout>
+
+        <!-- Call icon -->
+        <ImageView
+            android:id="@+id/callVendorButton"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:src="@drawable/ic_phone"
+            app:tint="@color/primary_blue_light"
+            android:scaleType="centerInside" />
+
+        <!-- Legacy adapter IDs -->
+        <TextView android:id="@+id/tvVendorName" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+        <TextView android:id="@+id/tvVendorPhone" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+        <TextView android:id="@+id/tvVendorOccupation" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+        <Button android:id="@+id/btnContactVendor" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+
     </LinearLayout>
+
 </androidx.cardview.widget.CardView>

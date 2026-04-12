@@ -1,11 +1,10 @@
 package com.example.urbaneaze.models.Watchman;
 
 import android.Manifest;
-import android.app.ActivityManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
-import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -13,6 +12,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
@@ -42,6 +42,12 @@ public class WatchmenHomeFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_watchmen_home, container, false);
+
+        // Set watchman name in header
+        TextView tvWatchmanHome = view.findViewById(R.id.tvWatchmanHome);
+        SharedPreferences session = requireActivity().getSharedPreferences("UserSession", 0);
+        String name = session.getString("name", "Watchman");
+        tvWatchmanHome.setText("Welcome, " + name);
 
         CardView cardFacilityBooking = view.findViewById(R.id.cardFacilityBooking);
         CardView cardShowCarLogs = view.findViewById(R.id.cardShowCarLogs);
@@ -76,14 +82,11 @@ public class WatchmenHomeFragment extends Fragment {
         return view;
     }
 
+    // ✅ BUG-23 fix: getRunningServices() is deprecated on API 26+.
+    // CarEntryService is already started by WatchmanDashboardActivity on launch,
+    // so we track it with the hasStartedService flag instead of querying ActivityManager.
     private boolean isServiceRunning(Class<?> serviceClass) {
-        ActivityManager manager = (ActivityManager) requireContext().getSystemService(Context.ACTIVITY_SERVICE);
-        for (ActivityManager.RunningServiceInfo service : manager.getRunningServices(Integer.MAX_VALUE)) {
-            if (serviceClass.getName().equals(service.service.getClassName())) {
-                return true;
-            }
-        }
-        return false;
+        return hasStartedService;
     }
 
     private boolean isHC05Connected() {

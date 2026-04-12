@@ -43,6 +43,11 @@ public class AdminMembersFragment extends Fragment {
     private MemberAdapter membersAdapter;
     private FirebaseAuth mAuth;
     private LinearLayout pendingRequestsLayout, membersLayout;
+    // ✅ BUG-18 fix: hold listener references so we can remove them in onDestroyView
+    private ValueEventListener joinRequestsListener;
+    private ValueEventListener membersListener;
+    private DatabaseReference joinRequestsRef;
+    private DatabaseReference membersRef;
 
     @Nullable
     @Override
@@ -117,7 +122,8 @@ public class AdminMembersFragment extends Fragment {
 
     @SuppressLint("NotifyDataSetChanged")
     private void fetchJoinRequests() {
-        databaseRef.child("joinRequests").addValueEventListener(new ValueEventListener() {
+        joinRequestsRef = databaseRef.child("joinRequests");
+        joinRequestsListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 joinRequests.clear();
@@ -142,43 +148,57 @@ public class AdminMembersFragment extends Fragment {
             public void onCancelled(@NonNull DatabaseError error) {
                 Log.e("AdminDashboard", "Error loading join requests: " + error.getMessage());
             }
-        });
+        };
+        joinRequestsRef.addValueEventListener(joinRequestsListener);
     }
 
     @SuppressLint("NotifyDataSetChanged")
     private void fetchMembersAndRequests() {
-        databaseRef.child("societies").child(adminSocietyCode).child("members")
-                .addValueEventListener(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        membersList.clear();
+        // ✅ BUG-18 fix: store ref + listener so onDestroyView can remove them
+        membersRef = databaseRef.child("societies").child(adminSocietyCode).child("members");
+        membersListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                membersList.clear();
 
-                        if (snapshot.exists()) {
-                            for (DataSnapshot memberSnapshot : snapshot.getChildren()) {
-                                JoinRequest member = new JoinRequest();
-                                member.setUserId(memberSnapshot.getKey());
-                                member.setUserName(memberSnapshot.child("username").getValue(String.class));
-                                member.setRole(memberSnapshot.child("role").getValue(String.class));
-                                member.setFlatNumber(memberSnapshot.child("flatNumber").getValue(String.class));
+                if (snapshot.exists()) {
+                    for (DataSnapshot memberSnapshot : snapshot.getChildren()) {
+                        JoinRequest member = new JoinRequest();
+                        member.setUserId(memberSnapshot.getKey());
+                        member.setUserName(memberSnapshot.child("username").getValue(String.class));
+                        member.setRole(memberSnapshot.child("role").getValue(String.class));
+                        member.setFlatNumber(memberSnapshot.child("flatNumber").getValue(String.class));
 
-                                Log.d("AdminDashboard", "Member: " + member.getUserName() + ", Flat: " + member.getFlatNumber());
+                        Log.d("AdminDashboard", "Member: " + member.getUserName() + ", Flat: " + member.getFlatNumber());
 
-                                membersList.add(member);
-                            }
-                        }
-
-                        membersLayout.setVisibility(View.VISIBLE);
-                        if (membersAdapter != null) {
-                            membersAdapter.notifyDataSetChanged();
-                        }
-
+                        membersList.add(member);
                     }
+                }
 
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        Log.e("AdminDashboard", "Error loading members: " + error.getMessage());
-                    }
-                });
+                membersLayout.setVisibility(View.VISIBLE);
+                if (membersAdapter != null) {
+                    membersAdapter.notifyDataSetChanged();
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e("AdminDashboard", "Error loading members: " + error.getMessage());
+            }
+        };
+        membersRef.addValueEventListener(membersListener);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        // ✅ BUG-18 fix: remove persistent listeners to prevent memory leaks
+        if (joinRequestsRef != null && joinRequestsListener != null) {
+            joinRequestsRef.removeEventListener(joinRequestsListener);
+        }
+        if (membersRef != null && membersListener != null) {
+            membersRef.removeEventListener(membersListener);
+        }
     }
 
     @SuppressLint("NotifyDataSetChanged")

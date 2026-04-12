@@ -28,6 +28,9 @@ public class VisitorRequestsFragment extends Fragment {
     private String societyCode;
     private List<VisitorRequest> visitorRequests = new ArrayList<>();
     private VisitorAdapter visitorAdapter;
+    // ✅ BUG-19 fix: store listener + ref to remove in onDestroyView
+    private ValueEventListener visitorLogsListener;
+    private DatabaseReference visitorLogsRef;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -88,29 +91,39 @@ public class VisitorRequestsFragment extends Fragment {
 
     private void fetchVisitorLogs(String userFlatNumber) {
         visitorRequests.clear();
-        databaseRef.child("societies").child(societyCode).child("visitorLogs")
-                .addValueEventListener(new ValueEventListener() {
-                    @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        visitorRequests.clear();
+        visitorLogsRef = databaseRef.child("societies").child(societyCode).child("visitorLogs");
+        visitorLogsListener = new ValueEventListener() {
+            @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
+                visitorRequests.clear();
 
-                        for (DataSnapshot ds : snapshot.getChildren()) {
-                            VisitorRequest req = ds.getValue(VisitorRequest.class);
-                            if (req != null &&
-                                    userFlatNumber.equals(req.getFlat()) &&
-                                    "Pending".equalsIgnoreCase(req.getStatus())) {
-                                req.setRequestId(ds.getKey());
-                                visitorRequests.add(req);
-                            }
-                        }
-
-                        visitorAdapter.notifyDataSetChanged();
-                        updateUI();
+                for (DataSnapshot ds : snapshot.getChildren()) {
+                    VisitorRequest req = ds.getValue(VisitorRequest.class);
+                    if (req != null &&
+                            userFlatNumber.equals(req.getFlat()) &&
+                            "Pending".equalsIgnoreCase(req.getStatus())) {
+                        req.setRequestId(ds.getKey());
+                        visitorRequests.add(req);
                     }
+                }
 
-                    @Override public void onCancelled(@NonNull DatabaseError error) {
-                        Log.e(TAG, "Failed to fetch visitor logs", error.toException());
-                    }
-                });
+                visitorAdapter.notifyDataSetChanged();
+                updateUI();
+            }
+
+            @Override public void onCancelled(@NonNull DatabaseError error) {
+                Log.e(TAG, "Failed to fetch visitor logs", error.toException());
+            }
+        };
+        visitorLogsRef.addValueEventListener(visitorLogsListener);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        // ✅ BUG-19 fix: remove persistent listener to prevent memory leak
+        if (visitorLogsRef != null && visitorLogsListener != null) {
+            visitorLogsRef.removeEventListener(visitorLogsListener);
+        }
     }
 
     private void updateUI() {

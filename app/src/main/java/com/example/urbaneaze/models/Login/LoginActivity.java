@@ -45,6 +45,9 @@ public class LoginActivity extends AppCompatActivity {
         loginButton = findViewById(R.id.loginButton);
         registerButton = findViewById(R.id.registerButton);
 
+        // ✅ BUG-17 fix: clear stale session so a failed/previous login can't bleed into next login
+        getSharedPreferences("UserSession", MODE_PRIVATE).edit().clear().apply();
+
         // Initialize Firebase
         mAuth = FirebaseAuth.getInstance();
         databaseRef = FirebaseDatabase.getInstance().getReference();
@@ -90,7 +93,8 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void checkUserRole(String userId) {
-        databaseRef.child("users").child(userId).child("role")
+        // ✅ BUG-07 fix: normalize to "Users" (capital U) — matches what RegisterActivity writes
+        databaseRef.child("Users").child(userId).child("role")
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot snapshot) {

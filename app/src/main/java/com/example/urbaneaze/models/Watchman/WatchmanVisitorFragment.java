@@ -1,38 +1,36 @@
-// package declaration & imports remain unchanged
 package com.example.urbaneaze.models.Watchman;
 
 import static com.example.urbaneaze.models.Admin.AdminAnnouncementFragment.SUPABASE_BUCKET;
 import static com.example.urbaneaze.models.Admin.AdminAnnouncementFragment.SUPABASE_KEY;
 import static com.example.urbaneaze.models.Admin.AdminAnnouncementFragment.SUPABASE_URL;
 
-import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
 import android.content.*;
-import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
 import android.os.IBinder;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.*;
 import android.widget.*;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
+import android.content.pm.PackageManager;
+
 import com.example.urbaneaze.R;
-import com.example.urbaneaze.models.Common.BluetoothService;
 import com.example.urbaneaze.models.Common.VisitorRequest;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.*;
 
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -51,11 +49,13 @@ public class WatchmanVisitorFragment extends Fragment {
     private Spinner visitorPurpose;
     private Button uploadImageButton, requestEntryButton;
     private Uri imageUri;
-    private ProgressDialog progressDialog;
+    private AlertDialog progressDialog;
     private ImageView imagePreview;
     private FirebaseAuth mAuth;
     private DatabaseReference databaseRef;
     private String societyCode, watchmanId;
+    // ✅ BUG-24 fix: singleton OkHttpClient — reused across all uploads
+    private static final OkHttpClient HTTP_CLIENT = new OkHttpClient();
     private List<String> flatNumbers = new ArrayList<>();
     private String selectedFlat = "";
     private Switch guestHasCarSwitch;
@@ -99,6 +99,15 @@ public class WatchmanVisitorFragment extends Fragment {
             });
         }
     };
+    // ✅ BUG-06 fix: ActivityResultLauncher replaces deprecated startActivityForResult
+    private final ActivityResultLauncher<String> imagePickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) {
+                    imageUri = uri;
+                    if (imagePreview != null) imagePreview.setImageURI(uri);
+                }
+            });
+
     @Override
     public void onStart() {
         super.onStart();
@@ -194,7 +203,7 @@ public class WatchmanVisitorFragment extends Fragment {
 
         });
 
-        uploadImageButton.setOnClickListener(v -> selectImage());
+        uploadImageButton.setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
         requestEntryButton.setOnClickListener(v -> validateAndSubmitRequest());
         visitorFlatTextView.setOnClickListener(v -> showFlatSelectionDialog());
 
@@ -203,34 +212,21 @@ public class WatchmanVisitorFragment extends Fragment {
     }
 
 
-    private void selectImage() {
-        Intent intent = new Intent(Intent.ACTION_PICK, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-        intent.setType("image/*");
-        startActivityForResult(intent, 100);
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == 100 && resultCode == Activity.RESULT_OK && data != null) {
-            imageUri = data.getData();
-            imagePreview.setImageURI(imageUri);
-        }
-    }
-
     private void fetchFlatNumbers() {
-        databaseRef.child("Users")
-                .orderByChild("societyCode").equalTo(societyCode)
+        // ✅ BUG-14 fix: fetch from societies/{code}/members so ALL approved members appear
+        // (not just "Owner" occupancy — Tenants were excluded before, making their flats unselectable)
+        databaseRef.child("societies").child(societyCode).child("members")
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override public void onDataChange(@NonNull DataSnapshot snapshot) {
                         flatNumbers.clear();
-                        for (DataSnapshot user : snapshot.getChildren()) {
-                            if ("Owner".equalsIgnoreCase(user.child("occupancy").getValue(String.class))) {
-                                String flat = user.child("flatNumber").getValue(String.class);
-                                String name = user.child("name").getValue(String.class);
-                                if (flat != null && name != null) {
-                                    flatNumbers.add(flat + " - " + name);
-                                }
+                        for (DataSnapshot memberSnap : snapshot.getChildren()) {
+                            String role = memberSnap.child("role").getValue(String.class);
+                            // Skip watchmen — they don't have a residential flat
+                            if ("watchman".equalsIgnoreCase(role)) continue;
+                            String flat = memberSnap.child("flatNumber").getValue(String.class);
+                            String name = memberSnap.child("username").getValue(String.class);
+                            if (flat != null && name != null) {
+                                flatNumbers.add(flat + " - " + name);
                             }
                         }
                     }
@@ -345,8 +341,14 @@ public class WatchmanVisitorFragment extends Fragment {
 
 
     private void uploadVisitorImage() {
-        progressDialog = new ProgressDialog(getContext());
-        progressDialog.setMessage("Uploading visitor image...");
+        // ✅ BUG-05 fix: use AlertDialog with ProgressBar instead of deprecated ProgressDialog
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        builder.setMessage("Uploading visitor image...");
+        builder.setCancelable(false);
+        View progressView = LayoutInflater.from(requireContext())
+                .inflate(android.R.layout.activity_list_item, null);
+        builder.setView(new android.widget.ProgressBar(requireContext()));
+        progressDialog = builder.create();
         progressDialog.show();
 
         String fileName = "visitor_" + UUID.randomUUID() + ".jpg";
@@ -354,12 +356,18 @@ public class WatchmanVisitorFragment extends Fragment {
 
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
-                InputStream inputStream = getActivity().getContentResolver().openInputStream(imageUri);
-                byte[] fileBytes = new byte[inputStream.available()];
-                inputStream.read(fileBytes);
+                // ✅ BUG-09 fix: proper stream reading into ByteArrayOutputStream
+                InputStream inputStream = requireContext().getContentResolver().openInputStream(imageUri);
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                byte[] buffer = new byte[4096];
+                int bytesRead;
+                while ((bytesRead = inputStream.read(buffer)) != -1) {
+                    baos.write(buffer, 0, bytesRead);
+                }
                 inputStream.close();
+                byte[] fileBytes = baos.toByteArray();
 
-                OkHttpClient client = new OkHttpClient();
+                // ✅ BUG-24 fix: reuse singleton instead of creating a new instance per upload
                 RequestBody requestBody = RequestBody.create(fileBytes, MediaType.parse("image/jpeg"));
                 Request request = new Request.Builder()
                         .url(uploadUrl)
@@ -368,22 +376,27 @@ public class WatchmanVisitorFragment extends Fragment {
                         .put(requestBody)
                         .build();
 
-                Response response = client.newCall(request).execute();
+                Response response = HTTP_CLIENT.newCall(request).execute();
                 if (response.isSuccessful()) {
                     String imageUrl = SUPABASE_URL + "/storage/v1/object/public/" + SUPABASE_BUCKET + "/visitors/" + fileName;
-                    requireActivity().runOnUiThread(() -> {
-                        saveVisitorRequest(imageUrl);
-                        progressDialog.dismiss();
-                    });
+                    // ✅ BUG-10 fix: check isAdded() before calling requireActivity() from background
+                    if (isAdded()) {
+                        requireActivity().runOnUiThread(() -> {
+                            if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                            saveVisitorRequest(imageUrl);
+                        });
+                    }
                 } else {
                     throw new Exception("Upload failed: " + response.message());
                 }
             } catch (Exception e) {
                 Log.e(TAG, "Upload error", e);
-                requireActivity().runOnUiThread(() -> {
-                    Toast.makeText(getContext(), "Image upload failed", Toast.LENGTH_SHORT).show();
-                    progressDialog.dismiss();
-                });
+                if (isAdded()) {
+                    requireActivity().runOnUiThread(() -> {
+                        if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                        Toast.makeText(getContext(), "Image upload failed", Toast.LENGTH_SHORT).show();
+                    });
+                }
             }
         });
     }
@@ -392,7 +405,11 @@ public class WatchmanVisitorFragment extends Fragment {
         String name = visitorName.getText().toString().trim();
         String phone = visitorPhone.getText().toString().trim();
         String purpose = visitorPurpose.getSelectedItem().toString();
-        String flat = selectedFlat.replaceAll("[^0-9]", "");
+        // ✅ BUG-15 fix: selectedFlat is "101 - John", split on " - " to preserve full flat number
+        // Old code did replaceAll("[^0-9]","") which turned "A-101" into "101" — broken for alphanumeric flats
+        String flat = selectedFlat.contains(" - ")
+                ? selectedFlat.split(" - ")[0].trim()
+                : selectedFlat.trim();
         String customPurposeText = customPurpose.getText().toString().trim();
         boolean hasCar = guestHasCarSwitch.isChecked();
         String rfidTag = selectedRFIDTag != null ? selectedRFIDTag : rfidTagField.getText().toString().trim();
